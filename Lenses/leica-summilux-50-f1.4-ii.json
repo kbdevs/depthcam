@@ -1,0 +1,49 @@
+{
+  "id": "leica-summilux-50-f1.4-ii",
+  "maker": "Leica",
+  "name": "Summilux-M 50mm f/1.4 II",
+  "year": 1961,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.4,
+  "minAperture": null,
+  "blades": 12,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Low-contrast glow around highlights at f/1.4, crisp centre from f/2.8",
+  "source": {
+    "patent": "US 3,291,553",
+    "example": "Sole example (Table, col. 2; repeated in the claim)",
+    "url": "https://patents.google.com/patent/US3291553A/en",
+    "inventors": "Walter Mandler",
+    "lensIndex": "https://surfaceandstop.com/lens/leica-summilux-m-50mm-f14-ii/",
+    "specs": "https://www.slack.co.uk/articles/leica-classic-summilux-50mm.html ; https://lskamera.com/leica-summilux-m-50mm-f14-ver2-black-2 ; https://dankerinphotography.com/leica-50mm-f14-summilux-v2 ; https://www.overgaard.dk/Leica-50mm-Summilux-pre-ASPH-Heritage-2025-lens-Review-and-Sample-Photos-by-Milan-Swolfs.html",
+    "notes": "Second-version Summilux (Mandler, 1961; same optics until 2004). The patent tabulates reciprocal radii rho = 1/r; r = 1/rho is stored to 7 significant digits. Indices are n_e and Abbe numbers v_e (546.07 nm, F'/C'); they were converted to the README's d-line values with a two-term Cauchy curve n = A + B/λ² through n_e with n_F'-n_C' = (n_e-1)/v_e (n_e/v_e -> nd/vd: 1.7919/47.2 -> 1.78792/47.42; 1.7685/26.8 -> 1.76171/26.82; 1.7231/29.3 -> 1.71725/29.34; 1.7479/44.7 -> 1.74394/44.89; 1.7205/48.0 -> 1.71694/48.23). This conversion is accurate to about 1e-4 in nd and 0.3 in vd; with the patent's e-line values the paraxial EFL is 1.00014, with the d-line values 1.00061. The diaphragm lies in air space a6 (0.2125) but its position is not given, so the stop is at the midpoint. No back focus or field angle is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. Blades: 12 per LSKamera, Dan Kerin and Kamerastore; Overgaard says 10. Minimum aperture not confirmed for this version (f/16 is documented only for version I and the 2025 reissue)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.4,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 0.799872, "d": 0.1022, "nd": 1.78792, "vd": 47.42},
+      {"r": 2.801905, "d": 0.0572},
+      {"r": 0.4201328, "d": 0.1124, "nd": 1.78792, "vd": 47.42},
+      {"r": 0.8640055, "d": 0.0145},
+      {"r": 1.156872, "d": 0.0469, "nd": 1.76171, "vd": 26.82},
+      {"r": 0.2868535, "d": 0.10625},
+      {"r": 0, "d": 0.10625, "stop": true},
+      {"r": -0.3689356, "d": 0.0232, "nd": 1.71725, "vd": 29.34},
+      {"r": -1.545356, "d": 0.0676, "nd": 1.78792, "vd": 47.42},
+      {"r": -0.4798004, "d": 0.0019},
+      {"r": 1.884659, "d": 0.1352, "nd": 1.74394, "vd": 44.89},
+      {"r": -0.2994012, "d": 0.0483, "nd": 1.71694, "vd": 48.23},
+      {"r": -0.9565716, "d": 0.552907}
+    ]
+  }
+}

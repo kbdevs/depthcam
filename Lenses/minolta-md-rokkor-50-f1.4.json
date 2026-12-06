@@ -1,0 +1,50 @@
+{
+  "id": "minolta-md-rokkor-50-f1.4",
+  "maker": "Minolta",
+  "name": "MD Rokkor 50mm f/1.4",
+  "year": 1979,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 6,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.45,
+  "focusing": "unit",
+  "elements": "7/6",
+  "look": "Smooth, gradual bokeh; slight glow at f/1.4, sharp corner to corner by f/4",
+  "source": {
+    "patent": "US 4,182,550",
+    "example": "Embodiment 2 (Table 2)",
+    "url": "https://patents.google.com/patent/US4182550A/en",
+    "inventors": "Tamikazu Yamaguchi",
+    "lensIndex": "https://surfaceandstop.com/lens/minolta-md-rokkor-50f14/",
+    "specs": "https://minolta.su/minolta-md-rokkor-50mm-f1-4-md2/",
+    "notes": "The 1979 MD Rokkor(-X) 50mm f/1.4 with 49 mm filter, the first Minolta 50/1.4 with the 7-element, 6-group design (the 1977-78 MD versions with 55 mm filter are 7/5; the 1981 MD carries the same optics). Transcribed from Table 2 (column 5, PDF page 7, 400 dpi); the Google OCR text agrees. Back Focal Distance fb' = 72.35 is stated; no overall length is stated. The patent places the aperture stop between R6 and R7 (the 29.3 air space) but does not give its position, so the stop is at the midpoint (14.65 + 14.65). Unit focusing: minolta.su lists no floating elements; the patent tabulates only the infinity state. Specs from minolta.su (index of minolta.eazypix.de): f/16, 0.45 m, 6 blades, 1979; the Rokkor Files dates the 7/6 design to April 1979. Rounded blades are not advertised. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100,
+    "fNumber": 1.4,
+    "halfField": 23,
+    "bfl": 72.35,
+    "oal": null,
+    "surfaces": [
+      {"r": 75.00, "d": 10.0, "nd": 1.7885, "vd": 45.7},
+      {"r": 314.55, "d": 0.3},
+      {"r": 48.50, "d": 8.4, "nd": 1.7650, "vd": 46.3},
+      {"r": 76.46, "d": 4.2},
+      {"r": 105.61, "d": 4.0, "nd": 1.7006, "vd": 30.1},
+      {"r": 30.38, "d": 14.65},
+      {"r": 0, "d": 14.65, "stop": true},
+      {"r": -32.49, "d": 2.8, "nd": 1.7552, "vd": 27.5},
+      {"r": 800.0, "d": 11.2, "nd": 1.7440, "vd": 45.0},
+      {"r": -56.32, "d": 0.3},
+      {"r": -232.68, "d": 9.1, "nd": 1.7810, "vd": 44.5},
+      {"r": -57.45, "d": 0.3},
+      {"r": 482.00, "d": 5.2, "nd": 1.7200, "vd": 50.2},
+      {"r": -164.25, "d": 72.35}
+    ]
+  }
+}

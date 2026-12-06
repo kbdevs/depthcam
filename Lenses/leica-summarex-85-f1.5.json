@@ -1,0 +1,49 @@
+{
+  "id": "leica-summarex-85-f1.5",
+  "maker": "Leica",
+  "name": "Summarex 85mm f/1.5",
+  "year": 1943,
+  "category": "vintage",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 1.5,
+  "minAperture": 16,
+  "blades": 17,
+  "bladeCurvature": 0.15,
+  "closeFocus": null,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Dreamy, low-contrast softness wide open; creamy blur with little swirl",
+  "source": {
+    "patent": "DE L 12741 (German application L 12741 IXa/42h, laid open 1953)",
+    "example": "Sole example (table in the Patentanspruch)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=DE000L0012741MAZ",
+    "inventors": "Max Berek",
+    "lensIndex": "https://surfaceandstop.com/lens/leica-summarex-85mm-f15/",
+    "specs": "https://www.japancamerahunter.com/2022/08/lens-review-leica-summarex-85mm-f1-5/",
+    "notes": "Leitz Summarex 8.5 cm f/1.5 (Ernst Leitz Wetzlar, LTM). Source is the DPMA file copy DE000L0012741MAZ (5 pages): German application L 12741 IXa/42h by Ernst Leitz GmbH, inventor Dr. Max Berek, filed 9 April 1941 as an addition to application L 753, laid open ('bekanntgemacht und ausgelegt', section 30) on 6 August 1953. Google Patents was rate-limited and Espacenet showed a human-verification page, so the pages were fetched from DEPATISnet and the claim table on page 5 was read from a 400 dpi render. The text (page 4) says f = 1 and 1:1.5, r = radii, d = thicknesses, A = air spaces, n/Nu = glass. It gives no back focus, field angle, overall length or drawing, so design.bfl, design.oal and design.halfField are null and the last d (0.5476) is the paraxial back focus computed from the table, not a patent value. Stop: the description puts the diaphragm (Blende) in front of the negative cemented meniscus r6-r8, and the table splits the r5-r6 air space into A2 = 0.125 and A3 = 0.109 with no radius between them; that dividing plane is taken as the stop. All surfaces are spherical; r9 is flat. Glass values are the printed n / Nu pairs, which the patent does not tie to a spectral line. The patent prints no focusing data; the production lens focuses by moving the whole unit (Leitz lists 'rotating' focusing). Semi-diameters are not published. The link to the production Summarex comes from the Surface & Stop index (7 elements in 5 groups, f/1.5, Berek); Leitz never named the patent. Specs: 17 blades, f/1.5-16, 7/5 and 28.5 deg are from Japan Camera Hunter; Leitz's May 1956 directory confirms f/1.5-f/16, 28 deg and rotating focus. Year 1943 is the first catalogue listing and military deliveries; civilian sale began in 1949. closeFocus is null because sources conflict (1.5 m design minimum vs about 1 m at the coupling stop)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.5,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 0.5713, "d": 0.1092, "nd": 1.5523, "vd": 63.3},
+      {"r": 3.7943, "d": 0.0029},
+      {"r": 0.3538, "d": 0.1092, "nd": 1.6202, "vd": 60.4},
+      {"r": 0.6549, "d": 0.04, "nd": 1.6727, "vd": 32.2},
+      {"r": 0.2579, "d": 0.125},
+      {"r": 0, "d": 0.109, "stop": true},
+      {"r": -0.2980, "d": 0.0691, "nd": 1.5891, "vd": 61.4},
+      {"r": -0.2165, "d": 0.0291, "nd": 1.5317, "vd": 48.9},
+      {"r": 3.0855, "d": 0.0079},
+      {"r": 0, "d": 0.0764, "nd": 1.5523, "vd": 63.3},
+      {"r": -0.4366, "d": 0.0029},
+      {"r": 1.1134, "d": 0.0764, "nd": 1.6202, "vd": 60.4},
+      {"r": -1.2444, "d": 0.5476}
+    ]
+  }
+}

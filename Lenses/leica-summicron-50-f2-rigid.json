@@ -1,0 +1,50 @@
+{
+  "id": "leica-summicron-50-f2-rigid",
+  "maker": "Leica",
+  "name": "Summicron 50mm f/2 Rigid",
+  "year": 1956,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 2,
+  "minAperture": 16,
+  "blades": 10,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "7/6",
+  "look": "Smooth tonality, little contrast loss wide open, muted colour, slight swirl",
+  "source": {
+    "patent": "DE 939 956",
+    "example": "Sole example (description table, repeated in Patentanspruch 1)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=pdf&docid=DE000000939956B",
+    "inventors": "Otto Zimmermann, Gustav Kleineberg",
+    "lensIndex": "https://surfaceandstop.com/lens/leica-summicron-50mm-f2-rigid-dual-range/",
+    "specs": "https://keithwee.com/2023/07/14/leica-summicron-50mm-f2-rigid-review-love-for-a-60-year-old-lens/",
+    "notes": "Data for f = 100 and 1:2 (columns r, d/L, n_d, v). Google Patents (DE939956C) has only OCR text; the table was read from the DPMA scan, document DE000000939956B. The patent says the two negative menisci enclose the diaphragm, i.e. it sits in the central air space L4 = 18.16, but gives no position, so the stop is at its midpoint. No back focus or field angle is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. The same optics are used in the Dual Range version (close range 0.88-0.48 m with its viewfinder attachment)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100,
+    "fNumber": 2,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 82.16, "d": 10.40, "nd": 1.69100, "vd": 54.9},
+      {"r": -440.92, "d": 2.90},
+      {"r": -364.46, "d": 6.87, "nd": 1.62237, "vd": 36.1},
+      {"r": 209.11, "d": 0.192},
+      {"r": 33.68, "d": 8.48, "nd": 1.69100, "vd": 54.9},
+      {"r": 109.64, "d": 0.515},
+      {"r": 145.08, "d": 4.06, "nd": 1.60140, "vd": 38.3},
+      {"r": 24.76, "d": 9.08},
+      {"r": 0, "d": 9.08, "stop": true},
+      {"r": -36.12, "d": 3.77, "nd": 1.58144, "vd": 40.8},
+      {"r": 132.85, "d": 8.10, "nd": 1.69100, "vd": 54.9},
+      {"r": -54.35, "d": 0.192},
+      {"r": 744.71, "d": 6.94, "nd": 1.69100, "vd": 54.9},
+      {"r": -78.85, "d": 61.4756}
+    ]
+  }
+}

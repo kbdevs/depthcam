@@ -1,0 +1,47 @@
+{
+  "id": "zeiss-sonnar-50-f1.5",
+  "maker": "Zeiss",
+  "name": "Sonnar 50mm f/1.5 (Contax)",
+  "year": 1932,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.5,
+  "minAperture": null,
+  "blades": null,
+  "bladeCurvature": 0.15,
+  "closeFocus": null,
+  "focusing": "unit",
+  "elements": "7/3",
+  "look": "Low-contrast glow and vignette at f/1.5, busy bokeh that smooths past f/2",
+  "source": {
+    "patent": "US 2,186,621",
+    "example": "Fig. 1 data (the prior-art 1:1.5 Sonnar, col. 1)",
+    "url": "https://patents.google.com/patent/US2186621A/en",
+    "inventors": "Ludwig Bertele",
+    "lensIndex": "https://surfaceandstop.com/lens/zeiss-jena-sonnar-50f15-us2186621/",
+    "specs": "https://camera-wiki.org/wiki/Sonnar_50mm ; https://camera-wiki.org/wiki/Contax_II ; https://japb.net/gear/gear-review-index/ds_carlzeissjena-sonnar-50f15-contaxkiev/",
+    "notes": "Fig. 1 of US 2,186,621 (filed 1938) is the existing 1:1.5, f = 100 mm Sonnar that the patent improves on. Its numbers differ from the 1932 example in US 1,975,678 (r1 = 65.0, nd 1.6375 ...), and camera-wiki records formula revisions in 1933 and 1935, so this is a later production formula; the exact Contax lens version is not identified. Year is the Sonnar 5 cm f/1.5's 1932 introduction; blades (16 on the 1932 lens, 13 from 1935) and minimum aperture (f/8, then f/11; f/16 or f/22 post-war) depend on the version and are left null. The lens has no helicoid: the Contax body focuses the whole lens, and no close-focus figure for the pre-war bodies was confirmed. Drawing and text place the iris in air space l2 = 15.24 (between L4 and L5) without a position, so the stop is at its midpoint. R7 is plane. No back focus or field angle is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. Look from 35mmc's review of a wartime Contax f/1.5 Sonnar optical block."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 100,
+    "fNumber": 1.5,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 69.21, "d": 9.33, "nd": 1.6710, "vd": 47.2},
+      {"r": 433.84, "d": 0.38},
+      {"r": 35.86, "d": 11.81, "nd": 1.6710, "vd": 47.2},
+      {"r": 85.78, "d": 7.05, "nd": 1.4892, "vd": 70.1},
+      {"r": -646.31, "d": 1.90, "nd": 1.7394, "vd": 28.2},
+      {"r": 23.51, "d": 7.62},
+      {"r": 0, "d": 7.62, "stop": true},
+      {"r": 0, "d": 2.48, "nd": 1.5232, "vd": 50.9},
+      {"r": 51.09, "d": 19.81, "nd": 1.6578, "vd": 51.2},
+      {"r": -22.12, "d": 4.57, "nd": 1.5894, "vd": 61.2},
+      {"r": -103.13, "d": 44.9152}
+    ]
+  }
+}

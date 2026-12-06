@@ -1,0 +1,529 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Metal
+import UniformTypeIdentifiers
+
+/// How the rendered frame relates to the source photo.
+struct LensFrame: Sendable, Equatable {
+    /// Normalised source rectangle that fills the output (before lens distortion).
+    let crop: CGRect
+    let outputSize: CGSize
+    /// Crop factor applied to match the lens's field of view (1 = no crop).
+    var cropFactor: Double { 1 / max(crop.width, 1e-6) }
+
+    func sourcePoint(fromOutput point: CGPoint) -> CGPoint {
+        CGPoint(x: crop.minX + point.x * crop.width, y: crop.minY + point.y * crop.height)
+    }
+
+    func outputPoint(fromSource point: CGPoint) -> CGPoint {
+        CGPoint(x: (point.x - crop.minX) / max(crop.width, 1e-9), y: (point.y - crop.minY) / max(crop.height, 1e-9))
+    }
+
+    static func identity(size: CGSize) -> LensFrame {
+        LensFrame(crop: CGRect(x: 0, y: 0, width: 1, height: 1), outputSize: size)
+    }
+}
+
+struct LensRenderResult: @unchecked Sendable {
+    let image: CGImage
+    let frame: LensFrame
+    let focusDistance: Double
+    let optics: LensOptics?
+}
+
+struct LensRenderRequest: Sendable, Equatable {
+    var lensID: String
+    var aperture: Double
+    var focus: CGPoint
+    var matchFieldOfView: Bool
+    /// Centre of the lens's view in normalised source coordinates.
+    var frameCenter = CGPoint(x: 0.5, y: 0.5)
+    /// Setting of the lens's mechanical control, -1...1.
+    var control = 0.0
+}
+
+actor LensRenderer {
+    enum Quality { case preview, export }
+
+    private let injectedLibrary: MTLLibrary?
+    private var gpu: LensGPU?
+    private var systems: [String: OpticalSystem] = [:]
+    private var opticsKey: String?
+    private var cachedOptics: LensOptics?
+    private var sourceTexture: MTLTexture?
+    private var sourceID: UUID?
+
+    init() { injectedLibrary = nil }
+    init(library: MTLLibrary) { injectedLibrary = library }
+
+    enum RenderError: LocalizedError {
+        case invalidInput, unknownLens, export
+        var errorDescription: String? {
+            switch self {
+            case .invalidInput: "The depth map or lens settings are invalid."
+            case .unknownLens: "That lens is not in the catalogue."
+            case .export: "Depth Lens could not export this photo."
+            }
+        }
+    }
+
+    // MARK: - Public
+
+    static func frame(photo: LensPhoto, lens: LensSpec, matchFieldOfView: Bool,
+                      center: CGPoint = CGPoint(x: 0.5, y: 0.5)) -> (frame: CGRect, fieldScale: Double, mmPerSourcePixel: Double) {
+        let width = Double(photo.image.width), height = Double(photo.image.height)
+        let halfDiagonalPixels = hypot(width, height) / 2
+        let tanPhoto = hypot(36, 24) / 2 / photo.captureFocalLength
+        let tanLens = lens.sensor.diagonal / 2 / lens.focalLength
+        var cropHalf = halfDiagonalPixels
+        var fieldScale = 1.0
+        var mmPerPixel: Double
+        if matchFieldOfView {
+            if tanLens < tanPhoto {
+                cropHalf = halfDiagonalPixels * tanLens / tanPhoto
+            } else {
+                fieldScale = tanPhoto / tanLens
+            }
+            mmPerPixel = lens.sensor.diagonal / 2 * fieldScale / cropHalf
+        } else {
+            mmPerPixel = lens.focalLength * tanPhoto / halfDiagonalPixels
+        }
+        let scale = cropHalf / halfDiagonalPixels
+        let cx = min(max(center.x, scale / 2), 1 - scale / 2)
+        let cy = min(max(center.y, scale / 2), 1 - scale / 2)
+        let rect = CGRect(x: cx - scale / 2, y: cy - scale / 2, width: scale, height: scale)
+        return (rect, fieldScale, mmPerPixel)
+    }
+
+    func render(photo: LensPhoto, depthMap: DepthMap, metricScale: Double, lens: LensSpec,
+                request: LensRenderRequest, quality: Quality) throws -> LensRenderResult {
+        try Task.checkCancellation()
+        guard depthMap.width > 1, depthMap.height > 1, metricScale.isFinite, metricScale > 0 else {
+            throw RenderError.invalidInput
+        }
+        let gpu = try context()
+        let source = try texture(for: photo, gpu: gpu)
+        let system = try opticalSystem(for: lens, control: request.control)
+        let geometry = Self.frame(photo: photo, lens: lens, matchFieldOfView: request.matchFieldOfView, center: request.frameCenter)
+        let sourceWidth = Double(photo.image.width), sourceHeight = Double(photo.image.height)
+        let crop = geometry.frame
+        let cropPixels = CGSize(width: crop.width * sourceWidth, height: crop.height * sourceHeight)
+
+        // Output and working resolutions.
+        let maxOutput = quality == .preview ? 2048.0 : 6048.0
+        let cropLong = max(cropPixels.width, cropPixels.height)
+        let outputScale = min(1, maxOutput / cropLong)
+        let outWidth = max(64, Int((cropPixels.width * outputScale).rounded()))
+        let outHeight = max(64, Int((cropPixels.height * outputScale).rounded()))
+
+        // Focus and scene depth range.
+        let focusInverse = Double(depthMap.inverseDepth(at: request.focus))
+        let focusDistance = focusInverse > 1e-9 ? min(metricScale / focusInverse, 60_000) : 60_000
+        let vergence = Self.sceneVergence(depthMap: depthMap, region: crop, metricScale: metricScale)
+        try Task.checkCancellation()
+
+        let key = "\(lens.id)|\(request.control)|\(request.aperture)|\(String(format: "%.4f", focusDistance))|\(String(format: "%.3f-%.3f", vergence.lowerBound, vergence.upperBound))"
+        let optics: LensOptics
+        if key == opticsKey, let cachedOptics {
+            optics = cachedOptics
+        } else {
+            optics = try PSFBaker.bake(system: system, fNumber: request.aperture, focusDistance: focusDistance,
+                                       sceneVergence: vergence, gpu: gpu, gridSize: quality == .preview ? 80 : 112)
+            opticsKey = key
+            cachedOptics = optics
+        }
+        try Task.checkCancellation()
+
+        // Working region: the crop plus room for distortion and blur near the edges.
+        var maxRatio = 1.0
+        for l in 0..<LensOptics.lutSize {
+            let rho = Double(l) / Double(LensOptics.lutSize - 1) * LensOptics.lutMaxField
+            guard rho <= geometry.fieldScale * 1.01 else { break }
+            let v = optics.lut[l]
+            maxRatio = max(maxRatio, Double(max(v.x, v.y, v.z)))
+        }
+        // Barrel distortion samples beyond the crop. When the crop already reaches the photo's
+        // edges, zoom in just enough that every output pixel still has source data.
+        let availableX = Double(min(crop.midX, 1 - crop.midX) / (crop.width / 2))
+        let availableY = Double(min(crop.midY, 1 - crop.midY) / (crop.height / 2))
+        let available = min(availableX, availableY)
+        let zoom = maxRatio > available ? available / maxRatio : 1
+        let margin = min(maxRatio, 1.12) * 1.04
+        let centerX = Double(crop.midX) * sourceWidth, centerY = Double(crop.midY) * sourceHeight
+        let halfW = cropPixels.width / 2 * margin + 0.03 * cropLong
+        let halfH = cropPixels.height / 2 * margin + 0.03 * cropLong
+        let region = CGRect(x: max(0, centerX - halfW), y: max(0, centerY - halfH),
+                            width: min(sourceWidth, centerX + halfW) - max(0, centerX - halfW),
+                            height: min(sourceHeight, centerY + halfH) - max(0, centerY - halfH))
+        let workLong = quality == .preview ? 1024.0 : 1600.0
+        let workScale = min(1, workLong / max(region.width, region.height))
+        let workWidth = max(32, Int((region.width * workScale).rounded()))
+        let workHeight = max(32, Int((region.height * workScale).rounded()))
+        let sourcePerWorkX = region.width / Double(workWidth)
+        let sourcePerWorkY = region.height / Double(workHeight)
+
+        let fieldPerSourcePixel = geometry.fieldScale / (hypot(cropPixels.width, cropPixels.height) / 2)
+        let anamorphic = Float(lens.character?.anamorphic ?? 1)
+        var uniforms = RenderUniforms(
+            workWidth: UInt32(workWidth), workHeight: UInt32(workHeight),
+            depthWidth: UInt32(depthMap.width), depthHeight: UInt32(depthMap.height),
+            tilesX: UInt32((workWidth + 15) / 16), tilesY: UInt32((workHeight + 15) / 16),
+            sampleCount: quality == .preview ? 112 : 224, fieldCount: UInt32(LensOptics.fields.count),
+            depthCount: UInt32(LensOptics.depthCount), binCount: UInt32(LensOptics.binCount),
+            spriteCapacity: UInt32(Self.spriteCapacity), tileSize: 16,
+            metricScale: Float(metricScale), focusVergence: Float(optics.focusVergence),
+            farSpan: Float(optics.farSpan), nearSpan: Float(optics.nearSpan),
+            halfSteps: Float(LensOptics.halfSteps),
+            mmPerPixel: Float(geometry.mmPerSourcePixel * sourcePerWorkX),
+            fieldPerPixel: Float(fieldPerSourcePixel * sourcePerWorkX),
+            centerX: Float((centerX - region.minX) / sourcePerWorkX), centerY: Float((centerY - region.minY) / sourcePerWorkY),
+            depthOriginX: Float(region.minX * Double(depthMap.width) / sourceWidth),
+            depthOriginY: Float(region.minY * Double(depthMap.height) / sourceHeight),
+            depthScaleX: Float(sourcePerWorkX * Double(depthMap.width) / sourceWidth),
+            depthScaleY: Float(sourcePerWorkY * Double(depthMap.height) / sourceHeight),
+            highlightThreshold: 0.45, highlightGain: Self.highlightGain,
+            maxReach: Float(min(0.12 * Double(max(workWidth, workHeight)), 180)),
+            depthMargin: 0.04, anamorphic: anamorphic, pad0: 0, pad1: 0
+        )
+
+        let device = gpu.device
+        func makeTexture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, mipmapped: Bool = false,
+                         usage: MTLTextureUsage = [.shaderRead, .shaderWrite]) throws -> MTLTexture {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: mipmapped)
+            d.usage = usage
+            d.storageMode = .private
+            guard let t = device.makeTexture(descriptor: d) else { throw LensGPU.GPUError.unavailable }
+            return t
+        }
+        let hdr = try makeTexture(.rgba16Float, workWidth, workHeight, mipmapped: true)
+        let gatherColor = try makeTexture(.rgba16Float, workWidth, workHeight, mipmapped: true)
+        let info = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let tiles = try makeTexture(.r16Float, Int(uniforms.tilesX), Int(uniforms.tilesY))
+        let dilated = try makeTexture(.r16Float, Int(uniforms.tilesX), Int(uniforms.tilesY))
+        let gathered = try makeTexture(.rgba16Float, workWidth, workHeight)
+        // Blurred light from things in front of each pixel (premultiplied), raw and smoothed.
+        let front = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let frontSmooth = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let spriteBackground = try makeTexture(.rgba16Float, workWidth, workHeight, usage: [.shaderRead, .renderTarget])
+        let spriteForeground = try makeTexture(.rgba16Float, workWidth, workHeight, usage: [.shaderRead, .renderTarget])
+        let combined = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let glowA = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let glowB = try makeTexture(.rgba16Float, workWidth, workHeight)
+        let depthDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: depthMap.width,
+                                                                       height: depthMap.height, mipmapped: false)
+        depthDescriptor.usage = .shaderRead
+        depthDescriptor.storageMode = .shared
+        guard let depthTexture = device.makeTexture(descriptor: depthDescriptor) else { throw LensGPU.GPUError.unavailable }
+        depthMap.inverseDepth.withUnsafeBytes { bytes in
+            depthTexture.replace(region: MTLRegionMake2D(0, 0, depthMap.width, depthMap.height), mipmapLevel: 0,
+                                 withBytes: bytes.baseAddress!, bytesPerRow: depthMap.width * 4)
+        }
+        guard let metaBuffer = device.makeBuffer(bytes: optics.meta, length: optics.meta.count * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared),
+              let fieldBuffer = device.makeBuffer(bytes: LensOptics.fields, length: LensOptics.fields.count * 4, options: .storageModeShared),
+              let sprites = device.makeBuffer(length: Self.spriteCapacity * 32, options: .storageModePrivate),
+              let counter = device.makeBuffer(length: 4, options: .storageModeShared) else {
+            throw LensGPU.GPUError.unavailable
+        }
+        memset(counter.contents(), 0, 4)
+        var regionUV = SIMD4<Float>(Float(region.minX / sourceWidth), Float(region.minY / sourceHeight),
+                                    Float(region.width / sourceWidth), Float(region.height / sourceHeight))
+
+        // Pass 1: HDR working image, depth info, tiles, highlights.
+        guard let first = gpu.queue.makeCommandBuffer() else { throw LensGPU.GPUError.unavailable }
+        if let e = first.makeComputeCommandEncoder() {
+            e.setTexture(source, index: 0)
+            e.setTexture(hdr, index: 1)
+            e.setBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+            e.setBytes(&regionUV, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+            gpu.dispatch(e, gpu.expand, width: workWidth, height: workHeight)
+            e.endEncoding()
+        }
+        first.makeBlitCommandEncoder().map { $0.generateMipmaps(for: hdr); $0.endEncoding() }
+        if let e = first.makeComputeCommandEncoder() {
+            e.setBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+            e.setBuffer(metaBuffer, offset: 0, index: 1)
+            e.setBuffer(fieldBuffer, offset: 0, index: 2)
+            e.setTexture(depthTexture, index: 0)
+            e.setTexture(info, index: 1)
+            e.setTexture(hdr, index: 2)
+            gpu.dispatch(e, gpu.prepare, width: workWidth, height: workHeight)
+            e.setTexture(info, index: 0)
+            e.setTexture(tiles, index: 1)
+            gpu.dispatch(e, gpu.tileReach, width: Int(uniforms.tilesX), height: Int(uniforms.tilesY))
+            e.setTexture(tiles, index: 0)
+            e.setTexture(dilated, index: 1)
+            gpu.dispatch(e, gpu.tileDilate, width: Int(uniforms.tilesX), height: Int(uniforms.tilesY))
+            e.setTexture(hdr, index: 0)
+            e.setTexture(info, index: 1)
+            e.setTexture(gatherColor, index: 2)
+            e.setBuffer(sprites, offset: 0, index: 1)
+            e.setBuffer(counter, offset: 0, index: 2)
+            gpu.dispatch(e, gpu.highlights, width: workWidth, height: workHeight)
+            e.endEncoding()
+        }
+        first.makeBlitCommandEncoder().map { $0.generateMipmaps(for: gatherColor); $0.endEncoding() }
+        first.commit()
+        first.waitUntilCompleted()
+        guard first.status == .completed else { throw LensGPU.GPUError.failed }
+        try Task.checkCancellation()
+        let spriteCount = min(Int(counter.contents().load(as: UInt32.self)), Self.spriteCapacity)
+
+        // Pass 2: gather, highlight sprites, combine, glow, composite.
+        guard let second = gpu.queue.makeCommandBuffer() else { throw LensGPU.GPUError.unavailable }
+        if let e = second.makeComputeCommandEncoder() {
+            e.setTexture(gatherColor, index: 0)
+            e.setTexture(info, index: 1)
+            e.setTexture(dilated, index: 2)
+            e.setTexture(optics.psf, index: 3)
+            e.setTexture(gathered, index: 4)
+            e.setTexture(front, index: 5)
+            e.setBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+            e.setBuffer(metaBuffer, offset: 0, index: 1)
+            e.setBuffer(fieldBuffer, offset: 0, index: 2)
+            gpu.dispatch(e, gpu.gather, width: workWidth, height: workHeight)
+            e.endEncoding()
+        }
+        let pass = MTLRenderPassDescriptor()
+        for (index, target) in [spriteBackground, spriteForeground].enumerated() {
+            pass.colorAttachments[index].texture = target
+            pass.colorAttachments[index].loadAction = .clear
+            pass.colorAttachments[index].storeAction = .store
+            pass.colorAttachments[index].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        }
+        if let r = second.makeRenderCommandEncoder(descriptor: pass) {
+            if spriteCount > 0 {
+                r.setRenderPipelineState(gpu.sprites)
+                r.setVertexBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+                r.setVertexBuffer(sprites, offset: 0, index: 1)
+                r.setVertexTexture(info, index: 0)
+                r.setFragmentBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+                r.setFragmentBuffer(sprites, offset: 0, index: 1)
+                r.setFragmentBuffer(metaBuffer, offset: 0, index: 2)
+                r.setFragmentBuffer(fieldBuffer, offset: 0, index: 3)
+                r.setFragmentTexture(info, index: 0)
+                r.setFragmentTexture(optics.psf, index: 1)
+                r.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: spriteCount)
+            }
+            r.endEncoding()
+        }
+        var glowSigma = Float(optics.glowSigma / (geometry.mmPerSourcePixel * sourcePerWorkX))
+        let useGlow = glowSigma > 0.25
+        glowSigma = min(max(glowSigma, 0.3), 12)
+        if let e = second.makeComputeCommandEncoder() {
+            e.setTexture(gathered, index: 0)
+            e.setTexture(front, index: 1)
+            e.setTexture(spriteBackground, index: 2)
+            e.setTexture(spriteForeground, index: 3)
+            e.setTexture(combined, index: 4)
+            e.setTexture(info, index: 5)
+            e.setTexture(frontSmooth, index: 6)
+            e.setBytes(&uniforms, length: MemoryLayout<RenderUniforms>.stride, index: 0)
+            gpu.dispatch(e, gpu.combine, width: workWidth, height: workHeight)
+            if useGlow {
+                var horizontal: UInt32 = 1
+                e.setBytes(&glowSigma, length: 4, index: 0)
+                e.setTexture(hdr, index: 0)
+                e.setTexture(glowA, index: 1)
+                e.setBytes(&horizontal, length: 4, index: 1)
+                gpu.dispatch(e, gpu.glow, width: workWidth, height: workHeight)
+                horizontal = 0
+                e.setTexture(glowA, index: 0)
+                e.setTexture(glowB, index: 1)
+                e.setBytes(&horizontal, length: 4, index: 1)
+                gpu.dispatch(e, gpu.glow, width: workWidth, height: workHeight)
+            }
+            e.endEncoding()
+        }
+        let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: outWidth, height: outHeight, mipmapped: false)
+        outputDescriptor.usage = [.shaderWrite, .shaderRead]
+        outputDescriptor.storageMode = .shared
+        guard let output = device.makeTexture(descriptor: outputDescriptor) else { throw LensGPU.GPUError.unavailable }
+        let outHalfDiagonal = hypot(Double(outWidth), Double(outHeight)) / 2
+        let cropHalfDiagonal = hypot(cropPixels.width, cropPixels.height) / 2 * zoom
+        var composite = CompositeUniforms(
+            outWidth: UInt32(outWidth), outHeight: UInt32(outHeight), lutSize: UInt32(LensOptics.lutSize), pad0: 0,
+            outCenterX: Float(outWidth) / 2, outCenterY: Float(outHeight) / 2,
+            outHalfDiagonal: Float(outHalfDiagonal), fieldScale: Float(geometry.fieldScale * zoom),
+            sourceCenterX: Float(crop.midX), sourceCenterY: Float(crop.midY),
+            sourcePerOutputX: Float(cropHalfDiagonal / outHalfDiagonal / sourceWidth),
+            sourcePerOutputY: Float(cropHalfDiagonal / outHalfDiagonal / sourceHeight),
+            workOriginX: Float(region.minX / sourceWidth), workOriginY: Float(region.minY / sourceHeight),
+            workSizeX: Float(region.width / sourceWidth), workSizeY: Float(region.height / sourceHeight),
+            workPixelsPerOutput: Float(cropHalfDiagonal / outHalfDiagonal / sourcePerWorkX),
+            glare: Float(lens.character?.glare ?? 0), glareLevel: 0.16,
+            lutMaxField: Float(LensOptics.lutMaxField), glowStrength: useGlow ? 1 : 0,
+            highlightGain: Self.highlightGain, pad1: 0, pad2: 0
+        )
+        if let e = second.makeComputeCommandEncoder() {
+            e.setTexture(source, index: 0)
+            e.setTexture(combined, index: 1)
+            e.setTexture(info, index: 2)
+            e.setTexture(useGlow ? glowB : hdr, index: 3)
+            e.setTexture(output, index: 4)
+            e.setTexture(hdr, index: 5)
+            e.setTexture(frontSmooth, index: 6)
+            e.setBytes(&composite, length: MemoryLayout<CompositeUniforms>.stride, index: 0)
+            e.setBytes(optics.lut, length: optics.lut.count * MemoryLayout<SIMD4<Float>>.stride, index: 1)
+            gpu.dispatch(e, gpu.composite, width: outWidth, height: outHeight)
+            e.endEncoding()
+        }
+        second.commit()
+        second.waitUntilCompleted()
+        guard second.status == .completed else { throw LensGPU.GPUError.failed }
+        try Task.checkCancellation()
+
+        let image = try Self.makeImage(output, width: outWidth, height: outHeight)
+        let shown = CGRect(x: crop.midX - crop.width * zoom / 2, y: crop.midY - crop.height * zoom / 2,
+                           width: crop.width * zoom, height: crop.height * zoom)
+        let frame = LensFrame(crop: shown, outputSize: CGSize(width: outWidth, height: outHeight))
+        return LensRenderResult(image: image, frame: frame, focusDistance: optics.focusDistance, optics: optics)
+    }
+
+    static func jpegData(_ image: CGImage) throws -> Data {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else {
+            throw RenderError.export
+        }
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.94] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { throw RenderError.export }
+        return data as Data
+    }
+
+    // MARK: - Helpers
+
+    static let spriteCapacity = 48_000
+    static let highlightGain: Float = 6
+
+    private func context() throws -> LensGPU {
+        if let gpu { return gpu }
+        let created = try LensGPU(library: injectedLibrary)
+        gpu = created
+        return created
+    }
+
+    private func opticalSystem(for lens: LensSpec, control: Double) throws -> OpticalSystem {
+        let key = "\(lens.id)|\(control)"
+        if let system = systems[key] { return system }
+        let system = try OpticalSystem(spec: lens, control: control)
+        if systems.count > 24 { systems.removeAll() }
+        systems[key] = system
+        return system
+    }
+
+    /// Uploads the photo as sRGB RGBA8. Drawing through Core Graphics fixes the channel order
+    /// and converts wide-gamut (Display P3) photos to sRGB.
+    private func texture(for photo: LensPhoto, gpu: LensGPU) throws -> MTLTexture {
+        if photo.id == sourceID, let sourceTexture { return sourceTexture }
+        sourceTexture = nil
+        let image = photo.image
+        let width = image.width, height = image.height
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: space, bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.noneSkipLast.rawValue),
+              let data = context.data else { throw LensGPU.GPUError.unavailable }
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: width, height: height, mipmapped: false)
+        descriptor.usage = .shaderRead
+        descriptor.storageMode = .shared
+        guard let texture = gpu.device.makeTexture(descriptor: descriptor) else { throw LensGPU.GPUError.unavailable }
+        texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: data, bytesPerRow: width * 4)
+        sourceTexture = texture
+        sourceID = photo.id
+        return texture
+    }
+
+    /// Range of object vergence (1/m) in the visible part of the scene, ignoring outliers.
+    static func sceneVergence(depthMap: DepthMap, region: CGRect, metricScale: Double) -> ClosedRange<Double> {
+        var values: [Double] = []
+        let steps = 48
+        for row in 0..<steps {
+            for column in 0..<steps {
+                let point = CGPoint(x: region.minX + (Double(column) + 0.5) / Double(steps) * region.width,
+                                    y: region.minY + (Double(row) + 0.5) / Double(steps) * region.height)
+                values.append(max(Double(depthMap.inverseDepth(at: point)), 0) / metricScale)
+            }
+        }
+        values.sort()
+        let low = values[Int(Double(values.count) * 0.005)]
+        let high = values[min(values.count - 1, Int(Double(values.count) * 0.995))]
+        return max(low, 0)...max(high, low + 1e-4)
+    }
+
+    private static func makeImage(_ texture: MTLTexture, width: Int, height: Int) throws -> CGImage {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        bytes.withUnsafeMutableBytes { texture.getBytes($0.baseAddress!, bytesPerRow: width * 4,
+                                                         from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0) }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                                  space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else {
+            throw LensGPU.GPUError.failed
+        }
+        return image
+    }
+}
+
+struct RenderUniforms {
+    var workWidth: UInt32
+    var workHeight: UInt32
+    var depthWidth: UInt32
+    var depthHeight: UInt32
+    var tilesX: UInt32
+    var tilesY: UInt32
+    var sampleCount: UInt32
+    var fieldCount: UInt32
+    var depthCount: UInt32
+    var binCount: UInt32
+    var spriteCapacity: UInt32
+    var tileSize: UInt32
+    var metricScale: Float
+    var focusVergence: Float
+    var farSpan: Float
+    var nearSpan: Float
+    var halfSteps: Float
+    var mmPerPixel: Float
+    var fieldPerPixel: Float
+    var centerX: Float
+    var centerY: Float
+    var depthOriginX: Float
+    var depthOriginY: Float
+    var depthScaleX: Float
+    var depthScaleY: Float
+    var highlightThreshold: Float
+    var highlightGain: Float
+    var maxReach: Float
+    var depthMargin: Float
+    var anamorphic: Float
+    var pad0: Float
+    var pad1: Float
+}
+
+struct CompositeUniforms {
+    var outWidth: UInt32
+    var outHeight: UInt32
+    var lutSize: UInt32
+    var pad0: UInt32
+    var outCenterX: Float
+    var outCenterY: Float
+    var outHalfDiagonal: Float
+    var fieldScale: Float
+    var sourceCenterX: Float
+    var sourceCenterY: Float
+    var sourcePerOutputX: Float
+    var sourcePerOutputY: Float
+    var workOriginX: Float
+    var workOriginY: Float
+    var workSizeX: Float
+    var workSizeY: Float
+    var workPixelsPerOutput: Float
+    var glare: Float
+    var glareLevel: Float
+    var lutMaxField: Float
+    var glowStrength: Float
+    var highlightGain: Float
+    var pad1: Float
+    var pad2: Float
+}

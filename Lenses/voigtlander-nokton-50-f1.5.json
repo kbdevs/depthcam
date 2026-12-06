@@ -1,0 +1,49 @@
+{
+  "id": "voigtlander-nokton-50-f1.5",
+  "maker": "Voigtländer",
+  "name": "Nokton 50mm f/1.5 (Prominent)",
+  "year": 1950,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.5,
+  "minAperture": 16,
+  "blades": 15,
+  "bladeCurvature": 0.15,
+  "closeFocus": null,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Sharp but low-contrast wide open, crisp by f/2.8-4; busy bokeh, strong flare",
+  "source": {
+    "patent": "US 2,646,721",
+    "example": "Sole numerical example (col. 4)",
+    "url": "https://patents.google.com/patent/US2646721A/en",
+    "inventors": "Albrecht Wilhelm Tronnier",
+    "lensIndex": "https://surfaceandstop.com/lens/voigtlander-nokton-50f15/",
+    "specs": "https://lenslegend.com/voigtlander-nokton-50mm-f1-5-lens-review/ ; https://camera-wiki.org/wiki/Prominent_(35mm)",
+    "notes": "Numerical example for f = 1.0 and 1:1.5 (the Fig. 2 form, with L1/L2 and L5/L6 cemented: R2 = R2', R8 = R8'). Indices are n_d for the helium d line. The table marks a3 = 0.23362 as the diaphragm space without giving a position, so the stop is at its midpoint. No back focus or field angle is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. The lens has no helicoid (the Prominent body focuses it), and no close-focus figure was confirmed. Year 1950 per Lens Legend and camera-wiki (B&H says 1951)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.5,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 0.66609, "d": 0.03364, "nd": 1.70315, "vd": 41.1},
+      {"r": 0.41154, "d": 0.13270, "nd": 1.62095, "vd": 60.3},
+      {"r": 1.96575, "d": 0.01028},
+      {"r": 0.41154, "d": 0.13270, "nd": 1.62095, "vd": 60.3},
+      {"r": 1.96575, "d": 0.01495},
+      {"r": 2.45896, "d": 0.04859, "nd": 1.53250, "vd": 46.2},
+      {"r": 0.24988, "d": 0.11681},
+      {"r": 0, "d": 0.11681, "stop": true},
+      {"r": -0.29417, "d": 0.01962, "nd": 1.64783, "vd": 33.8},
+      {"r": 0.98213, "d": 0.09812, "nd": 1.61948, "vd": 60.4},
+      {"r": -0.41154, "d": 0.00374},
+      {"r": 2.45896, "d": 0.06448, "nd": 1.70315, "vd": 41.1},
+      {"r": -0.60869, "d": 0.600244}
+    ]
+  }
+}

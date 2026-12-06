@@ -1,0 +1,49 @@
+{
+  "id": "zenitar-85-f1.4",
+  "maker": "Zenit",
+  "name": "MC Zenitar 85mm f/1.4",
+  "year": null,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 1.4,
+  "minAperture": 22,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.85,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Soft, glowing highlights at f/1.4; calm, swirl-free background blur",
+  "source": {
+    "patent": "RU 2611106 C1",
+    "example": "Sole example (Table 1)",
+    "url": "https://patents.google.com/patent/RU2611106C1/en",
+    "inventors": "Vladimir Aleksandrovich Bogdankov",
+    "lensIndex": "https://surfaceandstop.com/lens/zenit-mc-zenitar-85mm-f14/",
+    "specs": "https://www.zenit.photo/en/catalog/zenitar-85mm-f-1-4-lens/",
+    "notes": "KMZ MC Zenitar 1,4/85 (Canon EF 'C' and Nikon F 'N' versions). The Google Patents PDF is only the one-page claims sheet and its text omits Table 1, so the constructional data were read from the full document on Rospatent's search platform (Table 1 image 00000002.jpg and the 9-page PDF, page 7, rendered at 400 dpi). Index and Abbe values are the patent's n_D and nu_D columns (D line); the patent states its glasses TK-14, TK-21, TF-5, LF-5 and STK-3. The patent puts the aperture diaphragm between lens 4 and lens 5 'at a distance of 5.5 mm from the biconcave lens 5', so the 14.6 air space after R7 is split 9.1 + 5.5 around the stop. Back focal length 38.2 is stated (f' 84.23, 1:1.4, 28.5 deg field, 2Y' 43.26); no overall length is stated. The table's final '1.0' row is the index of the image space, not a spacing. All surfaces are spherical; R12 is flat. The patent focuses by moving the whole lens and prints only the infinity state. Semi-diameters are not published. Specs (f/1.4-22, 8 blades, 0.85 m, 7 elements/5 groups, manual focus) are from Zenit's product page. Year is left null: a review blog (marcoaries.blogspot.com) dates the EF/F versions to 2016, which Zenit does not confirm. Look is from yarkiy.ru's test (glow from residual spherical aberration wide open, calm background blur without the Helios-style swirl) and the marcoaries review (soft with blooming wide open)."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 84.23,
+    "fNumber": 1.4,
+    "halfField": 14.25,
+    "bfl": 38.2,
+    "oal": null,
+    "surfaces": [
+      {"r": 79.07, "d": 6.5, "nd": 1.613094, "vd": 60.6066},
+      {"r": 285.1, "d": 0.4},
+      {"r": 49.43, "d": 6.7, "nd": 1.613094, "vd": 60.6066},
+      {"r": 77.62, "d": 0.5},
+      {"r": 33.42, "d": 15.0, "nd": 1.656908, "vd": 51.1549},
+      {"r": 111.69, "d": 3.0, "nd": 1.755234, "vd": 27.5228},
+      {"r": 20.51, "d": 9.1},
+      {"r": 0, "d": 5.5, "stop": true},
+      {"r": -34.36, "d": 2.8, "nd": 1.575020, "vd": 41.2951},
+      {"r": 41.98, "d": 9.1, "nd": 1.659499, "vd": 57.3520},
+      {"r": -41.98, "d": 0.5},
+      {"r": 84.53, "d": 3.8, "nd": 1.755234, "vd": 27.5228},
+      {"r": 0, "d": 38.2}
+    ]
+  }
+}

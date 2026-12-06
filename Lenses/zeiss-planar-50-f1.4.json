@@ -1,0 +1,50 @@
+{
+  "id": "zeiss-planar-50-f1.4",
+  "maker": "Zeiss",
+  "name": "Planar T* 50mm f/1.4",
+  "year": 1975,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 6,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.45,
+  "focusing": "unit",
+  "elements": "7/6",
+  "look": "Soft glow wide open, crisp from f/2.8, busy six-blade highlights stopped down",
+  "source": {
+    "patent": "US 3,874,771",
+    "example": "Example 5 (Table 5)",
+    "url": "https://patents.google.com/patent/US3874771A/en",
+    "inventors": "Karl-Heinrich Behrens, Erhard Glatzel",
+    "lensIndex": "https://surfaceandstop.com/lens/zeiss-planar-t-50f14/",
+    "specs": "https://radojuva.com/en/2013/12/carl-zeiis-planar-1-4-50mm-contax-yashica/",
+    "notes": "Contax/Yashica Planar T* 1.4/50. The patent does not give the stop position inside the 0.285453 central air space, so the stop is placed at its midpoint. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.4,
+    "halfField": 23.4,
+    "bfl": 0.70993,
+    "oal": 0.819670,
+    "surfaces": [
+      {"r": 0.88904, "d": 0.101821, "nd": 1.71700, "vd": 47.99},
+      {"r": 5.77321, "d": 0.001177},
+      {"r": 0.43607, "d": 0.097113, "nd": 1.78831, "vd": 47.37},
+      {"r": 0.68124, "d": 0.031782},
+      {"r": 0.94172, "d": 0.023739, "nd": 1.68893, "vd": 31.17},
+      {"r": 0.30648, "d": 0.1427265},
+      {"r": 0, "d": 0.1427265, "stop": true},
+      {"r": -0.34637, "d": 0.022954, "nd": 1.72830, "vd": 28.68},
+      {"r": 7.48043, "d": 0.102998, "nd": 1.78831, "vd": 47.37},
+      {"r": -0.60714, "d": 0.005689},
+      {"r": -1.74852, "d": 0.087696, "nd": 1.78831, "vd": 47.37},
+      {"r": -0.56500, "d": 0.002550},
+      {"r": 3.29359, "d": 0.056698, "nd": 1.74400, "vd": 44.77},
+      {"r": -2.61616, "d": 0.70993}
+    ]
+  }
+}

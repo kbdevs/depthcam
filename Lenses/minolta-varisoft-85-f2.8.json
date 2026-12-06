@@ -1,0 +1,109 @@
+{
+  "id": "minolta-varisoft-85-f2.8",
+  "maker": "Minolta",
+  "name": "Varisoft Rokkor 85mm f/2.8",
+  "year": 1978,
+  "category": "soft",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 2.8,
+  "minAperture": 16,
+  "blades": null,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.8,
+  "focusing": "front",
+  "elements": "6/5",
+  "look": "Busy bokeh at 0; soft settings 1-3 add a glow that keeps detail; flare-prone",
+  "source": {
+    "patent": "US 4,124,276",
+    "example": "Embodiment 3 (Table 6)",
+    "url": "https://patents.google.com/patent/US4124276A/en",
+    "inventors": "Yukio Okano, Akiyoshi Nakamura, Toshinobu Ogura",
+    "lensIndex": "https://surfaceandstop.com/lens/varisoft-rokkor-85f28/",
+    "specs": "https://en.wikipedia.org/wiki/Minolta_Varisoft_Rokkor_85mm_f/2.8 (introduced 1978, 6 elements/5 groups, f/2.8-f/16, 0.8 m, four-position soft ring 0-3); reviews read: http://www.rokkorfiles.com/85mm%20page%203.htm and https://www.35mmc.com/02/05/2024/5-frames-with-a-minolta-xd-85mm-f-2-8-varisoft-lens-and-ilford-hp5/",
+    "notes": "Transcribed from 400 dpi crops of Table 6, column 8 (PDF page 23). Normalized to f = 100.0; the patent states FNo. 2.8, 2w = 28 degrees and back focal distance s' = 66.90, but no total length, so oal is null. EXCEPTION, stated back focus not used: the table gives paraxial EFL 100.0017 (stated 100.0) but paraxial back focus 75.797, not 66.90. The digits were rechecked on the scan. The patent's own statement that dA7 = 13.45 focuses at magnification 0.11 holds for an image plane 75.797 behind the last surface (paraxial magnification 0.108) but not for 66.90 (0.020), and Embodiment 1 of the same patent gives computed 75.84 against stated 75.96, so s' is measured from the last surface and 66.90 is taken as a misprint. design.bfl is therefore null and the last d is the computed paraxial back focus (75.80), not a patent value. The table marks only that the 7.39 air space dA4 holds the diaphragm, so the stop is placed at its midpoint (3.695 + 3.695). Infinity, normal (sharp) condition: dA7 = 2.76, dB0 = 2.44. Soft control: the patent states dB0 = 8.19 for a soft focusing condition still focused at infinity (the air space between L5 and the rear element L6 widens to add under-corrected spherical aberration, groups A and B moving by cam to hold focus); no intermediate settings are tabulated. Traced with dB0 = 8.19, this prescription gives paraxial EFL 95.11 and about -7.4 marginal spherical aberration at f/2.8 (normalized units). Focusing: sub-group AI (surfaces 1-8) moves forward while AII and B stay fixed; the patent states dA7 = 13.45 at magnification 0.11 in the normal condition. That close-focus spacing is given in text at a magnification rather than a distance, so focusGaps is omitted. Minolta's blade count could not be confirmed from a reliable source, so blades is null. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100.0,
+    "fNumber": 2.8,
+    "halfField": 14,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {
+        "r": 47.717,
+        "d": 8.64,
+        "nd": 1.7495,
+        "vd": 50.1
+      },
+      {
+        "r": 995.518,
+        "d": 9.37
+      },
+      {
+        "r": -71.607,
+        "d": 3.22,
+        "nd": 1.6398,
+        "vd": 34.7
+      },
+      {
+        "r": 35.967,
+        "d": 3.695
+      },
+      {
+        "r": 0,
+        "d": 3.695,
+        "stop": true
+      },
+      {
+        "r": 650.716,
+        "d": 2.53,
+        "nd": 1.54072,
+        "vd": 46.8
+      },
+      {
+        "r": 35.711,
+        "d": 10.69,
+        "nd": 1.72,
+        "vd": 52.1
+      },
+      {
+        "r": -54.216,
+        "d": 2.76
+      },
+      {
+        "r": -49.647,
+        "d": 5.78,
+        "nd": 1.6968,
+        "vd": 55.5
+      },
+      {
+        "r": -34.73,
+        "d": 2.44
+      },
+      {
+        "r": -31.559,
+        "d": 3.22,
+        "nd": 1.57616,
+        "vd": 41.4
+      },
+      {
+        "r": -48.743,
+        "d": 75.8
+      }
+    ]
+  },
+  "control": {
+    "name": "Soft focus",
+    "lowLabel": "Sharp",
+    "highLabel": "Soft",
+    "positive": [
+      {
+        "surface": 10,
+        "delta": 5.75
+      }
+    ],
+    "note": "Patent soft condition: the air space dB0 (surface 10) widens from 2.44 to 8.19 to add under-corrected spherical aberration."
+  }
+}

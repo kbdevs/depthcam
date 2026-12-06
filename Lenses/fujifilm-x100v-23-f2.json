@@ -1,0 +1,53 @@
+{
+  "id": "fujifilm-x100v-23-f2",
+  "maker": "Fujifilm",
+  "name": "Fujinon 23mm f/2 (X100V)",
+  "year": 2020,
+  "category": "wide",
+  "format": "apsc",
+  "focalLength": 23,
+  "maxAperture": 2,
+  "minAperture": 16,
+  "blades": 9,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.1,
+  "focusing": "front",
+  "elements": "8/6",
+  "look": "Crisp edge to edge, little haze, smooth falloff; still soft at macro wide open",
+  "source": {
+    "patent": "US 2020/0333569 A1",
+    "example": "Example 1 (Tables 1, 2 and 3)",
+    "url": "https://patents.google.com/patent/US20200333569A1/en",
+    "inventors": "Masato Kondo",
+    "lensIndex": "https://surfaceandstop.com/lens/fujifilm-x100v-23f2/",
+    "specs": "https://www.fujifilm-x.com/global/products/cameras/x100v/specifications/ (f=23mm; F2-F16 with a 9-blade diaphragm; 8 elements in 6 groups incl. 2 aspherical; focus approx. 10 cm to infinity); year from https://www.dpreview.com/articles/0120106839/fujifilm-x100v-versus-x100f-lens-comparison/ (April 2020 test of the new X100V lens).",
+    "notes": "Fixed lens of the Fujifilm X100V. Patent sag formula: Zd = C*h^2/{1+(1-KA*C^2*h^2)^(1/2)} + sum Am*h^m with m = 3...20, so k = KA - 1 = 0 on all four aspheric surfaces (8, 9, 10, 11) and the odd orders are kept. Table 3 prints surface 11 A11 as '-1.2035642-09' (no E) in both the US text and the US PDF; the Japanese original JP 2020-177110 A (same priority, JP 2019-078782) prints -1.2035642E-09, which is used here. The aperture stop is surface 4 (St). Surfaces 16-17 are the 1.300 mm optical member PP (nd 1.51680, vd 64.20). The stated Bf (4.861) is an air-converted distance from surface 15, so bfl is converted to the last listed surface: 4.861 - 3.504 - 1.300/1.51680 = 0.49993. The stated TL (38.35) includes that air-converted Bf, so oal = 38.35 - 4.861 + 3.504 + 1.300 = 38.293. Focusing moves G1 and G2 (with the stop) together while G3 stays fixed; the patent gives no close-focus spacings. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 23.689,
+    "fNumber": 2.06,
+    "halfField": 31.0,
+    "bfl": 0.49993,
+    "oal": 38.293,
+    "surfaces": [
+      {"r": 30.98019, "d": 0.590, "nd": 1.71736, "vd": 29.51},
+      {"r": 12.42900, "d": 2.670, "nd": 1.88300, "vd": 39.22},
+      {"r": 64.17602, "d": 1.570},
+      {"r": 0, "d": 5.880, "stop": true},
+      {"r": -10.58606, "d": 0.610, "nd": 1.69895, "vd": 30.05},
+      {"r": 42.29500, "d": 4.350, "nd": 1.77250, "vd": 49.61},
+      {"r": -15.33039, "d": 0.200},
+      {"r": 34.72225, "d": 5.000, "nd": 1.80780, "vd": 40.86, "k": 0, "a": {"3": -1.5217964e-04, "4": 2.4706739e-04, "5": -1.9986864e-04, "6": 1.0534079e-04, "7": -3.4430391e-05, "8": 6.9668708e-06, "9": -8.2587997e-07, "10": 4.6910827e-08, "11": -5.7981580e-10, "12": 2.2371123e-10, "13": -6.8464232e-11, "14": 7.0551541e-12, "15": -3.2955028e-13, "16": 6.0646736e-15, "17": -3.1163867e-18, "18": -7.1851751e-19, "19": 1.1695193e-20, "20": 1.8644650e-21}},
+      {"r": -33.47682, "d": 1.100, "k": 0, "a": {"3": 4.6707088e-04, "4": -1.0166693e-04, "5": 3.6407193e-05, "6": -1.3756074e-05, "7": 5.1076177e-06, "8": -1.2536522e-06, "9": 1.9023164e-07, "10": -1.5587710e-08, "11": 2.8140078e-10, "12": 3.2636450e-11, "13": 5.0343516e-12, "14": -1.2681241e-12, "15": 8.7906193e-14, "16": -2.0482602e-15, "17": -4.9884016e-19, "18": 5.2732620e-19, "19": -1.8316881e-19, "20": 8.4138980e-21}},
+      {"r": 666.57127, "d": 2.840, "nd": 1.51633, "vd": 64.06, "k": 0, "a": {"3": 6.9988571e-04, "4": -7.8490068e-05, "5": -2.3476671e-05, "6": 1.7123418e-05, "7": -4.1267936e-06, "8": 5.0213388e-07, "9": -1.9486235e-09, "10": -8.2542881e-09, "11": 1.0151630e-09, "12": -3.1786078e-11, "13": -2.6828331e-12, "14": 1.9590923e-13, "15": 6.6935119e-15, "16": -8.5735230e-16, "17": -4.4918245e-18, "18": 1.6151998e-18, "19": 8.0183252e-20, "20": -8.8086271e-21}},
+      {"r": 135.03773, "d": 5.860, "k": 0, "a": {"3": -2.3771611e-04, "4": 1.7211189e-04, "5": -4.3702546e-06, "6": -1.5476285e-05, "7": 5.2884500e-06, "8": -6.7258964e-07, "9": 1.3917510e-09, "10": 1.0109269e-08, "11": -1.2035642e-09, "12": 5.9393956e-11, "13": -3.9309708e-12, "14": 6.5830604e-13, "15": -5.2709876e-14, "16": 1.1668344e-15, "17": 2.1822742e-17, "18": 3.5346850e-19, "19": 3.5695647e-19, "20": -3.5705496e-20}},
+      {"r": -15.17144, "d": 0.740, "nd": 1.69895, "vd": 30.05},
+      {"r": 0, "d": 0.100},
+      {"r": 82.50113, "d": 1.980, "nd": 1.88300, "vd": 39.22},
+      {"r": 0, "d": 3.504},
+      {"r": 0, "d": 1.300, "nd": 1.51680, "vd": 64.20},
+      {"r": 0, "d": 0.500}
+    ]
+  }
+}

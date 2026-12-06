@@ -1,0 +1,44 @@
+{
+  "id": "lomography-petzval-85-f2.2",
+  "maker": "Lomography",
+  "name": "New Petzval 85mm f/2.2 Art Lens",
+  "year": 2013,
+  "category": "vintage",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 2.2,
+  "minAperture": 16,
+  "blades": null,
+  "bladeCurvature": 1,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "4/3",
+  "look": "Sharp centre, swirly background blur, soft and dark corners at f/2.2",
+  "source": {
+    "patent": "RU 2549915 C1",
+    "example": "Sole example (Table 1)",
+    "url": "https://patents.google.com/patent/RU2549915C1/en",
+    "inventors": "Vladimir Alexandrovich Bogdankov, Artem Andreevich Timirev, Sergey Ivanovich Shcheglov",
+    "lensIndex": "https://surfaceandstop.com/lens/kmz-new-petzval-85mm-f22/",
+    "specs": "https://www.lomography.com/magazine/312485-lomopedia-new-petzval-lens-85 (85 mm, f/2.2, Waterhouse aperture set to f/16, 1 m closest focus, gear rack focusing, Kickstarter launched July 2013); https://www.ephotozine.com/article/lomography-petzval-85mm-f-2-2-art-lens-review-24105 (review)",
+    "notes": "Made by KMZ (Zenit) for Lomography. Transcribed from Table 1 on page 5 of the RU publication, checked against the Google text. The patent states f' = 84.01 mm, 1:2.2, 2W = 32 degrees, 2y' = 43.26 mm and back focal length 43.22 mm, but no total length, so oal is null. The text places the aperture stop 3 mm in front of lens 3, so the 21 mm air gap d3 is split into 18 mm + stop + 3 mm. Semi-diameters are half the clear diameters (svetovoy diametr) that Table 1 gives for each surface; the stop's is not given. Glass is TK21, TF5 and LF5 with nD and vD from the table. Infinity focus only; the production lens racks the whole optical unit to 1 m and the patent gives no close-focus spacing. The lens uses drop-in Waterhouse plates rather than an iris, so blades is null and bladeCurvature is 1 for the round standard plates. Lomography publishes no element count; 4/3 is the patent's construction (cemented doublet, then two singlets). Year 2013 is the Kickstarter sale (launched July 2013); ePhotozine's review was updated with a production sample in March 2014."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 84.01,
+    "fNumber": 2.2,
+    "halfField": 16,
+    "bfl": 43.22,
+    "oal": null,
+    "surfaces": [
+      {"r": 43.05, "d": 13, "nd": 1.6568, "vd": 51.11, "sd": 18.75},
+      {"r": -66.53, "d": 4, "nd": 1.755, "vd": 27.52, "sd": 17.6},
+      {"r": 0, "d": 18, "sd": 16.6},
+      {"r": 0, "d": 3, "stop": true},
+      {"r": -45.29, "d": 8, "nd": 1.5749, "vd": 41.3, "sd": 11.55},
+      {"r": 26.3, "d": 3.4, "sd": 10.75},
+      {"r": 42.17, "d": 8.8, "nd": 1.6568, "vd": 51.11, "sd": 11.2},
+      {"r": -42.17, "d": 43.22, "sd": 11.2}
+    ]
+  }
+}

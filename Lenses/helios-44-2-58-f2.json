@@ -1,0 +1,48 @@
+{
+  "id": "helios-44-2-58-f2",
+  "maker": "KMZ",
+  "name": "Helios-44-2 58mm f/2",
+  "year": 1967,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 58,
+  "maxAperture": 2,
+  "minAperture": 16,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.5,
+  "focusing": "unit",
+  "elements": "6/4",
+  "look": "Swirly background and soft corners wide open, sharp centre, flares easily",
+  "source": {
+    "patent": null,
+    "example": "GOI OPAL design record \"Система-Гелиос-44 f'=59 2w=40 1:2\", Вариант-ST01FB06 (OPAL-PC, 21/8/2017)",
+    "url": "https://camera-wiki.org/wiki/Helios-44",
+    "inventors": null,
+    "lensIndex": null,
+    "specs": "https://en.wikipedia.org/wiki/Helios_(lens) ; https://radojuva.com/en/2011/12/gelios-44m-2-review/ ; https://japb.net/gear/gear-review-index/ds_helios-44-2/",
+    "notes": "No patent or Surface & Stop page: the prescription is the GOI OPAL formula reproduced on camera-wiki.org (camera-wiki.org text is licensed under the GNU Free Documentation License 1.3 per its page footer; attribute camera-wiki.org). The record is titled Гелиос-44 with no sub-version; the 44-2 is the M42 version of the same optical design (Wikipedia, Radojuva). OPAL header L= .589300 .434050 .656280: the three index columns are n at 589.30 nm (sodium D), 434.05 nm (G') and 656.28 nm (C); none is n_d. nd (587.56 nm) and vd were derived by fitting a Conrady curve n = A + B/λ + C/λ^3.5 exactly through the three listed indices: ТК14 1.613093/60.65, ЛФ7 1.578421/41.12, БФ16 1.671024/47.35. Cross-check, LZOS catalogue via refractiveindex.info (CC0): ТК14 nd 1.613091 vd 60.58, ЛФ7 1.578423/41.11, БФ16 1.671025/47.29 (a 3-term Cauchy fit instead gives vd 60.20/40.90/47.07, so vd is uncertain by about ±0.3). sd = the 'Световые высоты' (clear semi-heights) column. Stop from 'ДИАФР.: ND=5 плоскость SD=4.7000 мм': a flat stop 4.70 mm behind surface 5 (4.63 mm before surface 6); aperture set by image-side sin u' = 0.25 (f/2). f'=59 is rounded to the millimetre, so focalLengthTolerance = 0.0085 (±0.5 mm); paraxial EFL is 58.599 mm. No back focus is printed: the image is at the Gaussian plane (SI = .000 мм от пл.Гаусса), so the last d is the computed paraxial back focus. Half field 20° (2w=40, Y = -20°)."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 59,
+    "focalLengthTolerance": 0.0085,
+    "fNumber": 2,
+    "halfField": 20,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 38.070, "d": 4.810, "nd": 1.613093, "vd": 60.65, "sd": 14.750},
+      {"r": 136.365, "d": 2.260, "sd": 14.750},
+      {"r": 25.330, "d": 9.070, "nd": 1.613093, "vd": 60.65, "sd": 13.200},
+      {"r": -124.225, "d": 1.310, "nd": 1.578421, "vd": 41.12, "sd": 11.600},
+      {"r": 15.995, "d": 4.700, "sd": 9.750},
+      {"r": 0, "d": 4.630, "stop": true},
+      {"r": -16.620, "d": 1.320, "nd": 1.578421, "vd": 41.12, "sd": 9.350},
+      {"r": 66.085, "d": 6.250, "nd": 1.613093, "vd": 60.65, "sd": 10.200},
+      {"r": -22.210, "d": 0.500, "sd": 10.600},
+      {"r": 191.540, "d": 4.940, "nd": 1.671024, "vd": 47.35, "sd": 12.350},
+      {"r": -52.725, "d": 38.0779, "sd": 12.350}
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "minolta-stf-135-f2.8",
+  "maker": "Minolta",
+  "name": "AF 135mm F2.8 [T4.5] STF",
+  "year": 1999,
+  "category": "special",
+  "format": "35mm",
+  "focalLength": 135,
+  "maxAperture": 2.8,
+  "minAperture": 32,
+  "blades": 9,
+  "bladeCurvature": 0.6,
+  "closeFocus": 0.87,
+  "focusing": "floating",
+  "elements": "8/6",
+  "look": "Gaussian-smooth blur on both sides of focus, sharp at T4.5, some color fringing",
+  "focusGaps": [
+    {
+      "surface": 7,
+      "infinity": 14.397,
+      "close": 18.198,
+      "closeDistance": 0.872
+    },
+    {
+      "surface": 15,
+      "infinity": 46.8002,
+      "close": 80.0073,
+      "closeDistance": 0.872
+    }
+  ],
+  "source": {
+    "patent": "JP H11-231209 A",
+    "example": "Example 1 (\u5b9f\u65bd\u4f8b1, paragraph [0048])",
+    "url": "https://patents.google.com/patent/JPH11231209A/en",
+    "inventors": "Yoshinobu Kudo",
+    "lensIndex": "https://surfaceandstop.com/lens/minolta-stf-135f28-t45/",
+    "specs": "https://www.mhohner.de/sony-minolta/onelens.php?id=af135f28stf",
+    "notes": "Minolta AF 135mm F2.8 [T4.5] STF. Transcribed from Example 1 (\u300a\u5b9f\u65bd\u4f8b\uff11\u300b, paragraph [0048]) in the JPO full text of JP H11-231209 A served by Google Patents (clean publication text, not OCR). The scan could not be retrieved: Google Patents has no PDF for this document, and Espacenet and J-PlatPat need an interactive browser. Internal checks agree with the printed values: |N5 \u2212 N6| = |1.50690 \u2212 1.50137| = 0.00553 (condition (2) printed 0.00553); (N6 \u2212 N5)/r10 = \u22120.0002668 (\u03c6AF printed \u22120.000267); paraxial EFL 135.0015 (f = 135.0); every glass pair is a catalogue glass. The stop is the patent's own surface r8 = \u221e ('\u7d5e\u308a(AS)'), with d8 = 1.500 to the filter. All surfaces are spherical; r2, r9 and r11 are flat. The patent prints no back focus, so bfl is null and the last d 46.8002 is the paraxial back focus computed from this prescription, not a patent value. \u03a3d = d1+\u2026+d14 is printed as 93.86 and used as oal; the listed spacings actually sum to 93.877 (a 0.017 discrepancy in the publication). The text states no field angle (halfField null); the aberration figures could not be read without the scan. Focus (floating): the front group Gr1 (L1-L4) and, separately, the stop, AF and rear group Gr2 (L7-L8) move out, printed M1/M2 = 1.11/1; d7 = 14.397\u301c18.198 from infinity to the close state \u03b2 = \u22121/4 (printed). The close back focus 80.0073 and closeDistance 0.872 m (871.7 mm object to image plane, 694.0 mm from vertex 1) are computed paraxially for \u03b2 = \u22120.25 with d7 = 18.198, not printed. They imply M1/M2 = 37.008/33.207 = 1.114, consistent with the printed 1.11/1 and with Minolta's 0.87 m / 1:4. Blades: 9-blade automatic diaphragm (recorded) plus a 10-blade manual T-stop diaphragm (T4.5-T6.7). APODIZATION FILTER, as the patent states it (numbers copied): the filter AF is the cemented pair placed in the air gap between the stop AS and the rear group Gr2, i.e. surfaces 9-11 of this file. L5 is \u5e73\u51f9\u30ec\u30f3\u30ba(\u7b2c\uff11\u5149\u5b66\u90e8\u6750), a plano-concave lens of ND glass, concave on the image side: r9 = \u221e, d9 = 0.300, N5 = 1.50690, \u03bd5 = 58.94. The cemented surface is r10 = 20.731. L6 is \u5e73\u51f8\u30ec\u30f3\u30ba(\u7b2c\uff12\u5149\u5b66\u90e8\u6750), a plano-convex lens of glass with an index close to the ND glass: d10 = 9.330, N6 = 1.50137, \u03bd6 = 56.46, r11 = \u221e. Example 1 data: \u03b1 = 0.55 (absorption coefficient of the ND glass used in AF; units not stated, lengths in mm), \u03c6AF = \u22120.000267, \u03c6T = 0.00740, |\u03c6AF/\u03c6T| = 0.036, |ndND \u2212 ndB| = 0.00553, a + tAF + b = (d7+d8)+(d9+d10)+d11 = 42.78. Transmittance as a function of radius, paragraphs [0037]-[0040]: I = I0\u00b7exp(\u2212\u03b1t) \u2026(C) (I0 incident intensity, \u03b1 absorption coefficient, t lens thickness); t = r \u2212 \u221a(r\u00b2 \u2212 h\u00b2) \u2026(D) (r = radius of curvature of the lens's concave surface, h = height from the optical axis); t \u2252 h\u00b2/2r \u2026(E); I(h) = I0\u00b7exp(\u2212\u03b1\u00b7h\u00b2/2r) \u2026(F); \u03c4(h) = I(h)/I0 = exp(\u2212\u03b1\u00b7h\u00b2/2r) \u2026(G). The patent calls (G) a Gaussian distribution and says a real plano-concave lens gives an approximately Gaussian one ('\u7565\u30ac\u30a6\u30b9\u5206\u5e03') because of approximation (E). For Example 1 the concave surface is r10 = 20.731 and \u03b1 = 0.55. Paragraph [0031] also defines schematic aperture transmittances \u03c4(h) = 1 \u2026(A) and \u03c4(h) = 1 \u2212 h\u00b2 \u2026(B) for the response-function comparison in FIG. 8; these are not the filter's design data. Paragraphs [0043]-[0044] give construction data (Ri, Ti, Ni, \u03bdi) for an example filter made of plano-concave lens 1 cemented to plano-convex lens 2, effective radius 15.5 mm, with its transmittance design data plotted in FIG. 11. That table and graph are images absent from the text and could not be read. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 135.0,
+    "fNumber": 2.83,
+    "halfField": null,
+    "bfl": null,
+    "oal": 93.86,
+    "surfaces": [
+      {
+        "r": 75.063,
+        "d": 9.0,
+        "nd": 1.60311,
+        "vd": 60.74
+      },
+      {
+        "r": 0,
+        "d": 0.25
+      },
+      {
+        "r": 37.102,
+        "d": 3.0,
+        "nd": 1.72342,
+        "vd": 37.99
+      },
+      {
+        "r": 26.475,
+        "d": 16.0,
+        "nd": 1.5168,
+        "vd": 64.2
+      },
+      {
+        "r": 104.186,
+        "d": 2.05
+      },
+      {
+        "r": 678.979,
+        "d": 2.0,
+        "nd": 1.61293,
+        "vd": 36.96
+      },
+      {
+        "r": 30.584,
+        "d": 14.397
+      },
+      {
+        "r": 0,
+        "d": 1.5,
+        "stop": true
+      },
+      {
+        "r": 0,
+        "d": 0.3,
+        "nd": 1.5069,
+        "vd": 58.94,
+        "absorb": 0.55
+      },
+      {
+        "r": 20.731,
+        "d": 9.33,
+        "nd": 1.50137,
+        "vd": 56.46
+      },
+      {
+        "r": 0,
+        "d": 17.25
+      },
+      {
+        "r": 97.643,
+        "d": 7.5,
+        "nd": 1.58913,
+        "vd": 61.11
+      },
+      {
+        "r": -47.53,
+        "d": 9.5
+      },
+      {
+        "r": -41.707,
+        "d": 1.8,
+        "nd": 1.62041,
+        "vd": 60.29
+      },
+      {
+        "r": -923.182,
+        "d": 46.8002
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "sony-fe-85-f1.4-gm",
+  "maker": "Sony",
+  "name": "FE 85mm f/1.4 GM",
+  "year": 2016,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 11,
+  "bladeCurvature": 0.6,
+  "closeFocus": 0.85,
+  "focusing": "internal",
+  "elements": "11/8",
+  "look": "Smooth round bokeh with even fill; coma smears corner highlights at f/1.4",
+  "source": {
+    "patent": "WO 2017/130571 A1",
+    "example": "Numerical Example 2 (Tables 4, 5 and 6)",
+    "url": "https://patents.google.com/patent/WO2017130571A1/en",
+    "inventors": "Masaki Maruyama, Hiroyuki Matsumoto",
+    "lensIndex": "https://surfaceandstop.com/lens/sony-fe-85mm-f14-gm/",
+    "specs": "https://www.lenstip.com/484.2-Lens_review-Sony_FE_85_mm_f_1.4_GM_Pictures_and_parameters.html",
+    "notes": "Sony SEL85F14GM. Tables 4-6 of the WO publication are images (JPOXMLDOC01-appb-T000005, T000006, T000007), transcribed digit for digit. The stop is tabulated as surface 9 (STO), 10.900 behind surface 8. Surface 13 is aspheric with z = (Y^2/R)/(1+(1-(1+K)Y^2/R^2)^(1/2)) + A4 Y^4 + A6 Y^6 + A8 Y^8, the same convention as this format, so k = K = 0. Indices are printed to three decimals only. The table omits the optical filter FL and prints no back focus or overall length, so design.bfl and design.oal are null; the last d (16.827) is the paraxial back focus computed from this table, not a patent value. Focus: G2 (surfaces 10-15) moves toward the object; focusGaps surface numbers are 1-based positions in design.surfaces (identical to the patent's surface numbers here) and the close values are the patent's 0.85 m shooting-distance state (beta 0.118). The patent's conditional values (f3b/f3a -0.39, f2b/f2 0.93, f1/f3 -0.76, f2b/f2a -0.07, r_2a/f -0.66) reproduce from this transcription. Close focus is the 0.85 m AF limit LensTip lists; Sony also quotes 0.8 m in manual focus. Year is the February 2016 announcement and spring 2016 sale. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 86.85,
+    "fNumber": 1.45,
+    "halfField": 13.99,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 53.409, "d": 7.177, "nd": 1.618, "vd": 63.40},
+      {"r": 133.550, "d": 0.500},
+      {"r": 55.873, "d": 6.013, "nd": 1.497, "vd": 81.61},
+      {"r": 155.451, "d": 0.300},
+      {"r": 43.037, "d": 5.272, "nd": 1.593, "vd": 68.62},
+      {"r": 61.127, "d": 3.026},
+      {"r": 121.720, "d": 2.400, "nd": 1.620, "vd": 36.30},
+      {"r": 30.425, "d": 10.900},
+      {"r": 0, "d": 17.857, "stop": true},
+      {"r": -57.485, "d": 1.500, "nd": 1.620, "vd": 36.30},
+      {"r": 29.166, "d": 9.168, "nd": 2.001, "vd": 29.13},
+      {"r": 293.577, "d": 0.570},
+      {"r": 122.730, "d": 1.500, "nd": 1.821, "vd": 24.06, "k": 0, "a": {"4": -4.98661e-06, "6": -2.69634e-09, "8": 1.87534e-12}},
+      {"r": 48.001, "d": 14.955, "nd": 1.593, "vd": 68.62},
+      {"r": -50.259, "d": 3.000},
+      {"r": 216.748, "d": 15.000, "nd": 2.001, "vd": 29.13},
+      {"r": -50.452, "d": 2.566, "nd": 1.755, "vd": 27.53},
+      {"r": 122.664, "d": 4.000},
+      {"r": -51.592, "d": 1.600, "nd": 1.569, "vd": 56.04},
+      {"r": -270.536, "d": 16.827}
+    ]
+  },
+  "focusGaps": [
+    {"surface": 9, "infinity": 17.857, "close": 5.761, "closeDistance": 0.85},
+    {"surface": 15, "infinity": 3.000, "close": 15.097, "closeDistance": 0.85}
+  ]
+}

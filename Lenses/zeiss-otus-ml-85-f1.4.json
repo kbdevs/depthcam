@@ -1,0 +1,209 @@
+{
+  "id": "zeiss-otus-ml-85-f1.4",
+  "maker": "Zeiss",
+  "name": "Otus ML 85mm f/1.4",
+  "year": 2025,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 10,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.8,
+  "focusing": "internal",
+  "elements": "15/11",
+  "look": "Clean, ring-free bokeh with near-zero fringing; highlights turn oval at edges",
+  "source": {
+    "patent": "JP 2026-093473 A",
+    "example": "First Embodiment (Tables 1-4)",
+    "url": "https://www.j-platpat.inpit.go.jp/c1801/PU/JP-2026-093473/11/ja",
+    "inventors": "\u67f4\u7530 \u88d5\u8f1d (Yuki Shibata; romanization not printed in the JP publication)",
+    "lensIndex": "https://surfaceandstop.com/lens/zeiss-otus-ml-85mm-f14/",
+    "specs": "https://www.zeiss.co.uk/consumer-products/photography/otus-ml/otus-ml-1485.html",
+    "notes": "ZEISS Otus ML 1.4/85 (2025 mirrorless Apo Sonnar made by Cosina; not the 2014 Otus 1.4/85). The patent is Cosina's. Google Patents has the text of JP 2026-093473 A but marks every table image as not available, so Tables 1-4 and Equation 1 were read from the J-PlatPat gazette images (JPA 508093473_i_000003 to _000007). The stop is the virtual surface STO (the patent's unnumbered surface 16), 4.83 behind surface 15. Surfaces 9 and 10 (both sides of L5) are aspheric with Z = C H^2/(1+(1-(1+K) C^2 H^2)^(1/2)) + A4 H^4 + A6 H^6 + A8 H^8 + A10 H^10 + A12 H^12, C = 1/R, the same convention as this format, so k = K; no A12 is tabulated. BF 18.1 (ZD27 = 18.10) is stated. Table 1 gives optical total length 124, which includes BF (vertex length 105.91 + 18.10 = 124.01), so design.oal = 124 - 18.1 = 105.9 (the 124 is printed to the nearest mm). Focus: G2 (surfaces 11-15) moves toward the image together with the stop while G3 (surfaces 17-22) moves toward the object; G1 and G4 are fixed. focusGaps surface numbers are 1-based positions in design.surfaces (equal to the patent numbering, with the stop at 16); the close state is the patent's magnification 0.124 with ZD0 = 676.00, i.e. an object 800.0 mm from the image plane. A paraxial trace of that state puts the image 18.09 behind the last vertex at -0.124x. The patent's group focal lengths (f1 58.53, f2 -44.28, f3 46.64, f4 -101.75) reproduce from this transcription. Semi-diameters are not published. Specs (15/11, ten blades, f/1.4-16, 0.80 m, 1:8.1) are from ZEISS; ZEISS does not advertise rounded blades. Year: shipping began October 2025 (Imaging Resource)."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 82.45,
+    "fNumber": 1.45,
+    "halfField": 14.84,
+    "bfl": 18.1,
+    "oal": 105.9,
+    "surfaces": [
+      {
+        "r": 90.782,
+        "d": 4.42,
+        "nd": 1.5186,
+        "vd": 69.89
+      },
+      {
+        "r": 182.228,
+        "d": 0.3
+      },
+      {
+        "r": 87.959,
+        "d": 5.71,
+        "nd": 1.55032,
+        "vd": 75.5
+      },
+      {
+        "r": 416.78,
+        "d": 5.46
+      },
+      {
+        "r": -148.441,
+        "d": 2.4,
+        "nd": 1.72047,
+        "vd": 34.71
+      },
+      {
+        "r": 88.576,
+        "d": 0.4
+      },
+      {
+        "r": 47.692,
+        "d": 12.89,
+        "nd": 1.59282,
+        "vd": 68.62
+      },
+      {
+        "r": -240.587,
+        "d": 0.3
+      },
+      {
+        "r": 70.945,
+        "d": 5.77,
+        "nd": 1.7645,
+        "vd": 49.09,
+        "k": -0.030969,
+        "a": {
+          "4": -2.47019e-06,
+          "6": -6.05731e-11,
+          "8": -2.05766e-12,
+          "10": 2.81337e-15
+        }
+      },
+      {
+        "r": 437.707,
+        "d": 1.0,
+        "k": 0,
+        "a": {
+          "4": -7.56527e-07,
+          "6": 7.31747e-10,
+          "8": -1.60283e-12,
+          "10": 2.74862e-15
+        }
+      },
+      {
+        "r": 75.094,
+        "d": 5.62,
+        "nd": 1.80809,
+        "vd": 22.76
+      },
+      {
+        "r": 906.18,
+        "d": 1.9,
+        "nd": 1.6134,
+        "vd": 44.27
+      },
+      {
+        "r": 26.946,
+        "d": 7.98
+      },
+      {
+        "r": -1236.778,
+        "d": 1.6,
+        "nd": 1.55298,
+        "vd": 55.07
+      },
+      {
+        "r": 53.28,
+        "d": 4.83
+      },
+      {
+        "r": 0,
+        "d": 7.22,
+        "stop": true
+      },
+      {
+        "r": 79.0,
+        "d": 9.16,
+        "nd": 1.76385,
+        "vd": 48.49
+      },
+      {
+        "r": -24.936,
+        "d": 1.4,
+        "nd": 1.85883,
+        "vd": 30.0
+      },
+      {
+        "r": -246.375,
+        "d": 2.67
+      },
+      {
+        "r": 2587.307,
+        "d": 1.4,
+        "nd": 1.738,
+        "vd": 32.33
+      },
+      {
+        "r": 33.836,
+        "d": 8.33,
+        "nd": 1.76385,
+        "vd": 48.49
+      },
+      {
+        "r": -59.261,
+        "d": 1.5
+      },
+      {
+        "r": -211.045,
+        "d": 4.81,
+        "nd": 2.001,
+        "vd": 29.13
+      },
+      {
+        "r": -34.117,
+        "d": 1.4,
+        "nd": 1.6134,
+        "vd": 44.27
+      },
+      {
+        "r": 133.785,
+        "d": 6.04
+      },
+      {
+        "r": -33.411,
+        "d": 1.4,
+        "nd": 1.55298,
+        "vd": 55.07
+      },
+      {
+        "r": -124.57,
+        "d": 18.1
+      }
+    ]
+  },
+  "focusGaps": [
+    {
+      "surface": 10,
+      "infinity": 1.0,
+      "close": 4.72,
+      "closeDistance": 0.8
+    },
+    {
+      "surface": 16,
+      "infinity": 7.22,
+      "close": 0.8,
+      "closeDistance": 0.8
+    },
+    {
+      "surface": 22,
+      "infinity": 1.5,
+      "close": 4.2,
+      "closeDistance": 0.8
+    }
+  ]
+}

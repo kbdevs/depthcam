@@ -1,0 +1,51 @@
+{
+  "id": "ricoh-gr-18.3-f2.8",
+  "maker": "Ricoh",
+  "name": "GR Lens 18.3mm f/2.8 (GR / GR II)",
+  "year": 2013,
+  "category": "wide",
+  "format": "apsc",
+  "focalLength": 18.3,
+  "maxAperture": 2.8,
+  "minAperture": 16,
+  "blades": 9,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.1,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Crisp and contrasty with almost no distortion; corners a touch soft at f/2.8",
+  "source": {
+    "patent": "US 2013/0321936 A1",
+    "example": "Example 3",
+    "url": "https://patents.google.com/patent/US20130321936A1/en",
+    "inventors": "Kazuyasu Ohashi",
+    "lensIndex": "https://surfaceandstop.com/lens/ricoh-gr-18p3-f2p8/",
+    "specs": "https://www.ricoh-imaging.co.jp/english/products/gr/spec/ (7 elements in 5 groups, 2 aspherical; 18.3 mm; F2.8-F16; approx. 0.3 m normal and 0.1 m macro to infinity, from the front edge of the lens); https://www.ricoh-imaging.co.jp/english/news/2013/20130417.html (press release April 17, 2013; nine-blade diaphragm); https://www.pentaxcanada.ca/en/digital_compact/gr/ (9 diaphragm blades).",
+    "notes": "Lens of the Ricoh GR (2013) and GR II. Patent sag formula: X = CH^2/[1+sqrt{1-(1+K)C^2H^2}] + A4H^4 + A6H^6 + A8H^8 + A10H^10, so k = K. The US publication prints surface 13 A6 as '418583x10^-6' (decimal point missing, in both text and PDF); the Japanese original JP 2013-250534 A (priority JP 2012-127431) gives A6 = 4.18583x10^-6, which is used here. The stop is surface 08 (APERTURE). Surfaces 14-15 are the 1.40 mm filter (nd 1.51680, vd 64.20). The table gives no distance from surface 15 to the image: the last d and bfl (0.509) come from the stated L/f = 1.656 (L = 1.656 x 18.30 = 30.305 mm, surface 1 to image at infinity focus) minus the tabulated 29.796 mm; that ratio is rounded to about +/-0.01 mm, and the paraxial image distance is 0.4997. oal (29.80) is converted from the stated DT/f = 0.855 (DT = 15.65 mm, surface 1 to surface 13) plus the tabulated 12.756 and 1.40. The patent focuses by moving the whole lens. closeFocus is the maker's 0.1 m macro limit, measured from the front of the lens. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 18.30,
+    "fNumber": 2.81,
+    "halfField": 38.2,
+    "bfl": 0.509,
+    "oal": 29.80,
+    "surfaces": [
+      {"r": 816.141, "d": 0.80, "nd": 1.49710, "vd": 81.56},
+      {"r": 13.666, "d": 1.79, "k": 3.80085, "a": {"4": 1.07069e-04, "6": -3.38949e-06, "8": 2.19205e-07, "10": -5.16455e-09}},
+      {"r": -23.543, "d": 0.80, "nd": 1.68893, "vd": 31.16},
+      {"r": 200.425, "d": 0.20},
+      {"r": 15.416, "d": 0.80, "nd": 1.84666, "vd": 23.78},
+      {"r": 9.513, "d": 2.34, "nd": 1.88300, "vd": 40.80},
+      {"r": -34.121, "d": 1.50},
+      {"r": 0, "d": 1.00, "stop": true},
+      {"r": 14.691, "d": 2.59, "nd": 1.88300, "vd": 40.80},
+      {"r": -9.087, "d": 0.89, "nd": 1.68893, "vd": 31.16},
+      {"r": 12.917, "d": 1.73},
+      {"r": -12.419, "d": 1.20, "nd": 1.82080, "vd": 42.71},
+      {"r": -13.832, "d": 12.756, "k": -2.86234, "a": {"4": 1.49055e-04, "6": 4.18583e-06, "8": 1.25343e-07, "10": -7.88154e-10}},
+      {"r": 0, "d": 1.40, "nd": 1.51680, "vd": 64.20},
+      {"r": 0, "d": 0.509}
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "zeiss-biogon-21-f4.5",
+  "maker": "Zeiss",
+  "name": "Biogon 21mm f/4.5",
+  "year": 1954,
+  "category": "wide",
+  "format": "35mm",
+  "focalLength": 21,
+  "maxAperture": 4.5,
+  "minAperture": 22,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "8/5",
+  "look": "Almost no distortion; strong corner falloff and some flare, best at f/11",
+  "source": {
+    "patent": "US 2,721,499",
+    "example": "Example 2",
+    "url": "https://patents.google.com/patent/US2721499A/en",
+    "inventors": "Ludwig Bertele",
+    "lensIndex": "https://surfaceandstop.com/lens/zeiss-biogon-21-f45/",
+    "specs": "https://davidde.com/2021/01/03/looking-at-21mm-lenses/ (Contax rangefinder Biogon 21mm f/4.5: 8 elements in 5 groups; f/4.5-f/22; 8 blades; minimum focus 1.00 m; produced 1954-1961; the Contarex SLR version is optically identical). Some dealer listings give 0.9 m (3 ft) as the closest focus.",
+    "notes": "Carl Zeiss Biogon 21mm f/4.5 for the Contax rangefinder. Example 2 is scaled to f = 100 mm; all surfaces are spherical. The patent says the iris sits in the third air space (l3 = 4.7, between components C and D) without giving its position, so the stop is at its midpoint. The patent states no back focus or total length, so bfl and oal are null and the last d (49.36) is the paraxial back focus computed from this prescription, not a patent value. halfField 45 is from 'an image angle of about 90 deg' stated for all three examples. Cross-checks against the patent's description of Fig. 2: C-to-D outer-surface separation 92.0 = 0.92 f, cemented radii 25.37 and 25.51 (0.254 f and 0.255 f), V-values of the first two components summing to 137.0, and l3 = 0.047 f. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 100,
+    "fNumber": 4.5,
+    "halfField": 45,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 109.14, "d": 3.7, "nd": 1.50380, "vd": 66.7},
+      {"r": 52.63, "d": 13.2},
+      {"r": 110.25, "d": 3.7, "nd": 1.48697, "vd": 70.3},
+      {"r": 50.72, "d": 35.0},
+      {"r": 56.24, "d": 29.3, "nd": 1.72050, "vd": 50.3},
+      {"r": 25.37, "d": 13.3, "nd": 1.60739, "vd": 59.5},
+      {"r": -194.92, "d": 2.35},
+      {"r": 0, "d": 2.35, "stop": true},
+      {"r": -252.70, "d": 2.8, "nd": 1.56993, "vd": 57.5},
+      {"r": 30.59, "d": 23.7, "nd": 1.62500, "vd": 53.3},
+      {"r": -25.51, "d": 18.2, "nd": 1.71966, "vd": 29.3},
+      {"r": -57.38, "d": 39.0},
+      {"r": -40.15, "d": 9.8, "nd": 1.64200, "vd": 58.1},
+      {"r": -102.64, "d": 49.36}
+    ]
+  }
+}

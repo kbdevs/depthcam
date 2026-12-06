@@ -1,0 +1,49 @@
+{
+  "id": "nikon-nikkor-85-f1.4-ais",
+  "maker": "Nikon",
+  "name": "AI-S Nikkor 85mm f/1.4",
+  "year": 1981,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 85,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 9,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.85,
+  "focusing": "floating",
+  "elements": "7/5",
+  "look": "Soft flare-veiled glow at f/1.4 that clears by f/2; smooth, calm background blur",
+  "source": {
+    "patent": "US 4,396,256",
+    "example": "Embodiment 1",
+    "url": "https://patents.google.com/patent/US4396256A/en",
+    "inventors": "Daijiro Fujie",
+    "lensIndex": "https://surfaceandstop.com/lens/nikkor-85f14-ais/",
+    "specs": "https://imaging.nikon.com/imaging/information/story/0089/",
+    "notes": "AI Nikkor 85mm f/1.4S. Embodiment 1 transcribed from 400 dpi renders of the PDF (columns 4-5); the OCR text on Google Patents is incomplete. Values are normalized to f = 1.0; the patent gives the full angle of view as 28.5 deg, so halfField = 14.25. Back focal length 0.5015 is stated. The patent places the diaphragm between L3 and L4 (in d7 = 0.2294) but gives no position, so the stop is at the midpoint, 0.1147 + 0.1147. No overall length is stated. All surfaces are spherical. The patent's conditions reproduce: phi1 = 0.809, phi2 = 1.047, (n4-n3)/r6 = 0.021, nu4 > nu3, (n3+n4)/2 = 1.770, and the thickness ratio (d1..d6)/(d1..d11) = 0.458. Focusing is floating (Nikon CRC): the whole system extends and L1-L4 move as a unit relative to L5 so that d10 grows; the patent prints no close-focus spacings, so no focusGaps are given. Semi-diameters are not published. Year (September 1981 release), f/16 and 0.85 m are from Nikon's Thousand and One Nights Tale 89; 9 straight blades are from phillipreeve.net and allphotolenses.com."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.4,
+    "halfField": 14.25,
+    "bfl": 0.5015,
+    "oal": null,
+    "surfaces": [
+      {"r": 0.7816, "d": 0.0882, "nd": 1.77279, "vd": 49.4},
+      {"r": 4.0776, "d": 0.0176},
+      {"r": 0.4368, "d": 0.1141, "nd": 1.69680, "vd": 55.6},
+      {"r": 1.1353, "d": 0.0176},
+      {"r": 1.9680, "d": 0.0765, "nd": 1.78470, "vd": 26.1},
+      {"r": -1.4118, "d": 0.0329, "nd": 1.75520, "vd": 27.5},
+      {"r": 0.2781, "d": 0.1147},
+      {"r": 0, "d": 0.1147, "stop": true},
+      {"r": -0.3695, "d": 0.0176, "nd": 1.58144, "vd": 40.8},
+      {"r": 0.9389, "d": 0.1024, "nd": 1.74443, "vd": 49.4},
+      {"r": -0.4683, "d": 0.0047},
+      {"r": 1.2471, "d": 0.0565, "nd": 1.74443, "vd": 49.4},
+      {"r": -3.7930, "d": 0.5015}
+    ]
+  }
+}

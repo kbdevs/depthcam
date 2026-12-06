@@ -1,0 +1,5 @@
+.work/
+Model/DepthPro2.mlpackage/
+xcuserdata/
+*.xcuserstate
+__pycache__/

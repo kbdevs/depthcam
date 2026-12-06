@@ -1,0 +1,88 @@
+{
+  "id": "canon-50-f1.2-ltm",
+  "maker": "Canon",
+  "name": "50mm f/1.2",
+  "focalLength": 50,
+  "maxAperture": 1.2,
+  "source": {
+    "notes": "The tabulated radii, spacings and indices give a paraxial focal length of 101.03 against the stated 100 (1.03 %); every digit was checked at 600 dpi and claim 4 reprints the same values, so the difference is in the patent itself. It is kept as printed with a 1.2 % tolerance and scaled to 50 mm."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100,
+    "fNumber": 1.2,
+    "halfField": 20,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {
+        "r": 94.0,
+        "d": 9.0,
+        "nd": 1.6935,
+        "vd": 53.5
+      },
+      {
+        "r": 251.93,
+        "d": 0.21
+      },
+      {
+        "r": 68.99,
+        "d": 8.0,
+        "nd": 1.7173,
+        "vd": 47.9
+      },
+      {
+        "r": 120.34,
+        "d": 0.96
+      },
+      {
+        "r": 50.96,
+        "d": 20.48,
+        "nd": 1.6385,
+        "vd": 55.5
+      },
+      {
+        "r": -321.7,
+        "d": 4.39,
+        "nd": 1.7174,
+        "vd": 29.5
+      },
+      {
+        "r": 27.44,
+        "d": 10.655
+      },
+      {
+        "r": 0,
+        "d": 10.655,
+        "stop": true
+      },
+      {
+        "r": -43.02,
+        "d": 2.13,
+        "nd": 1.5174,
+        "vd": 52.5
+      },
+      {
+        "r": 76.74,
+        "d": 12.4,
+        "nd": 1.6935,
+        "vd": 53.5
+      },
+      {
+        "r": -72.86,
+        "d": 2.13
+      },
+      {
+        "r": 181.58,
+        "d": 7.17,
+        "nd": 1.6935,
+        "vd": 53.5
+      },
+      {
+        "r": -94.29,
+        "d": 0
+      }
+    ],
+    "focalLengthTolerance": 0.012
+  }
+}

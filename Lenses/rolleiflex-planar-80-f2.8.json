@@ -1,0 +1,46 @@
+{
+  "id": "rolleiflex-planar-80-f2.8",
+  "maker": "Zeiss",
+  "name": "Planar 80mm f/2.8 (Rolleiflex 2.8)",
+  "year": 1953,
+  "category": "medium-format",
+  "format": "6x6",
+  "focalLength": 80,
+  "maxAperture": 2.8,
+  "minAperture": null,
+  "blades": null,
+  "bladeCurvature": 0.15,
+  "closeFocus": null,
+  "focusing": "unit",
+  "elements": "5/4",
+  "look": "Sharp from f/2.8, better stopped down; very smooth bokeh, classic TLR rendering",
+  "source": {
+    "patent": "US 2,724,994",
+    "example": "Example II (Fig. 2)",
+    "url": "https://patents.google.com/patent/US2724994A/en",
+    "inventors": "Gunther Lange",
+    "lensIndex": "https://surfaceandstop.com/lens/zeiss-planar-80f28/",
+    "specs": "https://www.cameramanuals.org/rolleiflex/rolleiflex_guide.pdf (Rolleiflex guide, p. 8: 'The Rolleiflex 2.8C of 1953 with 80 mm. Xenotar or Planar f/2.8 lens'); https://glassbodies.com/cameras/rolleiflex-28f/ (five elements in four groups; blade count and close focus reported inconsistently); look from https://themountainphotographer.wordpress.com/2014/12/06/rolleiflex-2-8c/",
+    "notes": "Carl Zeiss Planar 80mm f/2.8, the five-element taking lens of the Rolleiflex 2.8C/D/E/F twin-lens reflexes. It is not the Hasselblad Planar 80mm f/2.8, which is a six- or seven-element design, so the file is named for the Rolleiflex rather than the suggested hasselblad-planar-80-f2.8. Transcribed from the Example II table in column 3 (PDF page 3, read at 600 dpi) and checked against claim 3, which repeats Example II in units of f (column 5, PDF page 4); the Google OCR is unreliable. Values are referred to f = 100 units; the patent's text gives relative aperture 1:2.8 but no back focus, total length or field angle, so bfl, oal and halfField are null, and the last d (69.61) is the paraxial back focus computed from this prescription (69.6125), not a patent value. The stop position is tabulated: b1 = 6.270 from r5 to the diaphragm and b2 = 14.225 from the diaphragm to r6. Elements 5/4 is the patent's construction (cemented front doublet, then three singlets). Focusing moves the whole lens panel. Minimum aperture, blade count and close focus are not confirmed by a reliable source (secondary sources give five blades and 0.9 m or 1 m), so they are null. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100.0,
+    "fNumber": 2.8,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 44.341, "d": 2.624, "nd": 1.69895, "vd": 30.1},
+      {"r": 29.212, "d": 6.998, "nd": 1.69347, "vd": 53.5},
+      {"r": 84.733, "d": 0.125},
+      {"r": 29.635, "d": 11.597, "nd": 1.69895, "vd": 30.1},
+      {"r": 18.969, "d": 6.270},
+      {"r": 0, "d": 14.225, "stop": true},
+      {"r": -17.908, "d": 2.437, "nd": 1.76182, "vd": 26.5},
+      {"r": -23.539, "d": 0.250},
+      {"r": -111.38, "d": 7.536, "nd": 1.62041, "vd": 60.3},
+      {"r": -27.577, "d": 69.61}
+    ]
+  }
+}

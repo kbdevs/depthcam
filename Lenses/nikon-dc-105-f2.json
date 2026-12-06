@@ -1,0 +1,141 @@
+{
+  "id": "nikon-dc-105-f2",
+  "maker": "Nikon",
+  "name": "AF DC-Nikkor 105mm f/2D",
+  "year": 1993,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 105,
+  "maxAperture": 2,
+  "minAperture": 16,
+  "blades": 9,
+  "bladeCurvature": 0.6,
+  "closeFocus": 0.9,
+  "focusing": "rear",
+  "elements": "6/6",
+  "look": "Slightly soft at f/2, sharp by f/2.8; DC ring reshapes bokeh or adds soft glow",
+  "focusGaps": [
+    {
+      "surface": 7,
+      "infinity": 15.0,
+      "close": 10.2089,
+      "closeDistance": 3.228
+    },
+    {
+      "surface": 13,
+      "infinity": 52.7752,
+      "close": 57.5663,
+      "closeDistance": 3.228
+    }
+  ],
+  "source": {
+    "patent": "US 4,908,639",
+    "example": "First Embodiment (Table 1)",
+    "url": "https://patents.google.com/patent/US4908639A/en",
+    "inventors": "Masaaki Yanagisawa",
+    "lensIndex": "https://surfaceandstop.com/lens/nikon-ai-af-dc-nikkor-105mm-f2d/",
+    "specs": "https://www.nikonusa.com/p/af-dc-nikkor-105mm-f2d/1932/overview (rounded diaphragm: Nikon instruction manual, https://www.manualslib.com/manual/1076379/Nikon-Af-Dc-Nikkor-105mm-F-2-D.html; year: https://www.dpreview.com/products/nikon/lenses/nikon_105_2d_dc/overview)",
+    "notes": "AF DC-Nikkor 105mm f/2D (6/6, rear focus, Defocus-image Control). Transcribed from Table 1 (First Embodiment, f = 105, FN = 2, 2\u03c9 = 23\u00b0) on the patent scan, column 8, read at 400 dpi; the OCR text agrees. Stop: the patent places the stop between the forward group (G1 = L1, G2 = L2+L3) and the rearward group GR (L4-L6), i.e. in the variable air gap d6, but gives no position inside it, so the infinity gap d6 = 30.0000 is split in half (15.0000 + 15.0000) around a flat stop surface 7. (FIG. 3 draws S close behind L3, in the front part of d6, but without a dimension.) All surfaces spherical. The patent states no overall length, so oal is null; Bf 52.7752 is the infinity (1 pos) back focus. focusGaps = 1 pos (infinity, spherical aberration corrected) to 2 pos (\u03b2 = \u22120.0333, i.e. 1/30, corrected): patent d2 5.0000 \u2192 5.0000, d6 30.0000 \u2192 25.2089, Bf 52.7752 \u2192 57.5663, D0 3100.4970 (D0 = object to first lens surface). Assumption: the stop stays fixed relative to G1 and the image plane, so the whole change of d6 is put on the stop-to-L4 gap (surface 7: 15.0000 \u2192 10.2089). closeDistance 3.228 m = D0 3100.4970 + lens length 70.0089 + Bf 57.5663 = 3228.0722 mm object to image plane (the patent's 1/30 station, not Nikon's 0.9 m MFD). DC settings tabulated in the patent at \u03b2 = \u22120.0333, copied as printed: 3 pos (spherical aberration under-corrected): D0 3100.4969, d2 5.2000, d6 25.3702, Bf 57.2050; 4 pos (spherical aberration over-corrected): D0 3100.4968, d2 4.9000, d6 25.1293, Bf 57.7459. As focusGaps-style entries on this file's surfaces (same fixed-stop assumption, infinity values first): under-corrected [{surface 2: 5.0000 \u2192 5.2000}, {surface 6: 15.0000 \u2192 14.8000}, {surface 7: 15.0000 \u2192 10.5702}, {surface 13: 52.7752 \u2192 57.2050}]; over-corrected [{surface 2: 5.0000 \u2192 4.9000}, {surface 6: 15.0000 \u2192 15.1000}, {surface 7: 15.0000 \u2192 10.0293}, {surface 13: 52.7752 \u2192 57.7459}], all at closeDistance 3.228. The patent's mechanism: for under-correction G1 is fixed, G2 moves toward the image and GR moves toward the image to correct the image plane; for over-correction G2 and GR move toward the object. The patent does not say which DC ring marking (R or F) corresponds to which row. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 105.0,
+    "fNumber": 2,
+    "halfField": 11.5,
+    "bfl": 52.7752,
+    "oal": null,
+    "surfaces": [
+      {
+        "r": 48.0,
+        "d": 10.0,
+        "nd": 1.670249,
+        "vd": 57.53
+      },
+      {
+        "r": 446.083,
+        "d": 5.0
+      },
+      {
+        "r": 38.635,
+        "d": 7.5,
+        "nd": 1.6935,
+        "vd": 53.72
+      },
+      {
+        "r": 66.09,
+        "d": 2.5
+      },
+      {
+        "r": 255.958,
+        "d": 3.0,
+        "nd": 1.68893,
+        "vd": 31.08
+      },
+      {
+        "r": 26.161,
+        "d": 15.0
+      },
+      {
+        "r": 0,
+        "d": 15.0,
+        "stop": true
+      },
+      {
+        "r": -31.507,
+        "d": 3.0,
+        "nd": 1.71736,
+        "vd": 29.46
+      },
+      {
+        "r": -111.66,
+        "d": 4.0
+      },
+      {
+        "r": -94.587,
+        "d": 4.8,
+        "nd": 1.76684,
+        "vd": 46.8
+      },
+      {
+        "r": -40.03,
+        "d": 0.2
+      },
+      {
+        "r": 112.887,
+        "d": 4.8,
+        "nd": 1.796681,
+        "vd": 45.37
+      },
+      {
+        "r": -157.361,
+        "d": 52.7752
+      }
+    ]
+  },
+  "control": {
+    "name": "Defocus control",
+    "lowLabel": "Front",
+    "highLabel": "Rear",
+    "positive": [
+      {
+        "surface": 2,
+        "delta": 0.2
+      },
+      {
+        "surface": 6,
+        "delta": -0.2
+      }
+    ],
+    "negative": [
+      {
+        "surface": 2,
+        "delta": -0.1
+      },
+      {
+        "surface": 6,
+        "delta": 0.1
+      }
+    ],
+    "note": "Patent positions 3 (under-corrected, smooths the background) and 4 (over-corrected, smooths the foreground): group G2 moves 0.2 mm rearward or 0.1 mm forward; the rear group refocuses."
+  }
+}

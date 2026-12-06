@@ -1,0 +1,44 @@
+{
+  "id": "zeiss-tessar-50-f3.5",
+  "maker": "Zeiss",
+  "name": "Tessar 50mm f/3.5 (Contax)",
+  "year": 1951,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 3.5,
+  "minAperture": 22,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.914,
+  "focusing": "unit",
+  "elements": "4/3",
+  "look": "Sharp from f/3.5, crisper at f/8; true colour and smooth tonal gradation",
+  "source": {
+    "patent": "CH 314381",
+    "example": "Example 1 (1. Beispiel, Fig. 1)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=pdf&docid=CH000000314381A",
+    "inventors": "Günther Lange, Robert Richter",
+    "lensIndex": "https://surfaceandstop.com/lens/carl-zeiss-tessar-50f35/",
+    "specs": "https://www.pacificrimcamera.com/rl/00222/00222.pdf ; https://www.pacificrimcamera.com/pp/zicontax50f35.htm ; https://leicalenslist.com/lenses/carl-zeiss-tessar-50mm-f35 ; https://gigantoptik.com/277",
+    "notes": "Example 1 is computed for 1:3.5 and a usable field of about ±24°, and the patent says its radii, thicknesses and spacings apply to a focal length of 'etwa 100 mm'; the paraxial EFL is 99.999, so no wider tolerance is needed. Google Patents has OCR text only; the table was read from the DPMA scan (document CH000000314381A). The text puts the diaphragm in the second air space (b = 4.933) and Fig. 1 draws it there, without a position, so the stop is at its midpoint. No back focus is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. Production lens taken to be the rigid West German Tessar 50mm f/3.5 for Contax IIa/IIIa (Zeiss-Opton 1951, engraved Carl Zeiss from 1953); the patent (priority 21 July 1952) does not say which batches use this formula. Smallest aperture f/22 and closest distance 3 ft (0.914 m, via the body helicoid) from the Zeiss Ikon Contax catalogue of 15 May 1960; 8 blades from leicalenslist only."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 100,
+    "fNumber": 3.5,
+    "halfField": 24,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 30.3006, "d": 6.118, "nd": 1.62041, "vd": 60.3},
+      {"r": 761.119, "d": 6.347},
+      {"r": -69.8143, "d": 1.778, "nd": 1.59551, "vd": 39.2},
+      {"r": 25.4943, "d": 2.4665},
+      {"r": 0, "d": 2.4665, "stop": true},
+      {"r": 659.103, "d": 1.721, "nd": 1.58144, "vd": 40.8},
+      {"r": 21.7624, "d": 12.427, "nd": 1.67003, "vd": 47.2},
+      {"r": -48.7192, "d": 82.4658}
+    ]
+  }
+}

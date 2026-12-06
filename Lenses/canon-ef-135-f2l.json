@@ -1,0 +1,59 @@
+{
+  "id": "canon-ef-135-f2l",
+  "maker": "Canon",
+  "name": "EF 135mm f/2L USM",
+  "year": 1996,
+  "category": "portrait",
+  "format": "35mm",
+  "focalLength": 135,
+  "maxAperture": 2,
+  "minAperture": 32,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.9,
+  "focusing": "internal",
+  "elements": "10/8",
+  "look": "Very sharp at f/2 right to the edges, strong subject isolation, minimal CA",
+  "focusGaps": [
+    {"surface": 11, "infinity": 2.28, "close": 17.81, "closeDistance": 0.9},
+    {"surface": 14, "infinity": 22.52, "close": 6.99, "closeDistance": 0.9}
+  ],
+  "source": {
+    "patent": "JP 2018-049102 A",
+    "example": "Numerical Example 1 (数値実施例1)",
+    "url": "https://patents.google.com/patent/JP2018049102A/en",
+    "inventors": "Tomohiko Ishibashi",
+    "lensIndex": "https://surfaceandstop.com/lens/canon-ef-135-f2l-usm/",
+    "specs": "https://global.canon/en/c-museum/product/ef335.html",
+    "notes": "Canon EF 135mm f/2L USM (10/8, two UD elements). Transcribed from the 面データ of Numerical Example 1 (publication text, checked digit by digit against PDF page 15 at 300 dpi). The patent's own invention is a pair of light-absorbing apodizing thin films (transmittance falling monotonically toward the edge) on the object-side surface of the 4th lens (surface 7) and the image-side surface of the 9th lens (surface 17). They are coatings and add no surfaces; the production EF 135mm f/2L has no such films, so they are not modelled and the patent's transmittance figures are not carried. The stop is the patent's own surface 11 ('(絞り)', ∞), with the variable gap d11 behind it, so it sits exactly there. sd is half of each surface's printed 有効径 (effective diameter). 画角 9.21 is the half angle (the patent's aberration figures call ω the 撮影半画角; tan 9.21° × 133.50 = 21.6 = 像高 21.64). レンズ全長 155.12 runs to the image plane and includes BF 54.12, so oal = 155.12 − 54.12 = 101.00 (= sum of d1-d18). focusGaps come from the variable-gap table: 物体距離 900 with 結像倍率 −0.19, d11 2.28 → 17.81, d14 22.52 → 6.99. A paraxial check of this prescription with the close gaps focuses at 900.08 mm object-to-image (744.96 mm from vertex 1) with β = −0.191, so 900 is measured to the image plane and closeDistance = 0.9. Focus: G2 (surfaces 12-14, L6+L7) moves toward the image; G1 (with the stop) and G3 stay fixed. All surfaces are spherical. The patent's stated entrance pupil position 74.83 matches the validator's computed 74.8326. The 98 % marginal ray passes all 19 surfaces inside the printed effective radii (0.3-0.4 mm margin on surfaces 1-15), with marginal focus 54.1197 against paraxial 54.1157. Surface 10 (r 24.308) is a deep meniscus: the ray meets it 5.5 mm behind its vertex plane."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 133.50,
+    "fNumber": 2.06,
+    "halfField": 9.21,
+    "bfl": 54.12,
+    "oal": 101.00,
+    "surfaces": [
+      {"r": 106.149, "d": 9.00, "nd": 1.48749, "vd": 70.2, "sd": 33.795},
+      {"r": -290.997, "d": 0.50, "sd": 33.46},
+      {"r": 51.244, "d": 9.50, "nd": 1.49700, "vd": 81.5, "sd": 29.665},
+      {"r": 231.499, "d": 3.00, "sd": 28.985},
+      {"r": -630.036, "d": 3.50, "nd": 1.83400, "vd": 37.2, "sd": 28.72},
+      {"r": 93.250, "d": 2.50, "sd": 26.87},
+      {"r": 60.005, "d": 8.00, "nd": 1.49700, "vd": 81.5, "sd": 26.105},
+      {"r": -624.746, "d": 0.50, "sd": 25.70},
+      {"r": 29.265, "d": 3.20, "nd": 1.71736, "vd": 29.5, "sd": 21.16},
+      {"r": 24.308, "d": 12.50, "sd": 18.98},
+      {"r": 0, "d": 2.28, "stop": true, "sd": 17.755},
+      {"r": -2278.322, "d": 4.50, "nd": 1.84666, "vd": 23.9, "sd": 16.95},
+      {"r": -55.787, "d": 2.00, "nd": 1.71999, "vd": 50.2, "sd": 16.575},
+      {"r": 41.821, "d": 22.52, "sd": 14.935},
+      {"r": -30.566, "d": 2.50, "nd": 1.74077, "vd": 27.8, "sd": 12.97},
+      {"r": 196.247, "d": 8.50, "nd": 1.77250, "vd": 49.6, "sd": 14.46},
+      {"r": -39.608, "d": 0.50, "sd": 16.11},
+      {"r": 106.631, "d": 6.00, "nd": 1.83400, "vd": 37.2, "sd": 17.745},
+      {"r": -195.173, "d": 54.12, "sd": 18.035}
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "canon-ef-200-f1.8l",
+  "maker": "Canon",
+  "name": "EF 200mm f/1.8L USM",
+  "year": 1988,
+  "category": "tele",
+  "format": "35mm",
+  "focalLength": 200,
+  "maxAperture": 1.8,
+  "minAperture": 22,
+  "blades": 8,
+  "bladeCurvature": 0.15,
+  "closeFocus": 2.5,
+  "focusing": "internal",
+  "elements": "12/10",
+  "look": "Melting bokeh at f/1.8, sharp into corners; saw-tooth highlights stopped down",
+  "focusGaps": [
+    {"surface": 10, "infinity": 21.0, "close": 35.49, "closeDistance": 2.5},
+    {"surface": 13, "infinity": 16.1, "close": 1.61, "closeDistance": 2.5}
+  ],
+  "source": {
+    "patent": "JP H01-102413 A, numbers transcribed from its US family member US 4,852,984",
+    "example": "JP H01-102413 A Numerical Example 1 = US 4,852,984 Numerical Example 9 (FIGS. 17, 20(A), 20(B))",
+    "url": "https://patents.google.com/patent/US4852984A/en",
+    "inventors": "Hideki Ogawa, Sadatoshi Takahashi (the US patent adds Hiroshi Endo)",
+    "lensIndex": "https://surfaceandstop.com/lens/canon-ef-200mm-f1-8-l-usm/",
+    "specs": "https://global.canon/en/c-museum/product/ef279.html",
+    "notes": "Canon EF 200mm f/1.8L USM. Source substitution: the JP H01-102413 A scan could not be retrieved (Google Patents serves only unreliable OCR text and no PDF for it and then blocked automated requests; Espacenet and J-PlatPat need an interactive browser). The numbers are transcribed from US 4,852,984 (Canon; Takahashi, Ogawa, Endo; filed 1988-02-24), read from the USPTO scan, which claims priority from JP 62-260854 of 1987-10-15, the application published as JP H01-102413 A. Its Numerical Example 9 (F = 200.00000, FNo = 1:1.86, 2ω = 12.3°, FIG. 17) agrees with every legible value of Numerical Example 1 in the JP publication's OCR text (F, FNO, 2ω, R1-R8, R11, R14-R18, D1-D8, D11, D14-D17 and all ten N/ν pairs), and US Examples 10 and 11 match JP Examples 2 and 3 (F = 295, F = 195). The US Certificate of Correction pages available (4 of 6) change no numbers in columns 15-16. Stop: FIG. 17 draws S in the variable gap D13 between the focusing unit II and unit III without a dimension, so the infinity D13 = 32.2 is split in half (16.1 + 16.1). Assumption: the stop stays fixed with unit III and the image plane, so the whole focusing change of D13 goes on the surface 13 → stop gap. The patent prints no back focus or overall length (bfl and oal null); the last d 72.0892 is the paraxial back focus computed from this prescription, not a patent value. focusGaps are the patent's ∞ / 2.5m columns: D10 21.0 → 35.49, D13 32.2 → 17.71 (surface 13: 16.1 → 1.61 under the stop assumption). A paraxial check with those gaps and the image plane held at 72.0892 focuses at 2499.6 mm object to image plane with β = −0.0909, matching Canon's 2.5 m and 0.09x. Focus: unit II (L6+L7, surfaces 11-13) moves toward the image; units I and III stay fixed. The patent example has 10 elements in 8 groups (UD-class 1.49700/81.6 for L1, L2 and L4, matching Canon's three UD elements); Canon lists the production lens as 12/10, and the two extra elements are not in the patent table, so they are not modelled. halfField is half of the stated 2ω = 12.3°. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "mm",
+    "focalLength": 200.0,
+    "fNumber": 1.86,
+    "halfField": 6.15,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 123.120, "d": 19.00, "nd": 1.49700, "vd": 81.6},
+      {"r": -430.590, "d": 0.72},
+      {"r": 89.981, "d": 13.20, "nd": 1.49700, "vd": 81.6},
+      {"r": 255.652, "d": 6.00},
+      {"r": -704.106, "d": 4.70, "nd": 1.65412, "vd": 39.7},
+      {"r": 110.405, "d": 18.00},
+      {"r": 67.274, "d": 15.55, "nd": 1.49700, "vd": 81.6},
+      {"r": 502.839, "d": 0.50},
+      {"r": 44.766, "d": 4.50, "nd": 1.69680, "vd": 55.5},
+      {"r": 34.941, "d": 21.0},
+      {"r": -1069.676, "d": 6.00, "nd": 1.84666, "vd": 23.9},
+      {"r": -106.363, "d": 2.50, "nd": 1.61340, "vd": 43.8},
+      {"r": 57.199, "d": 16.1},
+      {"r": 0, "d": 16.1, "stop": true},
+      {"r": -35.135, "d": 4.40, "nd": 1.65412, "vd": 39.7},
+      {"r": -475.931, "d": 8.49, "nd": 1.65160, "vd": 58.6},
+      {"r": -42.493, "d": 0.15},
+      {"r": 96.893, "d": 5.50, "nd": 1.61800, "vd": 63.4},
+      {"r": -241.315, "d": 72.0892}
+    ]
+  }
+}

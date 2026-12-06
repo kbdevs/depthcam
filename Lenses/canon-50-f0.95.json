@@ -1,0 +1,49 @@
+{
+  "id": "canon-50-f0.95",
+  "maker": "Canon",
+  "name": "50mm f/0.95",
+  "year": 1961,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 0.95,
+  "minAperture": 16,
+  "blades": 10,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Dreamy glow and creamy blur at f/0.95, some vignetting; sharp from f/2",
+  "source": {
+    "patent": "JP S39-10178 B1",
+    "example": "Sole example (実施例)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=JP0000S3910178B1",
+    "inventors": "Jiro Mukai",
+    "lensIndex": "https://surfaceandstop.com/lens/canon-50mm-f095/",
+    "specs": "https://global.canon/en/c-museum/product/s43.html",
+    "notes": "Canon examined publication JP S39-10178 B1 (published 1964-06-10, application S35-43650 filed 1960-11-01), sole example: f = 1.00, F 0.95, 2w = 45 deg. Transcribed from the publication scan (pages 1-2, 400 dpi) downloaded from DEPATISnet; Google Patents was rate-limiting this machine. The patent numbers glass thicknesses d1-d7 and air spaces S1-S4 separately; they are interleaved here in surface order. The patent states no back focus or overall length, so bfl and oal are null and the last d (0.3949) is the paraxial back focus computed from the table. The patent does not mark the stop, so it is placed at the midpoint of the 0.226 central air space S3 between the two cemented groups (the other air spaces are 0.002). Cross-check: the patent's Seidel table matches this prescription exactly; the spherical-aberration column (A) and the Petzval column (P) agree on all 12 surfaces (sums 0.0420 and 0.2943), which confirms every radius, thickness and index. The printed P for surface 7 (-0.4247) is a misprint for -1.4247: only -1.4247 reproduces the printed sum. The coma and astigmatism columns are computed with the pupil at surface 1, so they do not locate the stop. The patent also lists group outer diameters (60.5, 50.5, 43, 28, 34.5 mm); these are mechanical diameters, not effective semi-diameters, so no sd is set. Specs from the Canon Camera Museum (August 1961, 7/5, 10 blades, f/16, 1 m). Focusing is by the whole optical unit on the rangefinder helicoid (Surface & Stop's description; the patent and Canon do not state it)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 0.95,
+    "halfField": 22.5,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 1.461, "d": 0.117, "nd": 1.79952, "vd": 42.3},
+      {"r": 5.817, "d": 0.002},
+      {"r": 0.923, "d": 0.103, "nd": 1.67003, "vd": 47.2},
+      {"r": 1.640, "d": 0.002},
+      {"r": 0.543, "d": 0.244, "nd": 1.69350, "vd": 53.4},
+      {"r": -3.043, "d": 0.063, "nd": 1.75520, "vd": 27.5},
+      {"r": 0.302, "d": 0.113},
+      {"r": 0, "d": 0.113, "stop": true},
+      {"r": -0.462, "d": 0.040, "nd": 1.59270, "vd": 35.4},
+      {"r": 1.249, "d": 0.145, "nd": 1.78590, "vd": 44.3},
+      {"r": -0.728, "d": 0.002},
+      {"r": 1.213, "d": 0.116, "nd": 1.78590, "vd": 44.3},
+      {"r": -1.303, "d": 0.3949}
+    ]
+  }
+}

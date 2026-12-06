@@ -1,0 +1,47 @@
+{
+  "id": "cooke-speed-panchro-75-f2",
+  "maker": "Cooke",
+  "name": "Speed Panchro Series II 75mm f/2",
+  "year": null,
+  "category": "cine",
+  "format": "s35",
+  "focalLength": 75,
+  "maxAperture": 2,
+  "minAperture": null,
+  "blades": null,
+  "bladeCurvature": 0.15,
+  "closeFocus": null,
+  "focusing": "unit",
+  "elements": "6/4",
+  "look": "Smeary, painterly blur with oval highlights and soft vignette wide open; flares",
+  "source": {
+    "patent": "US 2,502,509",
+    "example": "Example II",
+    "url": "https://patents.google.com/patent/US2502509A/en",
+    "inventors": "Gordon Henry Cook",
+    "lensIndex": "https://surfaceandstop.com/lens/cooke-speed-panchro-series-ii-75mm-f2/",
+    "specs": "https://lskamera.com/cooke-speed-panchro-series-ii-75mm-f2-modified-to-nikon-f (dealer history: Series II redesigned under Gordon Cook, built 1953-1958; no blade count, close focus or stop range given); look from https://www.provideocoalition.com/lenses-my-likes-dislikes-and-the-return-of-the-cooke-speed-panchro/",
+    "notes": "Taylor, Taylor & Hobson (Cooke) cine prime. Transcribed from the Example II table on PDF page 3 and checked against the identical Example II table repeated in the claims (PDF page 5, read at 600 dpi) and the labels of Fig. 2; the Google OCR is unreliable (it reads 1.6535 as 1.6536). Normalized to equivalent focal length 1.000 at relative aperture F/1.86. The patent states no back focus, total length or field angle, so bfl, oal and halfField are null, and the last d (0.5695) is the paraxial back focus computed from this prescription (0.569549), not a patent value. Neither the text nor Fig. 2 marks the iris; the patent describes the objective as a front member (L1-L4) and a rear member (L5-L6), and the stop is assumed to sit at the midpoint of S3 (0.1190), the air space between them, split 0.0595 + 0.0595. Elements 6/4 is the patent's construction. Format s35 is the catalog's closest match for 35 mm motion-picture film. Production year, iris blade count, minimum aperture and close focus could not be confirmed from a reliable source and are null; the only dated source is a dealer listing. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "fNumber": 1.86,
+    "halfField": null,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 0.7572, "d": 0.0992, "nd": 1.6909, "vd": 54.9},
+      {"r": 2.8338, "d": 0.0020},
+      {"r": 0.4839, "d": 0.1339, "nd": 1.6909, "vd": 54.9},
+      {"r": -2.8338, "d": 0.0496, "nd": 1.6227, "vd": 36.0},
+      {"r": 0.7572, "d": 0.0397},
+      {"r": -2.8338, "d": 0.0397, "nd": 1.6535, "vd": 33.5},
+      {"r": 0.3171, "d": 0.0595},
+      {"r": 0, "d": 0.0595, "stop": true},
+      {"r": 0.9099, "d": 0.1488, "nd": 1.6909, "vd": 54.9},
+      {"r": -0.2782, "d": 0.0471, "nd": 1.5890, "vd": 61.4},
+      {"r": -1.1049, "d": 0.5695}
+    ]
+  }
+}

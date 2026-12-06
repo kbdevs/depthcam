@@ -1,0 +1,55 @@
+{
+  "id": "nikon-nikkor-50-f1.2-ais",
+  "maker": "Nikon",
+  "name": "AI-S Nikkor 50mm f/1.2",
+  "year": 1981,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.2,
+  "minAperture": 16,
+  "blades": 9,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.5,
+  "focusing": "floating",
+  "elements": "7/6",
+  "look": "Dreamy glow and soft edges wide open; smooth, creamy bokeh; crisp centre at f/2",
+  "source": {
+    "patent": "US 4,621,909",
+    "example": "Third Embodiment (Table 3)",
+    "url": "https://patents.google.com/patent/US4621909A/en",
+    "inventors": "Yoshinari Hamanishi",
+    "lensIndex": "https://surfaceandstop.com/lens/nikon-ais-nikkor-50mm-f12/",
+    "specs": "https://nij.nikon.com/products/lineup/nikkor/fmount/ai_nikkor_50mm_f12s/spec.html",
+    "notes": "Transcribed from Table 3 (column 5, PDF page 11, 400 dpi); the Google OCR text agrees. The table header gives f = 51.6; the variable-spacing block gives f = 51.610, used here. Stop: 'Stop S is located 8.7 ahead of surface r7', so the infinity gap d6 = 17.6 is split 8.9 (r6 to stop) + 8.7 (stop to r7). Bf = 38.049 is stated; the patent states no overall length. Focusing follows the patent's three-unit floating system: G1, G2 and G3 move toward the object at different speeds. focusGaps carry the tabulated close state (d0 = 514.966 from surface 1, beta = -0.1): D1 17.6 to 18.251, with the whole 0.651 change put on the r6-to-stop part on the assumption that the stop, fixed 8.7 ahead of r7, moves with G2; D2 0.516 to 2.003; Bf 38.049 to 42.756. closeDistance 0.614 m is that state's object-to-image distance (514.966 + 56.254 + 42.756 mm), computed from the table; the paraxial check on this file gives Bf 42.760 and beta -0.1004 there. Nikon's spec page does not describe the production focusing mechanism. The patent's priority date (1982-04-26) is later than the AI-S launch (1981), and Richard Haw reports the AI-S optics are unchanged from the 1978 AI version, so this embodiment is Surface & Stop's match rather than a confirmed production prescription. Year 1981 from Nikonians and Richard Haw. Blades: 9 per Nikon; rounded blades are not advertised. Semi-diameters are not published."
+  },
+  "focusGaps": [
+    {"surface": 6, "infinity": 8.9, "close": 9.551, "closeDistance": 0.614},
+    {"surface": 12, "infinity": 0.516, "close": 2.003, "closeDistance": 0.614},
+    {"surface": 14, "infinity": 38.049, "close": 42.756, "closeDistance": 0.614}
+  ],
+  "design": {
+    "units": "mm",
+    "focalLength": 51.61,
+    "fNumber": 1.2,
+    "halfField": 23.2,
+    "bfl": 38.049,
+    "oal": null,
+    "surfaces": [
+      {"r": 47.070, "d": 5.3, "nd": 1.79668, "vd": 45.5},
+      {"r": 184.282, "d": 0.6},
+      {"r": 29.920, "d": 7.15, "nd": 1.79631, "vd": 41.0},
+      {"r": 50.500, "d": 2.0},
+      {"r": 60.500, "d": 1.0, "nd": 1.71736, "vd": 29.5},
+      {"r": 17.728, "d": 8.9},
+      {"r": 0, "d": 8.7, "stop": true},
+      {"r": -17.500, "d": 1.3, "nd": 1.75520, "vd": 27.6},
+      {"r": 1000.000, "d": 8.45, "nd": 1.77279, "vd": 49.4},
+      {"r": -28.000, "d": 0.1},
+      {"r": -142.000, "d": 6.8, "nd": 1.77279, "vd": 49.4},
+      {"r": -35.940, "d": 0.516},
+      {"r": 92.000, "d": 3.3, "nd": 1.7443, "vd": 49.5},
+      {"r": -277.852, "d": 38.049}
+    ]
+  }
+}

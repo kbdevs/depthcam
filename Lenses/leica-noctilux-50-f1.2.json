@@ -1,0 +1,47 @@
+{
+  "id": "leica-noctilux-50-f1.2",
+  "maker": "Leica",
+  "name": "Noctilux 50mm f/1.2",
+  "year": 1966,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.2,
+  "minAperture": null,
+  "blades": 16,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "6/4",
+  "look": "Soft, dreamy glow wide open with heavy vignetting; sharp centre by f/2",
+  "source": {
+    "patent": "US 3,459,468",
+    "example": "Sole example (Table, col. 3; repeated in claim 1)",
+    "url": "https://patents.google.com/patent/US3459468A/en",
+    "inventors": "Helmut Marx, Paul Sindel",
+    "lensIndex": "https://surfaceandstop.com/lens/leica-noctilux-50mm-f12/",
+    "specs": "https://leicalenslist.com/lenses/leica-noctilux-50mm-f1-2-1 ; https://en.wikipedia.org/wiki/Noctilux",
+    "notes": "Patent data: f = 1, 1:1.2, image angle 2 x 22.5 deg; radii and spacings to only 3 decimals (the patent says f = 52 mm for the 24x36 objective). The table lists the distance to the preceding surface; row 1 (-0.722) is vertex 1's distance from the entrance pupil, so the entrance pupil is 0.722 behind vertex 1. The stop (between the cemented menisci, air space 0.270) was placed where it images to that pupil: 0.159 behind surface 5, 0.111 before surface 6 (computed). Indices are n_e'/v_e' (546.07 nm); converted to d-line with a two-term Cauchy curve through n_e and (n_e-1)/v_e: 1.821/45.2 -> 1.81670/45.40; 1.900/40.5 -> 1.89473/40.65; 1.792/25.9 -> 1.78475/25.91; 1.844/30.0 -> 1.83733/30.05; 1.694/54.6 -> 1.69099/54.89. Paraxial EFL is 1.00046 with the patent's e-line indices. Surfaces 1 and 10 are aspheric, defined implicitly as c = c1 b + c2 b^2 + ... + c6 b^6 with b = (y^2 + c^2)/2 (c = sag, y = height, c1 = 1/r): surface 1 c1..c6 = 0.869, -0.188, 0.2, 0, -16, 100; surface 10 = -0.932, 1.889, -12, 0, 233, 1,670. Converted to the README form with k = 0 and the tabulated vertex radius by weighted least squares of A4-A20 against the exact implicit profile (surface 1 over h <= 0.66, max sag error 5.9e-07; surface 10 over h <= 0.56, max error 2.8e-07). Rays that clear the stop reach h = 0.70 on surface 1 and 0.54 on surface 10 (the f/1.2 axial beam is 0.417 on surface 1). Beyond h = 0.62 the patent's series on surface 1 curls sharply upward and the polynomial departs from it (4e-4 at h = 0.70); surface 10's profile turns back towards its vertex plane beyond h = 0.52, which the fit follows. No back focus is stated; the last d is the computed paraxial back focus. Semi-diameters are not published. Minimum aperture of the 1966 lens not confirmed (f/16 is documented for the 2021 reissue only). Look is based on Steve Huff (original and reissue) and Macfilos (reissue, same optical design)."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1,
+    "fNumber": 1.2,
+    "halfField": 22.5,
+    "bfl": null,
+    "oal": null,
+    "surfaces": [
+      {"r": 1.151, "d": 0.130, "nd": 1.81670, "vd": 45.40, "k": 0, "a": {"4": -0.04606608, "6": -0.06131613, "8": 1.088941, "10": -12.67153, "12": 80.70685, "14": -315.6244, "16": 758.8563, "18": -998.6972, "20": 565.9366}},
+      {"r": 4.571, "d": 0.004},
+      {"r": 0.575, "d": 0.226, "nd": 1.89473, "vd": 40.65},
+      {"r": 2.434, "d": 0.042, "nd": 1.78475, "vd": 25.91},
+      {"r": 0.349, "d": 0.159},
+      {"r": 0, "d": 0.111, "stop": true},
+      {"r": -0.450, "d": 0.031, "nd": 1.83733, "vd": 30.05},
+      {"r": 1.385, "d": 0.181, "nd": 1.89473, "vd": 40.65},
+      {"r": -0.665, "d": 0.001},
+      {"r": 1.180, "d": 0.117, "nd": 1.69099, "vd": 54.89},
+      {"r": -1.073, "d": 0.532691, "k": 0, "a": {"4": 0.4762004, "6": -1.408351, "8": 8.2704, "10": -158.3416, "12": 1660.42, "14": -9502.039, "16": 33051.91, "18": -61370.46, "20": 45822.68}}
+    ]
+  }
+}

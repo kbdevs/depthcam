@@ -1,0 +1,64 @@
+name: DepthLens
+
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    INFOPLIST_KEY_CFBundleDisplayName: "Depth Lens"
+    INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to apply a lens effect."
+    INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Depth Lens saves the focused photo to your library."
+    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    # Portrait only, like a camera: the editor fits on one screen.
+    INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+    # Always dark, so the launch screen is black like the app rather than flashing white.
+    INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+    COREML_CODEGEN_LANGUAGE: None
+
+targets:
+  DepthLens:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Model/DepthPro2.mlpackage
+        buildPhase: sources
+        optional: true
+      - path: Model/LICENSE_MODEL.txt
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kfsa489tka.DepthLens
+        PRODUCT_NAME: DepthLens
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: KFSA489TKA
+        GENERATE_INFOPLIST_FILE: YES
+    scheme:
+      gatherCoverageData: false
+      testTargets:
+        - DepthLensUITests
+
+  # Visual QA: walks every state and attaches a screenshot of each (see UITests/).
+  DepthLensUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: DepthLens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kfsa489tka.DepthLensUITests
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: KFSA489TKA
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DepthLens

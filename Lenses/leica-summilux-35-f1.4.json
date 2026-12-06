@@ -1,0 +1,104 @@
+{
+  "id": "leica-summilux-35-f1.4",
+  "maker": "Leica",
+  "name": "Summilux 35mm f/1.4 (1961)",
+  "year": 1961,
+  "category": "wide",
+  "format": "35mm",
+  "focalLength": 35,
+  "maxAperture": 1.4,
+  "minAperture": null,
+  "blades": null,
+  "bladeCurvature": 0.15,
+  "closeFocus": 1.0,
+  "focusing": "unit",
+  "elements": "7/5",
+  "look": "Dreamy low-contrast glow wide open, rainbow flare; crisp centre by f/5.6",
+  "source": {
+    "patent": "FR 1.233.449",
+    "example": "Tableau 1 (fig. 1)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=pdf&docid=FR000001233449A",
+    "inventors": "Walter Mandler, Erich Wagner",
+    "lensIndex": "https://surfaceandstop.com/lens/leica-summilux-m-35f14/",
+    "specs": "https://www.macfilos.com/2022/10/21/review-leica-classic-steel-rim-summilux-m-35-f14-and-a-look-at-the-new-m6-classic/ (original Summilux 35 f/1.4 produced 1961-1966; the M2 version focuses to 1 m, the goggled M3 version to 0.65 m); https://leica-journal.com/items/summilux-35-steel-rim (1961-1966, 7 elements in 5 groups). Blade count and minimum aperture not confirmed.",
+    "notes": "First Leica Summilux 35mm f/1.4 (Walter Mandler, Leitz Midland). Google Patents has no scan of FR 1.233.449, so it was read from the DEPATISnet copy; the US counterpart US 2,975,673 (same German priority of 30 Aug 1958) prints identical values in Table 1 and claim 1, as does the French summary. Indices and Abbe numbers are the patent's e-line values (n_e, v_e at 546.07 nm); the patent gives no d-line data, so they are entered unconverted in nd and vd. The patent puts the diaphragm in the air space a2 = 0.2309 between the front cemented meniscus and the positive meniscus (the US drawing shows it inside a2) without giving its position, so the stop sits at the midpoint. bfl is the stated a5 = 0.5469 (distance frontale). The source prints the focal length only as 'f = 1,0' (Tableau 1) and 'f = 1,00' (summary); this prescription gives 1.00409, so focalLengthTolerance is 0.005, half of the last printed digit. The printed focal lengths are nominal: Tableau 2 of the same patent is 4.4 % off its 'f = 1,0' while matching its a5 exactly. halfField is half the stated 'Angle de champ : 64 deg'. closeFocus is the 1 m limit of the non-goggled version. Semi-diameters are not published. The patent gives e-line data (n_e, \u03bd_e); they are converted to d-line here with a two-term Cauchy curve through each glass's n_e and \u03bd_e, as for the Summilux 50 and Noctilux files. Patent values (n_e, \u03bd_e \u2192 n_d, \u03bd_d): 1.72341 / 50.1 \u2192 1.71999 / 50.35; 1.7899 / 48.0 \u2192 1.786 / 48.23; 1.70444 / 29.84 \u2192 1.69885 / 29.89; 1.7899 / 48.0 \u2192 1.786 / 48.23; 1.76167 / 27.34 \u2192 1.75507 / 27.37; 1.7899 / 48.0 \u2192 1.786 / 48.23; 1.72056 / 47.69 \u2192 1.71698 / 47.91."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 1.0,
+    "focalLengthTolerance": 0.005,
+    "fNumber": 1.4,
+    "halfField": 32,
+    "bfl": 0.5469,
+    "oal": null,
+    "surfaces": [
+      {
+        "r": 0.84171,
+        "d": 0.1,
+        "nd": 1.71999,
+        "vd": 50.35
+      },
+      {
+        "r": 2.5689,
+        "d": 0.0006
+      },
+      {
+        "r": 0.3842,
+        "d": 0.1297,
+        "nd": 1.786,
+        "vd": 48.23
+      },
+      {
+        "r": 0.8639,
+        "d": 0.0374,
+        "nd": 1.69885,
+        "vd": 29.89
+      },
+      {
+        "r": 0.2552,
+        "d": 0.11545
+      },
+      {
+        "r": 0,
+        "d": 0.11545,
+        "stop": true
+      },
+      {
+        "r": -1.6077,
+        "d": 0.0554,
+        "nd": 1.786,
+        "vd": 48.23
+      },
+      {
+        "r": -0.8639,
+        "d": 0.0494
+      },
+      {
+        "r": -0.3448,
+        "d": 0.0374,
+        "nd": 1.75507,
+        "vd": 27.37
+      },
+      {
+        "r": -1.3714,
+        "d": 0.1314,
+        "nd": 1.786,
+        "vd": 48.23
+      },
+      {
+        "r": -0.4575,
+        "d": 0.0171
+      },
+      {
+        "r": -20.0,
+        "d": 0.1371,
+        "nd": 1.71698,
+        "vd": 47.91
+      },
+      {
+        "r": -0.8417,
+        "d": 0.5469
+      }
+    ]
+  }
+}

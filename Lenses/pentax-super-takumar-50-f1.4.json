@@ -1,0 +1,51 @@
+{
+  "id": "pentax-super-takumar-50-f1.4",
+  "maker": "Pentax",
+  "name": "Super-Takumar 50mm f/1.4 (8-element)",
+  "year": 1964,
+  "category": "normal",
+  "format": "35mm",
+  "focalLength": 50,
+  "maxAperture": 1.4,
+  "minAperture": 16,
+  "blades": 6,
+  "bladeCurvature": 0.15,
+  "closeFocus": 0.45,
+  "focusing": "unit",
+  "elements": "8/6",
+  "look": "Smooth bokeh and highlight glow at f/1.4, soft up close; flare and fringing",
+  "source": {
+    "patent": "JP S40-28384 B1",
+    "example": "Example 1 (実施例1)",
+    "url": "https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=JP0000S4028384B1",
+    "inventors": "Tomokazu Kazamaki, Yasuo Takahashi",
+    "lensIndex": "https://surfaceandstop.com/lens/pentax-super-takumar-50mm-f14-eight-element/",
+    "specs": "https://japb.net/gear/gear-review-index/ds_pentax-super-takumar-50f14-8e/",
+    "notes": "Asahi Optical examined publication JP S40-28384 B1 (published 1965-12-16, application S38-27523 filed 1963-05-29), Example 1: F = 100, 1:1.4, 46 deg. Transcribed from the publication scan (page 2, 400 dpi) downloaded from DEPATISnet; Google Patents was rate-limiting this machine. The patent numbers glass thicknesses d1-d8 and air spaces S1-S5 separately; they are interleaved here in surface order. The back focus (バックフォーカス) 75.42 is stated; no overall length is stated. The patent does not mark the stop, so it is placed at the midpoint of the 25.00 central air space S3 between L3 and L4, the only gap that can hold an iris (the others are 0.10-3.80). Cross-check: the patent's Seidel table for Example 1 matches this prescription; the spherical-aberration and Petzval terms of all 14 surfaces agree within 0.0003 (sums 0.1247 and 0.1264 printed, 0.1248 and 0.1264 computed). Its coma and astigmatism columns are computed with the pupil at surface 1, so they do not locate the stop. Specs: JAPB data sheet (1964-1966, 8/6, 6 straight blades, f/16, 49 mm filter) and Camera-wiki (launched 1964, 6 blades). Close focus 0.45 m: JAPB measured 0.44 m and Bill Frische gives about 0.45 m. Unit focusing on the helicoid. Semi-diameters are not published."
+  },
+  "design": {
+    "units": "normalized",
+    "focalLength": 100,
+    "fNumber": 1.4,
+    "halfField": 23,
+    "bfl": 75.42,
+    "oal": null,
+    "surfaces": [
+      {"r": 130.000, "d": 7.50, "nd": 1.80610, "vd": 40.7},
+      {"r": 1120.730, "d": 0.20},
+      {"r": 45.200, "d": 11.00, "nd": 1.80610, "vd": 40.7},
+      {"r": 75.861, "d": 3.80},
+      {"r": 85.000, "d": 2.50, "nd": 1.74077, "vd": 27.7},
+      {"r": 32.577, "d": 12.50},
+      {"r": 0, "d": 12.50, "stop": true},
+      {"r": -36.800, "d": 2.00, "nd": 1.74077, "vd": 27.7},
+      {"r": 220.000, "d": 17.50, "nd": 1.78590, "vd": 44.0},
+      {"r": -33.000, "d": 2.50, "nd": 1.70154, "vd": 41.1},
+      {"r": -72.919, "d": 0.10},
+      {"r": -800.000, "d": 6.50, "nd": 1.78590, "vd": 44.0},
+      {"r": -89.878, "d": 0.10},
+      {"r": 600.000, "d": 5.00, "nd": 1.78590, "vd": 44.0},
+      {"r": -198.469, "d": 75.42}
+    ]
+  }
+}

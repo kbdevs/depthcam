@@ -9,15 +9,15 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # The app's bundle ID. The share extension and the app group they share are named after
+    # it, so signing with another team only needs this and DEVELOPMENT_TEAM changed.
+    DEPTHLENS_APP_ID: com.kfsa489tka.DepthLens
+    DEVELOPMENT_TEAM: KFSA489TKA
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
     INFOPLIST_KEY_CFBundleDisplayName: "Depth Lens"
-    INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to apply a lens effect."
-    INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Depth Lens saves the focused photo to your library."
-    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-    INFOPLIST_KEY_UILaunchScreen_Generation: YES
-    # Portrait only, like a camera: the editor fits on one screen.
-    INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
-    # Always dark, so the launch screen is black like the app rather than flashing white.
-    INFOPLIST_KEY_UIUserInterfaceStyle: Dark
     COREML_CODEGEN_LANGUAGE: None
 
 targets:
@@ -26,6 +26,9 @@ targets:
     platform: iOS
     sources:
       - path: App
+        excludes:
+          - Info.plist
+      - path: Shared
       - path: Model/DepthPro2.mlpackage
         buildPhase: sources
         optional: true
@@ -35,20 +38,52 @@ targets:
       - path: Presets
         type: folder
         buildPhase: resources
+    dependencies:
+      - target: DepthLensShare
+    entitlements:
+      path: App/DepthLens.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(DEPTHLENS_APP_ID)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kfsa489tka.DepthLens
+        PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID)
         PRODUCT_NAME: DepthLens
-        TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
-        CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: KFSA489TKA
         GENERATE_INFOPLIST_FILE: YES
+        # Adds the depthlens:// link that the share extension opens, and the app group's name.
+        INFOPLIST_FILE: App/Info.plist
+        INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to apply a lens effect."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Depth Lens saves the focused photo to your library."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # Portrait only, like a camera: the editor fits on one screen.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        # Always dark, so the launch screen is black like the app rather than flashing white.
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
     scheme:
       gatherCoverageData: false
       testTargets:
         - DepthLensUITests
+
+  # "Depth Lens" in the share sheet: copies a shared photo into the app group, then opens the app.
+  DepthLensShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+        excludes:
+          - Info.plist
+      - path: Shared
+    entitlements:
+      path: ShareExtension/DepthLensShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(DEPTHLENS_APP_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID).Share
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ShareExtension/Info.plist
 
   # Visual QA: walks every state and attaches a screenshot of each (see UITests/).
   DepthLensUITests:
@@ -60,9 +95,6 @@ targets:
       - target: DepthLens
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kfsa489tka.DepthLensUITests
-        TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: KFSA489TKA
+        PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID)UITests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: DepthLens

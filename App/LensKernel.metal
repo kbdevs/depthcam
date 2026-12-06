@@ -805,8 +805,8 @@ struct FilmUniforms {
     float contrastHighlights; // tone curve slope above middle grey
     float saturation;
     float knee;               // stops above middle grey where highlights start to roll off
-    float pad0;
-    float pad1;
+    float grainOffsetX;       // the output's top-left corner in the whole frame, in output pixels
+    float grainOffsetY;
 };
 
 constexpr sampler kLut(coord::normalized, address::clamp_to_edge, filter::linear);
@@ -896,7 +896,7 @@ static float3 filmFinish(float3 light, float2 p, uint2 gid, float2 uvG,
         // Grain shows most in the midtones and least in deep shadow and bright highlights.
         float l = clamp(dot(encoded, lw), 0.0, 1.0);
         float amount = f.grain * s * 0.055 * (0.3 + 2.8 * l * (1.0 - l));
-        float2 q = float2(gid) / max(f.grainCell, 0.5);
+        float2 q = (float2(gid) + float2(f.grainOffsetX, f.grainOffsetY)) / max(f.grainCell, 0.5);
         float g0 = grainField(q, f.seed);
         float3 g = f.mono != 0u ? float3(g0)
             : g0 * 0.7 + 0.5 * float3(grainField(q, f.seed + 7u), grainField(q, f.seed + 13u), grainField(q, f.seed + 29u));

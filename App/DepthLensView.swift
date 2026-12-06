@@ -35,19 +35,24 @@ struct DepthLensView: View {
     @State private var profileOpen = false
     @State private var helpOpen = false
     @State private var filmPickerOpen = false
-    /// Which row of cards sits under the photo: lenses or film presets.
-    @State private var strip: Strip = .lens
+    /// The editor layout, picked under Layout in the ⋯ menu.
+    @AppStorage("editorStyle") private var style: EditorStyle = .ring
+    // What each layout has open: the ring's scale and the Rangefinder's value.
+    @State private var ringScale: RingScale = .aperture
+    @State private var plateValue: PlateValue = .lens
+    /// Tips closed on this photo.
+    @State private var closedNotices: Set<String> = []
     @State private var frameDragStart: CGPoint?
     // Triggers for haptics and small animations.
     @State private var focusTaps = 0
     @State private var shutterPresses = 0
-    @State private var dialClicks = 0
-    @State private var controlClicks = 0
-    @State private var strengthClicks = 0
+    @Namespace private var ringSwitch
     /// The finger on the photo: a tap sets focus, a drag moves it, a hold shows the original.
     @State private var press: CanvasPress?
+    @State private var pinchStart: PinchStart?
     @State private var photosLinkFailed = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     /// Set after the first tap on a photo, so the tap hint stops showing.
     @AppStorage("hasSetFocus") private var hasSetFocus = false
     private let accent = Studio.accent
@@ -94,7 +99,8 @@ struct DepthLensView: View {
             }
         }
         .sheet(isPresented: $filmPickerOpen) {
-            FilmCatalogueView(selected: model.film, previews: model.filmPreviews) { preset in
+            FilmCatalogueView(selected: model.film, previews: model.filmPreviews, favorites: model.favorites,
+                              toggleFavorite: { model.toggleFavorite($0) }) { preset in
                 model.setFilm(preset)
                 filmPickerOpen = false
             }
@@ -107,7 +113,8 @@ struct DepthLensView: View {
             }
         }
         .sheet(isPresented: $lensPickerOpen) {
-            LensCatalogueView(selected: model.lens) { lens in
+            LensCatalogueView(selected: model.lens, favorites: model.favorites, favoriteKey: favoriteKey(for:),
+                              toggleFavorite: { model.toggleFavorite($0) }) { lens in
                 model.setLens(lens)
                 lensPickerOpen = false
             }
@@ -135,6 +142,32 @@ struct DepthLensView: View {
             } else {
                 model.reportImportError()
             }
+        }
+        // A photo shared to Depth Lens from another app's share sheet.
+        .onOpenURL { url in
+            if SharedPhotoInbox.isOpenURL(url) { openSharedPhoto() }
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // In case the share extension couldn't open the app itself.
+            if phase == .active { openSharedPhoto(maxAge: 15 * 60) }
+        }
+    }
+
+    /// Opens the newest photo shared from another app, if there is one, in place of whatever
+    /// is open now.
+    private func openSharedPhoto(maxAge: TimeInterval? = nil) {
+        Task {
+            let data = await Task.detached(priority: .userInitiated) {
+                SharedPhotoInbox.takeNewest(maxAge: maxAge)
+            }.value
+            guard let data else { return }
+            cameraOpen = false
+            lensPickerOpen = false
+            filmPickerOpen = false
+            profileOpen = false
+            helpOpen = false
+            pickerItem = nil
+            model.loadPhoto(.file(data))
         }
     }
 
@@ -209,254 +242,94 @@ struct DepthLensView: View {
 
     // MARK: - Editor
 
-    /// One screen, like a camera: the photo takes whatever height the controls leave.
+    /// The photo as large as the layout allows, right under the top bar, and the layout's
+    /// controls below it. All four layouts share the photo, its gestures, saving and catalogues.
     private var editor: some View {
-        VStack(spacing: 12) {
-            header
+        VStack(spacing: 0) {
+            topBar
+                .padding(.horizontal, 16)
+                .frame(height: 52)
+            // Centred in its space, so a wide photo doesn't leave one big gap above the controls.
             imageCanvas
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            controls
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 8)
-    }
-
-    private var controls: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let notice {
-                noticeRow(notice)
-            }
-            stripSwitch
-            if strip == .film {
-                filmStrip
-                strengthSlider
-            } else {
-                lookStrip
-            }
-            blurDial
-            if strip == .lens, let lensControl = model.lens?.control {
-                controlSlider(lensControl)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .disabled(!model.canEdit)
-        .animation(.easeInOut(duration: 0.25), value: model.lens?.control != nil)
-    }
-
-    // MARK: - Lens and film
-
-    private enum Strip { case lens, film }
-
-    /// Two tabs, like a camera's mode dial: the lens that blurs, and the film that colours.
-    private var stripSwitch: some View {
-        HStack(spacing: 20) {
-            stripTab(.lens, title: "LENS", systemImage: "camera.aperture")
-            stripTab(.film, title: "FILM", systemImage: "film")
-            Spacer()
-            if strip == .film, model.isRaw {
-                Text("RAW")
-                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(accent, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    .accessibilityLabel("Raw photo: film starts from unprocessed light")
-            }
-        }
-        .sensoryFeedback(.selection, trigger: strip)
-    }
-
-    private func stripTab(_ value: Strip, title: String, systemImage: String) -> some View {
-        let selected = strip == value
-        return Button {
-            withAnimation(.snappy(duration: 0.2)) { strip = value }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: systemImage)
-                Text(title)
-                    .kerning(0.8)
-            }
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(selected ? AnyShapeStyle(accent) : AnyShapeStyle(.secondary))
-            .padding(.vertical, 4)
-            .overlay(alignment: .bottom) {
-                if selected {
-                    Capsule()
-                        .fill(accent)
-                        .frame(height: 2)
-                        .offset(y: 3)
+            Group {
+                switch style {
+                case .ring: ringControls
+                case .rangefinder: rangefinderControls
                 }
             }
-            .contentShape(Rectangle())
+            .disabled(!model.canEdit)
+        }
+        .onChange(of: model.photo?.id) { closedNotices = [] }
+        .sensoryFeedback(.selection, trigger: style)
+    }
+
+    // MARK: Top bar
+
+    @ViewBuilder
+    private var topBar: some View {
+        switch style {
+        case .ring:
+            HStack(spacing: 10) {
+                libraryButton
+                Spacer(minLength: 8)
+                moreMenu()
+                saveButton
+            }
+        case .rangefinder:
+            HStack(spacing: 14) {
+                PhotosPicker(selection: $pickerItem, matching: .images, preferredItemEncoding: .current) {
+                    Text("Photos")
+                        .font(.body)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Choose another photo")
+                Spacer(minLength: 8)
+                moreMenu(plain: true)
+                textSaveButton
+            }
+        }
+    }
+
+    private var libraryButton: some View {
+        PhotosPicker(selection: $pickerItem, matching: .images, preferredItemEncoding: .current) {
+            RoundIcon(systemImage: "photo.on.rectangle")
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(value == .lens ? "Lens looks" : "Film presets")
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .accessibilityLabel("Choose another photo")
     }
 
-    /// Featured presets, with a preset picked from the catalogue shown up front.
-    private var stripPresets: [FilmPreset] {
-        let featured = FilmPresets.featured
-        guard let film = model.film, !featured.contains(where: { $0.id == film.id }) else { return featured }
-        return [film] + featured
-    }
-
-    private var filmStrip: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    Button {
-                        model.setFilm(nil)
-                    } label: {
-                        FilmCard(name: "iPhone", image: model.filmPreviews["iphone"], selected: model.film == nil,
-                                 hint: "The photo as your iPhone processed it")
-                    }
-                    .buttonStyle(.plain)
-                    .id("iphone")
-                    ForEach(stripPresets) { preset in
-                        Button {
-                            model.setFilm(preset)
-                        } label: {
-                            FilmCard(name: preset.name, image: model.filmPreviews[preset.id],
-                                     selected: model.film?.id == preset.id, hint: preset.description)
-                        }
-                        .buttonStyle(.plain)
-                        .id(preset.id)
-                    }
-                    Button {
-                        filmPickerOpen = true
-                    } label: {
-                        AllFilmCard(count: FilmPresets.all.count)
-                    }
-                    .buttonStyle(.plain)
-                    .id("all")
+    private func moreMenu(plain: Bool = false) -> some View {
+        Menu {
+            Picker(selection: $style) {
+                ForEach(EditorStyle.allCases) { option in
+                    Label(option.title, systemImage: option.systemImage)
+                        .tag(option)
                 }
-                .padding(.horizontal, 16)
+            } label: {
+                Label("Layout", systemImage: "rectangle.3.group")
             }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -16)
-            .onChange(of: model.film?.id) { _, id in
-                withAnimation { proxy.scrollTo(id ?? "iphone", anchor: .center) }
-            }
-        }
-        .disabled(!model.canUseFilm)
-        .sensoryFeedback(.selection, trigger: model.film?.id)
-    }
-
-    /// Always in place under the film cards, so the photo doesn't jump between presets; dimmed
-    /// for iPhone and Natural, which have nothing to blend.
-    private var strengthSlider: some View {
-        let active = model.film.map { $0.id != FilmPresets.natural.id } ?? false
-        return HStack(spacing: 10) {
-            Text("Strength")
-                .font(.caption.weight(.semibold))
-            Slider(value: Binding(get: { model.filmStrength }, set: { value in
-                if Int((value * 10).rounded()) != Int((model.filmStrength * 10).rounded()) { strengthClicks += 1 }
-                model.setFilmStrength(value, commit: false)
-            }), in: 0...1) { editing in
-                if !editing { model.setFilmStrength(model.filmStrength, commit: true) }
-            }
-            .accessibilityLabel("Film strength")
-            Text("\(Int((model.filmStrength * 100).rounded()))%")
-                .font(.system(.caption, design: .monospaced).weight(.semibold))
-                .foregroundStyle(accent)
-                .frame(width: 40, alignment: .trailing)
-                .accessibilityHidden(true)
-        }
-        .frame(height: 28)
-        .disabled(!active)
-        .opacity(active ? 1 : 0.35)
-        .sensoryFeedback(.selection, trigger: strengthClicks)
-    }
-
-    private var header: some View {
-        HStack(spacing: 10) {
-            PhotosPicker(selection: $pickerItem, matching: .images, preferredItemEncoding: .current) {
-                RoundIcon(systemImage: "photo.on.rectangle")
-            }
-            .accessibilityLabel("Choose another photo")
-
+            .pickerStyle(.menu)
+            Divider()
             if ProCamera.isAvailable {
                 Button {
                     cameraOpen = true
                 } label: {
-                    RoundIcon(systemImage: "camera")
+                    Label("Take a photo", systemImage: "camera")
                 }
-                .accessibilityLabel("Take a photo")
             }
-
-            Spacer(minLength: 8)
-
-            moreMenu
-
             if let result = model.result {
                 ShareLink(
                     item: ExportedPhoto { [model] in try await model.exportJPEG() },
                     preview: SharePreview("Depth Lens", image: Image(decorative: result.image, scale: 1))
                 ) {
-                    RoundIcon(systemImage: "square.and.arrow.up")
+                    Label("Share", systemImage: "square.and.arrow.up")
                 }
-                .accessibilityLabel("Share photo")
                 .disabled(!model.canExport)
-                .opacity(model.canExport ? 1 : 0.4)
             }
-
-            saveButton
-        }
-        .buttonStyle(.plain)
-        .frame(height: 44)
-    }
-
-    private var canSave: Bool { model.canExport || model.phase == .saving }
-
-    /// Fixed width, so the header never reflows between Save, the spinner and Saved.
-    private var saveButton: some View {
-        Button {
-            if model.phase == .saved {
-                openPhotos()
-            } else {
-                shutterPresses += 1
-                model.saveToPhotos()
-            }
-        } label: {
-            ZStack {
-                if model.phase == .saving {
-                    ProgressView()
-                        .controlSize(.small)
-                        .tint(.black)
-                } else if model.phase == .saved {
-                    Label("Saved", systemImage: "checkmark")
-                } else {
-                    Text("Save")
-                }
-            }
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(.black)
-            .lineLimit(1)
-            .frame(width: 92, height: 40)
-            .background(accent, in: Capsule())
-            .opacity(canSave ? 1 : 0.45)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(!canSave)
-        // A firm click like a shutter release.
-        .sensoryFeedback(.impact(weight: .heavy), trigger: shutterPresses)
-        .accessibilityLabel(model.phase == .saving ? "Saving photo" : (model.phase == .saved ? "Saved. Open in Photos" : "Save to Photos"))
-    }
-
-    /// Photos has no public link to a single photo; this opens its library, where the newest photo
-    /// is the one just saved.
-    private func openPhotos() {
-        guard let url = URL(string: "photos-redirect://") else { return }
-        openURL(url) { opened in
-            if !opened { photosLinkFailed = true }
-        }
-    }
-
-    private var moreMenu: some View {
-        Menu {
+            Divider()
             Toggle(isOn: Binding(get: { model.matchFieldOfView }, set: { model.setMatchFieldOfView($0) })) {
                 Label("Zoom like the real lens", systemImage: "plus.magnifyingglass")
             }
@@ -488,27 +361,559 @@ struct DepthLensView: View {
                 Label("How it works", systemImage: "questionmark.circle")
             }
         } label: {
-            RoundIcon(systemImage: "ellipsis")
+            if plain {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(width: 36, height: 44)
+                    .contentShape(Rectangle())
+            } else {
+                RoundIcon(systemImage: "ellipsis")
+            }
         }
         .menuStyle(.button)
+        .buttonStyle(.plain)
         .accessibilityLabel("More options")
     }
+
+    // MARK: Saving
+
+    private var canSave: Bool { model.canExport || model.phase == .saving }
+
+    /// Saves the photo, or once it's saved, opens it in Photos.
+    private func saveTapped() {
+        if model.phase == .saved {
+            openSavedPhoto()
+        } else {
+            shutterPresses += 1
+            model.saveToPhotos()
+        }
+    }
+
+    /// Fixed width, so the top bar never reflows between Save, the spinner and Saved.
+    private var saveButton: some View {
+        Button(action: saveTapped) {
+            ZStack {
+                if model.phase == .saving {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.black)
+                } else if model.phase == .saved {
+                    Label("Saved", systemImage: "checkmark")
+                } else {
+                    Text("Save")
+                }
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.black)
+            .lineLimit(1)
+            .frame(width: 92, height: 40)
+            .background(accent, in: Capsule())
+            .opacity(canSave ? 1 : 0.45)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressScale())
+        .disabled(!canSave)
+        // A firm click like a shutter release.
+        .sensoryFeedback(.impact(weight: .heavy), trigger: shutterPresses)
+        .accessibilityLabel(saveLabel)
+    }
+
+    private var textSaveButton: some View {
+        Button(action: saveTapped) {
+            Group {
+                if model.phase == .saving {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Text(model.phase == .saved ? "Saved" : "Save")
+                }
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(accent)
+            .frame(minWidth: 48, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!canSave)
+        .opacity(canSave ? 1 : 0.45)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: shutterPresses)
+        .accessibilityLabel(saveLabel)
+    }
+
+    private var saveLabel: String {
+        model.phase == .saving ? "Saving photo" : (model.phase == .saved ? "Saved. Open in Photos" : "Save to Photos")
+    }
+
+    /// Photos has no public link to one photo. Its own `photos-navigation` link can open a photo
+    /// by its id; if Photos won't take that, its redirect link opens the library, where the newest
+    /// photo is the one just saved.
+    private func openSavedPhoto() {
+        let library = URL(string: "photos-redirect://")!
+        func openLibrary() {
+            openURL(library) { opened in
+                if !opened { photosLinkFailed = true }
+            }
+        }
+        guard let uuid = model.savedAssetID?.split(separator: "/").first,
+              let photo = URL(string: "photos-navigation://contentmode?id=photos&assetuuid=\(uuid)&oneUp=1") else {
+            openLibrary()
+            return
+        }
+        openURL(photo) { opened in
+            if !opened { openLibrary() }
+        }
+    }
+
+    // MARK: Lenses and films
+
+    /// A lens in the rows: a named look, or a lens favourited from the catalogue.
+    private enum LensItem: Identifiable {
+        case look(LensLook)
+        case lens(LensSpec)
+
+        var id: String {
+            switch self {
+            case let .look(look): DepthLensModel.favoriteKey(look: look)
+            case let .lens(lens): DepthLensModel.favoriteKey(lens: lens)
+            }
+        }
+
+        var title: String {
+            switch self {
+            case let .look(look): look.name
+            case let .lens(lens): lens.name
+            }
+        }
+
+        var thumbnailName: String {
+            switch self {
+            case let .look(look): look.thumbnailName
+            case let .lens(lens): "lens-\(lens.id).jpg"
+            }
+        }
+    }
+
+    /// Favourites first, newest first, then the rest of the looks.
+    private var lensItems: [LensItem] {
+        var items: [LensItem] = model.favorites.compactMap { key in
+            if let look = LensLooks.all.first(where: { DepthLensModel.favoriteKey(look: $0) == key }) { return .look(look) }
+            if key.hasPrefix("lens:"), let lens = LensCatalog.lens(id: String(key.dropFirst(5))) { return .lens(lens) }
+            return nil
+        }
+        items += LensLooks.all.filter { !model.isFavorite(DepthLensModel.favoriteKey(look: $0)) }.map { .look($0) }
+        return items
+    }
+
+    /// The favourite key for a lens: its look when it is one, so a lens isn't in a row twice.
+    private func favoriteKey(for lens: LensSpec) -> String {
+        LensLooks.look(for: lens, control: 0).map { DepthLensModel.favoriteKey(look: $0) } ?? DepthLensModel.favoriteKey(lens: lens)
+    }
+
+    /// The row id of what's in use: its look, or the lens when it came from the catalogue.
+    private var currentLensItemID: String? {
+        if let look = model.look { return DepthLensModel.favoriteKey(look: look) }
+        return model.lens.map { DepthLensModel.favoriteKey(lens: $0) }
+    }
+
+    private var lensName: String { model.look?.name ?? model.lens?.name ?? "Lens" }
+    private var filmName: String { model.film?.name ?? "iPhone" }
+
+    private func chooseLens(id: String) {
+        if id == "all" {
+            lensPickerOpen = true
+            return
+        }
+        switch lensItems.first(where: { $0.id == id }) {
+        case let .look(look): model.setLook(look)
+        case let .lens(lens): model.setLens(lens)
+        case nil: break
+        }
+    }
+
+    private var lensStripItems: [StripItem] {
+        var items = lensItems.map { StripItem(id: $0.id, title: $0.title, favorite: model.isFavorite($0.id)) }
+        // A lens picked from the catalogue sits up front while it's in use.
+        if model.look == nil, let lens = model.lens, let id = currentLensItemID, !items.contains(where: { $0.id == id }) {
+            items.insert(StripItem(id: id, title: lens.name), at: 0)
+        }
+        items.append(StripItem(id: "all", title: "All lenses", opensSymbol: "square.grid.2x2"))
+        return items
+    }
+
+    /// The flower-and-lights sample rendered through a look's lens.
+    private func lensThumbnail(_ item: StripItem) -> Image? {
+        let name: String
+        if let look = LensLooks.all.first(where: { DepthLensModel.favoriteKey(look: $0) == item.id }) {
+            name = look.thumbnailName
+        } else if item.id.hasPrefix("lens:") {
+            name = "lens-\(item.id.dropFirst(5)).jpg"
+        } else {
+            return nil
+        }
+        return UIImage(named: name).map { Image(uiImage: $0) }
+    }
+
+    /// The current photo through a film, or as the iPhone made it.
+    private func filmThumbnail(_ item: StripItem) -> Image? {
+        model.filmPreviews[item.id].map { Image(decorative: $0, scale: 1) }
+    }
+
+    /// Featured presets after favourites, with a preset picked from the catalogue up front.
+    private var stripPresets: [FilmPreset] {
+        let favorites = model.favorites.compactMap { key in
+            FilmPresets.all.first { DepthLensModel.favoriteKey(film: $0) == key }
+        }
+        var rest = FilmPresets.featured.filter { !model.isFavorite(DepthLensModel.favoriteKey(film: $0)) }
+        if let film = model.film, !favorites.contains(film), !rest.contains(film) { rest.insert(film, at: 0) }
+        return favorites + rest
+    }
+
+    private var filmStripItems: [StripItem] {
+        [StripItem(id: "iphone", title: "iPhone")]
+            + stripPresets.map { StripItem(id: $0.id, title: $0.name, favorite: model.isFavorite(DepthLensModel.favoriteKey(film: $0))) }
+            + [StripItem(id: "all", title: "All film", opensSymbol: "film.stack")]
+    }
+
+    private func chooseFilm(id: String) {
+        switch id {
+        case "all": filmPickerOpen = true
+        case "iphone": model.setFilm(nil)
+        default: if let preset = FilmPresets.preset(id: id) { model.setFilm(preset) }
+        }
+    }
+
+    private func toggleFilmFavorite(_ id: String) {
+        guard let preset = FilmPresets.preset(id: id) else { return }
+        model.toggleFavorite(DepthLensModel.favoriteKey(film: preset))
+    }
+
+    // MARK: Scales
+
+    /// The lens's stops from wide open to its narrowest, as the ruler and ring read.
+    private var apertureStops: [Double] { (model.lens?.blurStops ?? []).reversed() }
+
+    private var apertureIndex: Int {
+        apertureStops.firstIndex { abs(log($0 / model.aperture)) < 0.02 } ?? 0
+    }
+
+    /// Wide open and the full stops, leaving room beside wide open.
+    private func apertureLabel(_ index: Int) -> String? {
+        let stops = apertureStops
+        guard stops.indices.contains(index) else { return nil }
+        let labelled = index == 0 || (ApertureMarks.isFullStop(stops[index]) && index >= 2)
+        return labelled ? FNumber.text(stops[index], prefix: false) : nil
+    }
+
+    private func setApertureStep(_ index: Int) {
+        guard let lens = model.lens, apertureStops.indices.contains(index) else { return }
+        let stop = apertureStops[index]
+        guard stop != model.aperture else { return }
+        model.setBlur(lens.blur(forAperture: stop))
+    }
+
+    private var apertureRuler: some View {
+        StepRuler(count: apertureStops.count, selected: apertureIndex, label: apertureLabel) { index, _ in
+            setApertureStep(index)
+        }
+        .frame(height: 44)
+        .accessibilityLabel("Background blur")
+        .accessibilityValue(FNumber.text(model.aperture))
+    }
+
+    private var filmIsActive: Bool { model.film.map { $0.id != FilmPresets.natural.id } ?? false }
+    private var strengthIndex: Int { Int((model.filmStrength * 20).rounded()) }
+
+    private func setStrengthStep(_ index: Int, ended: Bool) {
+        model.setFilmStrength(Double(index) / 20, commit: ended)
+    }
+
+    /// Dimmed for iPhone and Natural, which have nothing to blend.
+    private var strengthRuler: some View {
+        StepRuler(count: 21, selected: strengthIndex, label: { $0 % 5 == 0 ? "\($0 * 5)" : nil }, spacing: 12) { index, ended in
+            setStrengthStep(index, ended: ended)
+        }
+        .frame(height: 44)
+        .disabled(!filmIsActive)
+        .opacity(filmIsActive ? 1 : 0.35)
+        .accessibilityLabel("Film strength")
+        .accessibilityValue("\(strengthIndex * 5) percent")
+    }
+
+    private func controlRange(_ lensControl: LensSpec.Control) -> (low: Double, count: Int) {
+        lensControl.isTwoWay ? (-1, 21) : (0, 11)
+    }
+
+    private func controlIndex(_ lensControl: LensSpec.Control) -> Int {
+        Int(((model.control - controlRange(lensControl).low) * 10).rounded())
+    }
+
+    private func controlLabel(_ lensControl: LensSpec.Control, _ index: Int) -> String? {
+        guard index % 5 == 0 else { return nil }
+        let value = controlRange(lensControl).low + Double(index) / 10
+        return String(format: lensControl.isTwoWay ? "%+.1f" : "%.1f", value)
+    }
+
+    private func setControlStep(_ lensControl: LensSpec.Control, _ index: Int, ended: Bool) {
+        model.setControl(controlRange(lensControl).low + Double(index) / 10, commit: ended)
+    }
+
+    private func controlRuler(_ lensControl: LensSpec.Control) -> some View {
+        StepRuler(count: controlRange(lensControl).count, selected: controlIndex(lensControl),
+                  label: { controlLabel(lensControl, $0) }, spacing: 12) { index, ended in
+            setControlStep(lensControl, index, ended: ended)
+        }
+        .frame(height: 44)
+        .accessibilityLabel(friendlyLabels(lensControl).title)
+    }
+
+    /// Plain names for the lenses' mechanical controls.
+    private func friendlyLabels(_ lensControl: LensSpec.Control) -> (title: String, low: String, high: String) {
+        switch lensControl.name {
+        case "Soft focus": ("Glow", "None", "Lots")
+        case "Defocus control": ("Blur style", "Front", "Back")
+        default: (lensControl.name, lensControl.lowLabel, lensControl.highLabel)
+        }
+    }
+
+    // MARK: 6 · Aperture ring
+
+    private enum RingScale { case aperture, control, film }
+
+    /// What the ring turns: the aperture, the lens's own control, or the film's strength.
+    private var ringScaleShown: RingScale {
+        ringScale == .control && model.lens?.control == nil ? .aperture : ringScale
+    }
+
+    /// A real aperture ring: pictures of the looks (or films) above, the whole ring that turns
+    /// under the thumb with the name and value inside it, and a switch for what it turns.
+    private var ringControls: some View {
+        let scale = ringScaleShown
+        let film = scale == .film
+        return VStack(spacing: 0) {
+            Group {
+                if film {
+                    ThumbStrip(items: filmStripItems, selected: model.film?.id ?? "iphone", image: filmThumbnail,
+                               choose: chooseFilm(id:), hold: toggleFilmFavorite)
+                        .disabled(!model.canUseFilm)
+                } else {
+                    ThumbStrip(items: lensStripItems, selected: currentLensItemID, image: lensThumbnail,
+                               choose: chooseLens(id:)) { model.toggleFavorite($0) }
+                }
+            }
+            .frame(height: 60)
+            .padding(.top, 6)
+            ApertureRing(count: ringCount(scale), selected: ringIndex(scale), label: { ringLabel(scale, $0) },
+                         title: film ? filmName : lensName, value: ringValue(scale)) { index, ended in
+                ringChoose(scale, index, ended: ended)
+            }
+            .frame(height: 150)
+            .disabled(film && !filmIsActive)
+            .opacity(film && !filmIsActive ? 0.45 : 1)
+                        HStack(spacing: 0) {
+                ringScaleButton(.aperture, title: "Aperture")
+                if let lensControl = model.lens?.control {
+                    ringScaleButton(.control, title: friendlyLabels(lensControl).title)
+                }
+                ringScaleButton(.film, title: "Film")
+            }
+            .padding(3)
+            .background(.white.opacity(0.06), in: Capsule())
+            .frame(height: 38)
+            .padding(.bottom, 6)
+            .sensoryFeedback(.selection, trigger: ringScale)
+        }
+    }
+
+    private func ringScaleButton(_ scale: RingScale, title: String) -> some View {
+        let on = ringScaleShown == scale
+        return Button {
+            withAnimation(.snappy(duration: 0.24)) { ringScale = scale }
+        } label: {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(on ? .white : .white.opacity(0.45))
+                .padding(.horizontal, 16)
+                .frame(height: 30)
+                .background {
+                    if on {
+                        Capsule()
+                            .fill(.white.opacity(0.14))
+                            .matchedGeometryEffect(id: "scale", in: ringSwitch)
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func ringCount(_ scale: RingScale) -> Int {
+        switch scale {
+        case .aperture: apertureStops.count
+        case .control: model.lens?.control.map { controlRange($0).count } ?? 1
+        case .film: 21
+        }
+    }
+
+    private func ringIndex(_ scale: RingScale) -> Int {
+        switch scale {
+        case .aperture: apertureIndex
+        case .control: model.lens?.control.map(controlIndex) ?? 0
+        case .film: strengthIndex
+        }
+    }
+
+    private func ringLabel(_ scale: RingScale, _ index: Int) -> String? {
+        switch scale {
+        case .aperture: apertureLabel(index)
+        case .control: model.lens?.control.flatMap { controlLabel($0, index) }
+        case .film: index % 5 == 0 ? "\(index * 5)" : nil
+        }
+    }
+
+    private func ringValue(_ scale: RingScale) -> String {
+        switch scale {
+        case .aperture: FNumber.text(model.aperture)
+        case .control: String(format: model.lens?.control?.isTwoWay == true ? "%+.1f" : "%.1f", model.control)
+        case .film: "\(strengthIndex * 5)%"
+        }
+    }
+
+    private func ringChoose(_ scale: RingScale, _ index: Int, ended: Bool) {
+        switch scale {
+        case .aperture: setApertureStep(index)
+        case .control: if let lensControl = model.lens?.control { setControlStep(lensControl, index, ended: ended) }
+        case .film: setStrengthStep(index, ended: ended)
+        }
+    }
+
+    // MARK: 9 · Rangefinder
+
+    private enum PlateValue { case lens, aperture, film }
+
+    /// Quiet and typographic, like a rangefinder's top plate: three values, and under them the
+    /// control for the one you tap.
+    private var rangefinderControls: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                plateColumn(.lens, label: "Lens", text: lensName, mono: false,
+                            thumbnail: currentLensItemID.flatMap { lensThumbnail(StripItem(id: $0, title: lensName)) })
+                plateDivider
+                plateColumn(.aperture, label: "Aperture", text: FNumber.text(model.aperture), mono: true)
+                plateDivider
+                plateColumn(.film, label: "Film", text: filmName, mono: false,
+                            thumbnail: filmThumbnail(StripItem(id: model.film?.id ?? "iphone", title: filmName)))
+            }
+            .frame(height: 72)
+            Group {
+                switch plateValue {
+                case .lens:
+                    VStack(spacing: 2) {
+                        ThumbStrip(items: lensStripItems, selected: currentLensItemID, image: lensThumbnail,
+                                   choose: chooseLens(id:)) { model.toggleFavorite($0) }
+                            .frame(height: 60)
+                        if let lensControl = model.lens?.control {
+                            controlRuler(lensControl)
+                        }
+                    }
+                case .aperture:
+                    apertureRuler
+                        .padding(.top, 22)
+                case .film:
+                    VStack(spacing: 2) {
+                        ThumbStrip(items: filmStripItems, selected: model.film?.id ?? "iphone", image: filmThumbnail,
+                                   choose: chooseFilm(id:), hold: toggleFilmFavorite)
+                            .frame(height: 60)
+                            .disabled(!model.canUseFilm)
+                        strengthRuler
+                    }
+                }
+            }
+            .frame(height: 108, alignment: .top)
+            .padding(.top, 4)
+        }
+    }
+
+    private var plateDivider: some View {
+        Rectangle()
+            .fill(.white.opacity(0.1))
+            .frame(width: 1, height: 38)
+    }
+
+    private func plateColumn(_ value: PlateValue, label: String, text: String, mono: Bool, thumbnail: Image? = nil) -> some View {
+        let on = plateValue == value
+        return Button {
+            withAnimation(.snappy(duration: 0.2)) { plateValue = value }
+        } label: {
+            VStack(spacing: 5) {
+                Text(label.uppercased())
+                    .font(.system(size: 10, weight: .semibold))
+                    .kerning(1.6)
+                    .foregroundStyle(.white.opacity(0.38))
+                HStack(spacing: 6) {
+                    // The look's sample or the photo through the film, at a glance.
+                    if let thumbnail {
+                        thumbnail
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 20, height: 20)
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .strokeBorder(Studio.hairline, lineWidth: 0.5)
+                            }
+                    }
+                    Text(text)
+                        .font(.system(size: 17, weight: .semibold, design: mono ? .monospaced : .default))
+                        .foregroundStyle(on ? accent : .white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .contentTransition(.numericText())
+                }
+                Capsule()
+                    .fill(on ? accent : .clear)
+                    .frame(width: 18, height: 2)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(label): \(text)")
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    // MARK: The photo
 
     private var showsTapHint: Bool {
         !hasSetFocus && model.canEdit && model.preview == .edited && model.phase != .predicting
     }
 
+    /// The photo at the zoom on screen: the latest render, the original or depth map while
+    /// comparing, and the plain photo underneath, which shows at the edges while a new zoom renders.
     private var imageCanvas: some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let target = model.preview == .frame ? LensRenderRequest.wholeFrame : model.displayCrop
         return ZStack {
-            if let displayed = model.displayImage {
-                Image(decorative: displayed, scale: 1)
-                    .resizable()
-                    .scaledToFill()
+            Color.clear
+            if let underlay = model.underlay {
+                PlacedImage(image: underlay, source: LensRenderRequest.wholeFrame, target: target)
+            }
+            switch model.preview {
+            case .edited:
+                if let result = model.result {
+                    PlacedImage(image: result.image, source: result.frame.crop, target: target)
+                }
+            case .original, .depth:
+                if let comparison = model.comparisonImage {
+                    PlacedImage(image: comparison, source: model.comparisonCrop, target: target)
+                }
+            case .frame:
+                EmptyView()
             }
         }
         .aspectRatio(model.displayAspect, contentMode: .fit)
-        .clipShape(shape)
+        .clipped()
         .overlay {
             GeometryReader { proxy in
                 if model.preview == .frame {
@@ -532,55 +937,63 @@ struct DepthLensView: View {
                     }
                     .contentShape(Rectangle())
                     .gesture(canvasGesture(size: proxy.size))
+                    .gesture(PinchGesture { state, scale, location in
+                        pinch(state, scale: scale, location: location, size: proxy.size)
+                    })
                 }
             }
         }
         .overlay {
             if model.phase == .predicting {
                 DepthScan(color: accent)
-                    .clipShape(shape)
             }
         }
         .overlay {
             ShutterFlash(trigger: shutterPresses)
-                .clipShape(shape)
         }
-        .background(Studio.surface, in: shape)
         .overlay(alignment: .top) {
-            if showsTapHint {
-                CanvasChip(text: "Tap what you want sharp", systemImage: "hand.tap")
-                    .padding(12)
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
-            }
-        }
-        .overlay(alignment: .bottomLeading) {
-            if model.preview == .edited || model.preview == .original, model.result != nil {
-                CompareButton(showingOriginal: model.preview == .original) { model.showOriginal($0) }
-                    .padding(10)
-            }
+            canvasTop
+                .padding(10)
+                .animation(.easeOut(duration: 0.2), value: showsTapHint)
         }
         .overlay(alignment: .bottom) {
-            if let badge = previewBadge {
-                CanvasChip(text: badge, systemImage: nil)
-                    .padding(12)
-                    .allowsHitTesting(false)
+            HStack(spacing: 8) {
+                if model.isWorking {
+                    WorkingChip(text: model.phase == .predicting ? "Finding what's near and far" : nil)
+                        .accessibilityLabel(model.phase.title)
+                }
+                Spacer(minLength: 0)
+                if model.isZoomed {
+                    ZoomChip(zoom: model.zoom, accent: accent) {
+                        model.resetZoom()
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                }
             }
+            .padding(10)
+            .animation(.snappy(duration: 0.2), value: model.isZoomed)
         }
-        .overlay(alignment: .bottomTrailing) {
-            if model.isWorking {
-                WorkingChip(text: model.phase == .predicting ? "Finding what's near and far" : nil)
-                    .padding(10)
-                    .accessibilityLabel(model.phase.title)
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: showsTapHint)
         // Focus confirmation, like a camera locking on.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.9), trigger: focusTaps)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: model.preview == .original)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Photo")
-        .accessibilityHint("Tap the part of the photo you want sharp. Touch and hold to see the original.")
+        .accessibilityHint("Tap the part of the photo you want sharp. Pinch to zoom and crop. Touch and hold to see the original.")
+    }
+
+    @ViewBuilder
+    private var canvasTop: some View {
+        if let notice {
+            noticeRow(notice)
+                .transition(.opacity)
+        } else if let badge = previewBadge {
+            CanvasChip(text: badge, systemImage: nil)
+                .allowsHitTesting(false)
+        } else if showsTapHint {
+            CanvasChip(text: "Tap what you want sharp", systemImage: "hand.tap")
+                .allowsHitTesting(false)
+                .transition(.opacity)
+        }
     }
 
     private var previewBadge: String? {
@@ -634,6 +1047,8 @@ struct DepthLensView: View {
     private struct CanvasPress {
         var moved = false
         var comparing = false
+        /// A second finger made this a pinch, so it neither focuses nor compares.
+        var pinched = false
         var timer: Task<Void, Never>?
     }
 
@@ -647,14 +1062,14 @@ struct DepthLensView: View {
                     var started = CanvasPress()
                     started.timer = Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(280))
-                        guard !Task.isCancelled, var held = press, !held.moved else { return }
+                        guard !Task.isCancelled, var held = press, !held.moved, !held.pinched else { return }
                         held.comparing = true
                         press = held
                         model.showOriginal(true)
                     }
                     press = started
                 }
-                guard var current = press, !current.comparing else { return }
+                guard var current = press, !current.comparing, !current.pinched else { return }
                 if !current.moved, hypot(value.translation.width, value.translation.height) > 8 {
                     current.moved = true
                     current.timer?.cancel()
@@ -666,6 +1081,7 @@ struct DepthLensView: View {
                 guard let current = press else { return }
                 current.timer?.cancel()
                 press = nil
+                if current.pinched { return }
                 if current.comparing {
                     model.showOriginal(false)
                 } else if current.moved {
@@ -676,18 +1092,61 @@ struct DepthLensView: View {
             }
     }
 
+    private struct PinchStart {
+        var view: CGRect
+        var location: CGPoint
+    }
+
+    /// Two fingers zoom and crop: the spot between them stays under them as they spread and move.
+    private func pinch(_ state: UIGestureRecognizer.State, scale: CGFloat, location: CGPoint, size: CGSize) {
+        guard model.canEdit, size.width > 0, size.height > 0 else { return }
+        switch state {
+        case .began:
+            pinchStart = PinchStart(view: model.view, location: location)
+            if var current = press {
+                current.timer?.cancel()
+                if current.comparing { model.showOriginal(false) }
+                current.comparing = false
+                current.pinched = true
+                press = current
+            }
+        case .changed:
+            guard let start = pinchStart else { return }
+            let side = start.view.width / max(scale, 0.01)
+            let anchor = CGPoint(x: start.view.minX + start.location.x / size.width * start.view.width,
+                                 y: start.view.minY + start.location.y / size.height * start.view.height)
+            model.setView(CGRect(x: anchor.x - location.x / size.width * side, y: anchor.y - location.y / size.height * side,
+                                 width: side, height: side), commit: false)
+        case .ended, .cancelled, .failed:
+            guard pinchStart != nil else { return }
+            pinchStart = nil
+            model.setView(model.view, commit: true)
+        default:
+            break
+        }
+    }
+
     // MARK: - Notices
 
     private enum Notice {
         case failure(String), photosClosed, littleDepth, framing(String)
+
+        /// Tips can be closed for the rest of the photo; failures and save state can't.
+        var closeKey: String? {
+            switch self {
+            case .littleDepth: "littleDepth"
+            case let .framing(note): note
+            case .failure, .photosClosed: nil
+            }
+        }
     }
 
-    /// At most one short notice above the looks, most important first.
+    /// At most one short notice, on the photo's top edge, most important first.
     private var notice: Notice? {
         if let detail = model.phase.detail { return .failure(detail) }
         if photosLinkFailed && model.phase == .saved { return .photosClosed }
-        if model.hasLittleDepth && model.preview == .edited { return .littleDepth }
-        if let note = model.framingNote { return .framing(note) }
+        if model.hasLittleDepth && model.preview == .edited && !closedNotices.contains("littleDepth") { return .littleDepth }
+        if let note = model.framingNote, !closedNotices.contains(note) { return .framing(note) }
         return nil
     }
 
@@ -697,124 +1156,37 @@ struct DepthLensView: View {
         case .photosClosed: ("checkmark.circle.fill", accent, "Your photo is saved. Open the Photos app to see it.")
         case .littleDepth: ("lightbulb.fill", accent,
                             "Everything here is far away, so there's little to blur. Photos with something close to the camera work best.")
-        case let .framing(note): ("plus.magnifyingglass", .secondary, note)
+        case let .framing(note): ("plus.magnifyingglass", .white.opacity(0.7), note)
         }
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: icon)
                 .foregroundStyle(color)
             Text(text)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.88))
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let key = notice.closeKey {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { _ = closedNotices.insert(key) }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close tip")
+            }
         }
         .font(.footnote)
+        .padding(.leading, 12)
+        .padding(.trailing, notice.closeKey == nil ? 12 : 4)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: - Looks and blur
-
-    private var lookStrip: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach(LensLooks.all) { look in
-                        Button {
-                            model.setLook(look)
-                        } label: {
-                            LookCard(look: look, selected: model.look?.id == look.id)
-                        }
-                        .buttonStyle(.plain)
-                        .id(look.id)
-                    }
-                    Button {
-                        lensPickerOpen = true
-                    } label: {
-                        AllLensesCard(count: LensCatalog.all.count, selected: model.look == nil)
-                    }
-                    .buttonStyle(.plain)
-                    .id("all")
-                }
-                .padding(.horizontal, 16)
-            }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -16)
-            .onChange(of: model.look?.id) { _, id in
-                withAnimation { proxy.scrollTo(id ?? "all", anchor: .center) }
-            }
-        }
-        .sensoryFeedback(.selection, trigger: model.look?.id)
-    }
-
-    private var blurDial: some View {
-        VStack(spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Background blur")
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(FNumber.text(model.aperture))
-                    .font(.system(.subheadline, design: .monospaced).weight(.semibold))
-                    .foregroundStyle(accent)
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: model.aperture)
-                    .accessibilityHidden(true)
-            }
-            if let lens = model.lens {
-                ApertureDial(stops: lens.blurStops, selected: model.aperture, accent: accent) { stop in
-                    dialClicks += 1
-                    model.setBlur(lens.blur(forAperture: stop))
-                }
-                .frame(height: 44)
-            }
-            HStack {
-                Text("Less")
-                Spacer()
-                Text("More")
-            }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .accessibilityHidden(true)
-        }
-        // A click at every stop, like an aperture ring.
-        .sensoryFeedback(.selection, trigger: dialClicks)
-    }
-
-    private func controlSlider(_ lensControl: LensSpec.Control) -> some View {
-        let labels = friendlyLabels(lensControl)
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(labels.title)
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(String(format: lensControl.isTwoWay ? "%+.1f" : "%.1f", model.control))
-                    .font(.system(.subheadline, design: .monospaced).weight(.semibold))
-                    .foregroundStyle(accent)
-                    .accessibilityHidden(true)
-            }
-            Slider(value: Binding(get: { model.control }, set: { value in
-                if Int((value * 10).rounded()) != Int((model.control * 10).rounded()) { controlClicks += 1 }
-                model.setControl(value, commit: false)
-            }), in: (lensControl.isTwoWay ? -1 : 0)...1) {
-                Text(labels.title)
-            } minimumValueLabel: {
-                Text(labels.low).font(.caption2).foregroundStyle(.secondary)
-            } maximumValueLabel: {
-                Text(labels.high).font(.caption2).foregroundStyle(.secondary)
-            } onEditingChanged: { editing in
-                if !editing { model.setControl(model.control, commit: true) }
-            }
-        }
-        .sensoryFeedback(.selection, trigger: controlClicks)
-        .transition(.opacity)
-    }
-
-    /// Plain names for the lenses' mechanical controls.
-    private func friendlyLabels(_ lensControl: LensSpec.Control) -> (title: String, low: String, high: String) {
-        switch lensControl.name {
-        case "Soft focus": ("Glow", "None", "Lots")
-        case "Defocus control": ("Blur style", "Front", "Back")
-        default: (lensControl.name, lensControl.lowLabel, lensControl.highLabel)
-        }
     }
 
     private func failureText(_ message: String) -> some View {
@@ -827,82 +1199,113 @@ struct DepthLensView: View {
 
 // MARK: - Camera pieces
 
-/// A camera-style aperture dial: the lens's third stops on a ruler that slides under a fixed
-/// pointer, least blur on the left and wide open on the right.
-private struct ApertureDial: View {
-    let stops: [Double]
-    let selected: Double
-    let accent: Color
-    let choose: (Double) -> Void
-    @State private var dragOrigin: CGFloat?
-    @State private var position: CGFloat?
-    private let spacing: CGFloat = 14
-
-    private var selectedIndex: Int {
-        stops.indices.min { abs(log(stops[$0] / selected)) < abs(log(stops[$1] / selected)) } ?? 0
-    }
-
-    var body: some View {
-        let index = position ?? CGFloat(selectedIndex)
-        let stops = stops
-        let openIndex = stops.count - 1
-        Canvas { context, size in
-            let mid = size.width / 2
-            let baseline = size.height - 3
-            for (i, stop) in stops.enumerated() {
-                let x = mid + (CGFloat(i) - index) * spacing
-                guard x > -24, x < size.width + 24 else { continue }
-                // Label wide open and the full stops, leaving room beside wide open.
-                let labelled = i == openIndex || (ApertureDial.isFullStop(stop) && openIndex - i >= 2)
-                var tick = Path()
-                tick.move(to: CGPoint(x: x, y: baseline))
-                tick.addLine(to: CGPoint(x: x, y: baseline - (labelled ? 14 : 8)))
-                context.stroke(tick, with: .color(.white.opacity(labelled ? 0.85 : 0.35)), lineWidth: labelled ? 1.5 : 1)
-                if labelled {
-                    context.draw(Text(FNumber.text(stop, prefix: false))
-                                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.75)),
-                                 at: CGPoint(x: x, y: 8))
-                }
-            }
-        }
-        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.15),
-                                     .init(color: .black, location: 0.85), .init(color: .clear, location: 1)],
-                             startPoint: .leading, endPoint: .trailing))
-        .overlay(alignment: .bottom) {
-            Capsule()
-                .fill(accent)
-                .frame(width: 2.5, height: 24)
-        }
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                let origin = dragOrigin ?? CGFloat(selectedIndex)
-                if dragOrigin == nil { dragOrigin = origin }
-                let raw = min(max(origin - value.translation.width / spacing, 0), CGFloat(openIndex))
-                position = raw
-                let stop = stops[Int(raw.rounded())]
-                if stop != selected { choose(stop) }
-            }
-            .onEnded { _ in
-                dragOrigin = nil
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { position = nil }
-            })
-        .accessibilityElement()
-        .accessibilityLabel("Background blur")
-        .accessibilityValue("\(FNumber.text(selected)), \(selectedIndex + 1) of \(stops.count)")
-        .accessibilityHint("Swipe up for more blur, down for less.")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: if selectedIndex + 1 < stops.count { choose(stops[selectedIndex + 1]) }
-            case .decrement: if selectedIndex > 0 { choose(stops[selectedIndex - 1]) }
-            @unknown default: break
-            }
-        }
-    }
-
+enum ApertureMarks {
     static func isFullStop(_ stop: Double) -> Bool {
         [1.0, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22].contains { abs($0 - stop) < 0.001 }
+    }
+}
+
+/// An image of part of the photo (`source`, normalised) placed where that part falls in a view
+/// that shows `target`. Lets a render for one zoom stand in, scaled, for the next.
+private struct PlacedImage: View {
+    let image: CGImage
+    let source: CGRect
+    let target: CGRect
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let width = max(target.width, 1e-9), height = max(target.height, 1e-9)
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size.width * source.width / width, height: size.height * source.height / height)
+                .offset(x: (source.minX - target.minX) / width * size.width,
+                        y: (source.minY - target.minY) / height * size.height)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// UIKit's pinch, for the point between the fingers as well as the scale, which SwiftUI's
+/// magnify gesture doesn't report.
+private struct PinchGesture: UIGestureRecognizerRepresentable {
+    let update: (UIGestureRecognizer.State, CGFloat, CGPoint) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPinchGestureRecognizer {
+        let recognizer = UIPinchGestureRecognizer()
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPinchGestureRecognizer, context: Context) {
+        update(recognizer.state, recognizer.scale, context.converter.localLocation)
+    }
+
+    /// Lets the pinch run alongside the photo's tap, drag and hold gesture.
+    @MainActor
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            true
+        }
+    }
+}
+
+/// The zoom, like a camera's zoom button: tap to see the whole photo again.
+private struct ZoomChip: View {
+    let zoom: Double
+    let accent: Color
+    let reset: () -> Void
+
+    var body: some View {
+        let text = zoom.formatted(.number.precision(.fractionLength(1)))
+        Button(action: reset) {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.down.right.and.arrow.up.left")
+                    .font(.system(size: 10, weight: .bold))
+                Text(text + "×")
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+            }
+            .foregroundStyle(accent)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(.black.opacity(0.62), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Zoomed in \(text) times. The saved photo is cropped to this view.")
+        .accessibilityHint("Shows the whole photo again.")
+    }
+}
+
+/// Marks a favourite card.
+struct FavoriteStar: View {
+    var body: some View {
+        Image(systemName: "star.fill")
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(.tint)
+            .padding(4)
+            .background(.black.opacity(0.65), in: Circle())
+            .offset(x: 5, y: -5)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// A card or row: tap to choose it, touch and hold to favourite it (or stop favouriting it).
+    func holdToFavorite(isFavorite: Bool, select: @escaping () -> Void, toggle: @escaping () -> Void) -> some View {
+        self
+            .onTapGesture(perform: select)
+            .onLongPressGesture(minimumDuration: 0.45, perform: toggle)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, select)
+            .accessibilityAction(named: isFavorite ? "Remove from favourites" : "Add to favourites", toggle)
     }
 }
 
@@ -984,7 +1387,8 @@ private struct RoundIcon: View {
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: 40, height: 40)
-            .background(Studio.surface, in: Circle())
+            // Frosted, so the buttons read on top of the photo.
+            .background(.ultraThinMaterial, in: Circle())
             .overlay { Circle().strokeBorder(Studio.hairline, lineWidth: 0.5) }
             .contentShape(Circle())
     }
@@ -1032,88 +1436,6 @@ private struct StepRow: View {
     }
 }
 
-/// A look in the strip, named like a camera's shooting modes.
-private struct LookCard: View {
-    let look: LensLook
-    let selected: Bool
-
-    var body: some View {
-        VStack(spacing: 6) {
-            thumbnail
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Studio.hairline),
-                                      lineWidth: selected ? 2.5 : 1)
-                }
-            Text(look.name.uppercased())
-                .font(.system(size: 10, weight: .semibold))
-                .kerning(0.4)
-                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(width: 70)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(look.name)
-        .accessibilityHint(look.summary)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-    }
-
-    @ViewBuilder
-    private var thumbnail: some View {
-        if let image = UIImage(named: look.thumbnailName) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-        } else {
-            Rectangle()
-                .fill(Studio.surface)
-                .overlay { Image(systemName: "camera.aperture").foregroundStyle(.secondary) }
-        }
-    }
-}
-
-private struct AllLensesCard: View {
-    let count: Int
-    let selected: Bool
-
-    var body: some View {
-        VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Studio.surface)
-                .frame(width: 64, height: 64)
-                .overlay {
-                    VStack(spacing: 3) {
-                        Image(systemName: "camera.aperture")
-                            .font(.title3)
-                        Text("\(count)")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    }
-                    .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Studio.hairline),
-                                      lineWidth: selected ? 2.5 : 1)
-                }
-            Text("ALL LENSES")
-                .font(.system(size: 10, weight: .semibold))
-                .kerning(0.4)
-                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(width: 70)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("All \(count) lenses")
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
 private struct CanvasChip: View {
     let text: String
     let systemImage: String?
@@ -1153,32 +1475,6 @@ private struct WorkingChip: View {
     }
 }
 
-/// Shows the original photo while pressed.
-private struct CompareButton: View {
-    let showingOriginal: Bool
-    let setShowing: (Bool) -> Void
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "square.split.2x1")
-            Text(showingOriginal ? "Original" : "Hold to compare")
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(showingOriginal ? .black : .white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(showingOriginal ? AnyShapeStyle(.tint) : AnyShapeStyle(.black.opacity(0.62)), in: Capsule())
-        .contentShape(Capsule())
-        .gesture(DragGesture(minimumDistance: 0)
-            .onChanged { _ in if !showingOriginal { setShowing(true) } }
-            .onEnded { _ in setShowing(false) })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(showingOriginal ? "Showing original" : "Compare with original")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { setShowing(!showingOriginal) }
-    }
-}
-
 private struct HelpView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -1188,14 +1484,22 @@ private struct HelpView: View {
                 Section {
                     HelpRow(systemImage: "photo", title: "Pick a photo",
                             text: "Photos with something close to the camera work best, like a person, a pet or a flower, with the background farther away.")
+                    HelpRow(systemImage: "square.and.arrow.up", title: "Open from Photos",
+                            text: "In the Photos app, tap Share on a photo and choose Depth Lens. The photo opens here, ready to edit.")
                     HelpRow(systemImage: "viewfinder", title: "Tap what should stay sharp",
                             text: "Depth Lens works out how far away everything is. What you tap stays sharp, and things get blurrier the farther they are from it.")
                     HelpRow(systemImage: "camera.filters", title: "Choose a look",
                             text: "Portrait is great for people. Night lights suits photos with lights in the background. Dreamy and Soft glow give a softer feel.")
                     HelpRow(systemImage: "dial.medium", title: "Set the blur",
-                            text: "Drag the dial toward More for a blurrier background, or toward Less to keep more of it sharp.")
+                            text: "Turn the aperture toward its smallest number (wide open) for a blurrier background, or toward f/16 to keep more of it sharp. Each stop clicks, like a real lens.")
+                    HelpRow(systemImage: "rectangle.3.group", title: "Layouts",
+                            text: "Two ways to lay out the controls: Aperture ring and Rangefinder. Switch under Layout in the ⋯ menu.")
                     HelpRow(systemImage: "film", title: "Add a film",
                             text: "Under Film, each preset takes your photo back to the light before the iPhone's processing, then adds a film's colour, grain and glow. Strength sets how much. Photos taken in Depth Lens's own camera are saved as raw, so they start from completely unprocessed light.")
+                    HelpRow(systemImage: "arrow.up.left.and.arrow.down.right", title: "Zoom and crop",
+                            text: "Pinch the photo to zoom in, and move your fingers to choose what's in the picture. What you see is what's saved. Tap the zoom button to see the whole photo again.")
+                    HelpRow(systemImage: "star", title: "Favourites",
+                            text: "Touch and hold a look or a film to make it a favourite. Favourites come first in the row. Hold it again to take it off.")
                     HelpRow(systemImage: "square.split.2x1", title: "Compare",
                             text: "Touch and hold anywhere on the photo to see your original.")
                     HelpRow(systemImage: "square.and.arrow.down", title: "Save",
@@ -1250,9 +1554,18 @@ private struct HelpRow: View {
 
 struct LensCatalogueView: View {
     let selected: LensSpec?
+    var favorites: [String] = []
+    /// A lens's favourite key: its look when it is one.
+    var favoriteKey: (LensSpec) -> String = { "lens:" + $0.id }
+    var toggleFavorite: (String) -> Void = { _ in }
     let choose: (LensSpec) -> Void
     @State private var query = ""
     @Environment(\.dismiss) private var dismiss
+
+    /// Favourited lenses, newest first.
+    private var favoriteLenses: [LensSpec] {
+        favorites.compactMap { key in LensCatalog.all.first { favoriteKey($0) == key } }
+    }
 
     private var filtered: [LensSpec] {
         let words = query.lowercased().split(separator: " ")
@@ -1268,9 +1581,16 @@ struct LensCatalogueView: View {
             List {
                 if query.isEmpty {
                     Section {
-                        Text("Every look in Depth Lens is one of these real lenses, recreated from its original design. Each picture shows the same flower and lights through that lens. Pick any of them.")
+                        Text("Every look in Depth Lens is one of these real lenses, recreated from its original design. Each picture shows the same flower and lights through that lens. Pick any of them, or touch and hold one to add it to your favourites.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                    }
+                    if !favoriteLenses.isEmpty {
+                        Section("Favourites") {
+                            ForEach(favoriteLenses) { lens in
+                                row(lens)
+                            }
+                        }
                     }
                 }
                 ForEach(LensCategory.allCases) { category in
@@ -1285,6 +1605,8 @@ struct LensCatalogueView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .sensoryFeedback(.impact(weight: .medium), trigger: favorites)
+            .animation(.snappy, value: favorites)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search \(LensCatalog.all.count) lenses")
             .navigationTitle("All lenses")
             .navigationBarTitleDisplayMode(.inline)
@@ -1298,32 +1620,42 @@ struct LensCatalogueView: View {
 
     private func row(_ lens: LensSpec) -> some View {
         let isSelected = lens.id == selected?.id
-        return Button {
-            choose(lens)
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
+        let key = favoriteKey(lens)
+        let isFavorite = favorites.contains(key)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.tint)
+                    }
                     Text(lens.displayName)
                         .foregroundStyle(.primary)
-                    if let look = lens.look, !look.isEmpty {
-                        Text(look)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                    Text(lens.specLine)
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.tertiary)
                 }
-                Spacer(minLength: 8)
-                LensThumbnail(lensID: lens.id, selected: isSelected)
+                if let look = lens.look, !look.isEmpty {
+                    Text(look)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                Text(lens.specLine)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.tertiary)
             }
-            .contentShape(Rectangle())
+            Spacer(minLength: 8)
+            LensThumbnail(lensID: lens.id, selected: isSelected)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(lens.displayName)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isFavorite ? "\(lens.displayName), favourite" : lens.displayName)
         .accessibilityHint(lens.look ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .holdToFavorite(isFavorite: isFavorite) {
+            choose(lens)
+        } toggle: {
+            toggleFavorite(key)
+        }
     }
 }
 
@@ -1364,90 +1696,20 @@ private struct LensThumbnail: View {
     }
 }
 
-/// A film preset in the strip: the current photo through that film.
-private struct FilmCard: View {
-    let name: String
-    let image: CGImage?
-    let selected: Bool
-    let hint: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Group {
-                if let image {
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    Rectangle()
-                        .fill(Studio.surface)
-                        .overlay { Image(systemName: "film").foregroundStyle(.secondary) }
-                }
-            }
-            .frame(width: 64, height: 64)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Studio.hairline),
-                                  lineWidth: selected ? 2.5 : 1)
-            }
-            Text(name.uppercased())
-                .font(.system(size: 10, weight: .semibold))
-                .kerning(0.4)
-                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(width: 70)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name)
-        .accessibilityHint(hint)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-private struct AllFilmCard: View {
-    let count: Int
-
-    var body: some View {
-        VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Studio.surface)
-                .frame(width: 64, height: 64)
-                .overlay {
-                    VStack(spacing: 3) {
-                        Image(systemName: "film.stack")
-                            .font(.title3)
-                        Text("\(count)")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    }
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Studio.hairline, lineWidth: 1)
-                }
-            Text("ALL FILM")
-                .font(.system(size: 10, weight: .semibold))
-                .kerning(0.4)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(width: 70)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("All \(count) films")
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
 /// Every film preset, grouped like a film fridge, with the current photo through each.
 struct FilmCatalogueView: View {
     let selected: FilmPreset?
     let previews: [String: CGImage]
+    var favorites: [String] = []
+    var toggleFavorite: (String) -> Void = { _ in }
     let choose: (FilmPreset?) -> Void
     @State private var query = ""
     @Environment(\.dismiss) private var dismiss
+
+    /// Favourited films, newest first.
+    private var favoriteFilms: [FilmPreset] {
+        favorites.compactMap { key in FilmPresets.all.first { DepthLensModel.favoriteKey(film: $0) == key } }
+    }
 
     private var filtered: [FilmPreset] {
         let words = query.lowercased().split(separator: " ")
@@ -1463,16 +1725,23 @@ struct FilmCatalogueView: View {
             List {
                 if query.isEmpty {
                     Section {
-                        Text("Each film starts from your photo without the iPhone's processing, then adds that film's colour, grain and glow. The pictures show your photo through each one.")
+                        Text("Each film starts from your photo without the iPhone's processing, then adds that film's colour, grain and glow. The pictures show your photo through each one. Touch and hold a film to add it to your favourites.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Button {
                             choose(nil)
                         } label: {
                             row(name: "iPhone", description: "The photo as your iPhone processed it.", effects: "",
-                                image: previews["iphone"], isSelected: selected == nil)
+                                image: previews["iphone"], isSelected: selected == nil, isFavorite: false)
                         }
                         .buttonStyle(.plain)
+                    }
+                    if !favoriteFilms.isEmpty {
+                        Section("Favourites") {
+                            ForEach(favoriteFilms) { preset in
+                                presetRow(preset)
+                            }
+                        }
                     }
                 }
                 ForEach(FilmCategory.allCases) { category in
@@ -1480,15 +1749,7 @@ struct FilmCatalogueView: View {
                     if !presets.isEmpty {
                         Section(category.title) {
                             ForEach(presets) { preset in
-                                Button {
-                                    choose(preset)
-                                } label: {
-                                    row(name: preset.name, description: preset.description,
-                                        effects: Self.effectsLine(preset.effects), image: previews[preset.id],
-                                        isSelected: preset.id == selected?.id)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityHint(preset.description)
+                                presetRow(preset)
                             }
                         }
                     }
@@ -1500,6 +1761,8 @@ struct FilmCatalogueView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .sensoryFeedback(.impact(weight: .medium), trigger: favorites)
+            .animation(.snappy, value: favorites)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search \(FilmPresets.all.count) films")
             .navigationTitle("All film")
@@ -1512,11 +1775,33 @@ struct FilmCatalogueView: View {
         }
     }
 
-    private func row(name: String, description: String, effects: String, image: CGImage?, isSelected: Bool) -> some View {
+    /// Tap to use the film; touch and hold to favourite it.
+    private func presetRow(_ preset: FilmPreset) -> some View {
+        let key = DepthLensModel.favoriteKey(film: preset)
+        let isFavorite = favorites.contains(key)
+        return row(name: preset.name, description: preset.description, effects: Self.effectsLine(preset.effects),
+                   image: previews[preset.id], isSelected: preset.id == selected?.id, isFavorite: isFavorite)
+            .accessibilityHint(preset.description)
+            .holdToFavorite(isFavorite: isFavorite) {
+                choose(preset)
+            } toggle: {
+                toggleFavorite(key)
+            }
+    }
+
+    private func row(name: String, description: String, effects: String, image: CGImage?, isSelected: Bool,
+                     isFavorite: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(name)
-                    .foregroundStyle(.primary)
+                HStack(spacing: 5) {
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.tint)
+                    }
+                    Text(name)
+                        .foregroundStyle(.primary)
+                }
                 Text(description)
                     .font(.caption)
                     .foregroundStyle(.secondary)

@@ -29,6 +29,8 @@ struct LensFrame: Sendable, Equatable {
 struct LensRenderResult: @unchecked Sendable {
     let image: CGImage
     let frame: LensFrame
+    /// The zoom window this image shows, in the request's `view` coordinates.
+    var view = LensRenderRequest.wholeFrame
     let focusDistance: Double
     let optics: LensOptics?
 }
@@ -44,6 +46,20 @@ struct LensRenderRequest: Sendable, Equatable {
     var control = 0.0
     /// A film preset on the developed photo, or nil for the photo as the iPhone made it.
     var film: FilmSettings?
+    /// Zoom and crop: the part of the lens's frame to render, in normalised frame coordinates.
+    /// The picture is the same as a crop of the whole frame, only sharper.
+    var view = LensRenderRequest.wholeFrame
+
+    static let wholeFrame = CGRect(x: 0, y: 0, width: 1, height: 1)
+
+    /// A zoom window that keeps the frame's shape (square in normalised units), zooms in at
+    /// most `maxZoom` times and stays inside the frame.
+    static func clampedView(_ view: CGRect, maxZoom: Double = 8) -> CGRect {
+        let side = min(max(Double(min(view.width, view.height)), 1 / max(maxZoom, 1)), 1)
+        let x = min(max(Double(view.minX), 0), 1 - side)
+        let y = min(max(Double(view.minY), 0), 1 - side)
+        return CGRect(x: x, y: y, width: side, height: side)
+    }
 }
 
 struct FilmSettings: Sendable, Equatable {
@@ -131,12 +147,18 @@ actor LensRenderer {
         let crop = geometry.frame
         let cropPixels = CGSize(width: crop.width * sourceWidth, height: crop.height * sourceHeight)
 
-        // Output and working resolutions.
+        // Output and working resolutions. Zoomed in, the output covers only the view, at up to
+        // the same number of pixels, so the zoomed picture is sharper rather than just bigger.
+        let view = LensRenderRequest.clampedView(request.view)
+        let viewPixels = CGSize(width: cropPixels.width * view.width, height: cropPixels.height * view.height)
         let maxOutput = quality == .preview ? 2048.0 : 6048.0
         let cropLong = max(cropPixels.width, cropPixels.height)
-        let outputScale = min(1, maxOutput / cropLong)
-        let outWidth = max(64, Int((cropPixels.width * outputScale).rounded()))
-        let outHeight = max(64, Int((cropPixels.height * outputScale).rounded()))
+        let outputScale = min(1, maxOutput / max(viewPixels.width, viewPixels.height))
+        let outWidth = max(64, Int((viewPixels.width * outputScale).rounded()))
+        let outHeight = max(64, Int((viewPixels.height * outputScale).rounded()))
+        // The whole frame at the output's scale. Everything laid out across the frame (field
+        // position, vignetting, grain) is placed as if the whole frame were rendered.
+        let fullWidth = Double(outWidth) / Double(view.width), fullHeight = Double(outHeight) / Double(view.height)
 
         // Focus and scene depth range.
         let focusInverse = Double(depthMap.inverseDepth(at: request.focus))
@@ -408,22 +430,25 @@ actor LensRenderer {
                 mode: 1, lutSize: cubeSize, mono: film.preset.isMonochrome ? 1 : 0, seed: 7,
                 strength: Float(min(max(film.settings.strength, 0), 1)),
                 grain: Float(effects.grain),
-                // Grain clumps keep the same size relative to the picture at every resolution.
-                grainCell: Float(Double(max(outWidth, outHeight)) * effects.grainSize / 1600),
+                // Grain clumps keep the same size relative to the frame at every resolution, and
+                // a zoomed view shows the same grain as the whole frame, magnified.
+                grainCell: Float(max(fullWidth, fullHeight) * effects.grainSize / 1600),
                 halation: Float(effects.halation), bloom: Float(effects.bloom), vignette: Float(effects.vignette),
                 contrastShadows: Float(tone.contrastShadows), contrastHighlights: Float(tone.contrastHighlights),
-                saturation: Float(tone.saturation), knee: Float(tone.knee), pad0: 0, pad1: 0
+                saturation: Float(tone.saturation), knee: Float(tone.knee),
+                grainOffsetX: Float(Double(view.minX) * fullWidth), grainOffsetY: Float(Double(view.minY) * fullHeight)
             )
         }
         let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: outWidth, height: outHeight, mipmapped: false)
         outputDescriptor.usage = [.shaderWrite, .shaderRead]
         outputDescriptor.storageMode = .shared
         guard let output = device.makeTexture(descriptor: outputDescriptor) else { throw LensGPU.GPUError.unavailable }
-        let outHalfDiagonal = hypot(Double(outWidth), Double(outHeight)) / 2
+        let outHalfDiagonal = hypot(fullWidth, fullHeight) / 2
         let cropHalfDiagonal = hypot(cropPixels.width, cropPixels.height) / 2 * zoom
         var composite = CompositeUniforms(
             outWidth: UInt32(outWidth), outHeight: UInt32(outHeight), lutSize: UInt32(LensOptics.lutSize), pad0: 0,
-            outCenterX: Float(outWidth) / 2, outCenterY: Float(outHeight) / 2,
+            // The frame's centre, which lies outside the output when zoomed in off-centre.
+            outCenterX: Float((0.5 - Double(view.minX)) * fullWidth), outCenterY: Float((0.5 - Double(view.minY)) * fullHeight),
             outHalfDiagonal: Float(outHalfDiagonal), fieldScale: Float(geometry.fieldScale * zoom),
             sourceCenterX: Float(crop.midX), sourceCenterY: Float(crop.midY),
             sourcePerOutputX: Float(cropHalfDiagonal / outHalfDiagonal / sourceWidth),
@@ -460,8 +485,10 @@ actor LensRenderer {
         let image = try Self.makeImage(output, width: outWidth, height: outHeight)
         let shown = CGRect(x: crop.midX - crop.width * zoom / 2, y: crop.midY - crop.height * zoom / 2,
                            width: crop.width * zoom, height: crop.height * zoom)
-        let frame = LensFrame(crop: shown, outputSize: CGSize(width: outWidth, height: outHeight))
-        return LensRenderResult(image: image, frame: frame, focusDistance: optics.focusDistance, optics: optics)
+        let visible = CGRect(x: shown.minX + view.minX * shown.width, y: shown.minY + view.minY * shown.height,
+                             width: shown.width * view.width, height: shown.height * view.height)
+        let frame = LensFrame(crop: visible, outputSize: CGSize(width: outWidth, height: outHeight))
+        return LensRenderResult(image: image, frame: frame, view: view, focusDistance: optics.focusDistance, optics: optics)
     }
 
     static func jpegData(_ image: CGImage) throws -> Data {
@@ -695,12 +722,13 @@ struct FilmUniforms {
     var contrastHighlights: Float
     var saturation: Float
     var knee: Float
-    var pad0: Float
-    var pad1: Float
+    /// Where the output's top-left corner sits in the whole frame, in output pixels.
+    var grainOffsetX: Float
+    var grainOffsetY: Float
 
     static let off = FilmUniforms(mode: 0, lutSize: 0, mono: 0, seed: 0, strength: 0, grain: 0, grainCell: 1,
                                   halation: 0, bloom: 0, vignette: 0, contrastShadows: 1, contrastHighlights: 1,
-                                  saturation: 1, knee: 1, pad0: 0, pad1: 0)
+                                  saturation: 1, knee: 1, grainOffsetX: 0, grainOffsetY: 0)
 }
 
 struct CompositeUniforms {

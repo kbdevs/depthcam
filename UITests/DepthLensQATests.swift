@@ -141,6 +141,25 @@ final class DepthLensQATests: XCTestCase {
         #endif
     }
 
+    /// One screenshot of each editor layout with the example photo, for comparing them.
+    @MainActor
+    func testLayouts() throws {
+        continueAfterFailure = true
+        for style in ["ring", "rangefinder"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-editorStyle", style, "-hasSetFocus", "YES"]
+            app.launch()
+            XCTAssertTrue(app.buttons["Try an example"].waitForExistence(timeout: 30))
+            app.buttons["Try an example"].tap()
+            let save = app.buttons["Save to Photos"]
+            XCTAssertTrue(save.waitForExistence(timeout: 240), "\(style): no save control")
+            waitUntilEnabled(save, timeout: 240)
+            settle(2)
+            shot("layout \(style)")
+            app.terminate()
+        }
+    }
+
     // MARK: - Helpers
 
     @MainActor

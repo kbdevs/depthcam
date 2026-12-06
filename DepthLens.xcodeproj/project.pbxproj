@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		059511C11D4574A886553B90 /* Presets in Resources */ = {isa = PBXBuildFile; fileRef = 7A75F0C467799FF99A18A28C /* Presets */; };
 		0598D36EBBFE77AE02E8F641 /* FilmPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51418B51AE1A90879907536D /* FilmPresets.swift */; };
+		0C625723AD15347593D417C7 /* SharedPhotoInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CAB7DC7EB6070463C7E3655 /* SharedPhotoInbox.swift */; };
+		15DAB40AD6EAB06D6EE1F315 /* DepthLensShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 833639E2955C99879AD81CCB /* DepthLensShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1BFD5A08F325B04D24AFDAB3 /* lens-fujifilm-xf-56-f1.2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 19111B458F7D4693B66E4D94 /* lens-fujifilm-xf-56-f1.2.jpg */; };
 		1E2A464BAD541C515B1FCD7D /* lens-nikon-nikkor-50-f1.2-ais.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0356BDC26757E9C385A70376 /* lens-nikon-nikkor-50-f1.2-ais.jpg */; };
 		2127D156FB5860CC34101999 /* lens-sigma-35-f1.4-art.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 294C716C3F67E98B4474E260 /* lens-sigma-35-f1.4-art.jpg */; };
@@ -20,6 +22,7 @@
 		2B1BFF588FDF682793D47E28 /* Example.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FE24ED90DE5F7451FE157FE8 /* Example.jpg */; };
 		2C67A25D72D385C2F2D67648 /* lens-canon-ef-200-f1.8l.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8D564B25E4C44031A6825098 /* lens-canon-ef-200-f1.8l.jpg */; };
 		2CE01BD2C663DDFDE5287A91 /* LensCatalog.json in Resources */ = {isa = PBXBuildFile; fileRef = CC7A66452509E1280EB81478 /* LensCatalog.json */; };
+		2F97C8E2F312F6C075D0154F /* SharedPhotoInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CAB7DC7EB6070463C7E3655 /* SharedPhotoInbox.swift */; };
 		346E345B1B5470EA05022EBC /* lens-sigma-50-f1.4-art.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E474872751BE85F0E433B620 /* lens-sigma-50-f1.4-art.jpg */; };
 		3478890ADFBC60FD4AFDEC44 /* lens-canon-ef-135-f2l.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 01D9EA8B90B7CE01777AC6D6 /* lens-canon-ef-135-f2l.jpg */; };
 		362EF80CDAAEFCA6B2302A5B /* look-portrait.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 919E09DF4E2BB27B75C804C9 /* look-portrait.jpg */; };
@@ -30,6 +33,7 @@
 		462D04506D3F7B42AA3BC2E1 /* lens-fujifilm-x100v-23-f2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1F5B90AFF45E5F5DB24DA3C4 /* lens-fujifilm-x100v-23-f2.jpg */; };
 		50398B538CCA75C905876CBB /* look-natural.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5E0750E79E34D82B87CCC9DD /* look-natural.jpg */; };
 		52B0E0BA21EE681DD614E26F /* lens-sony-fe-85-f1.4-gm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6E7BBF508156FC167823AAA0 /* lens-sony-fe-85-f1.4-gm.jpg */; };
+		56EEE2EDB26CCEB66094EB54 /* EditorParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D15EBF9646A92D3205F66D /* EditorParts.swift */; };
 		58EE4EF91A41BDF9AF3815E6 /* lens-nikon-105-f1.4e.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DC778C3ACC718D9380C78F33 /* lens-nikon-105-f1.4e.jpg */; };
 		5A9C6E8D3B0A1BFBF2682165 /* lens-canon-rf-50-f1.2l.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 33B3C163AD3B7545D0EEC058 /* lens-canon-rf-50-f1.2l.jpg */; };
 		60C7616136DF6652781186EE /* SubjectFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 361E574BB7CD60E7DCCC1BEE /* SubjectFinder.swift */; };
@@ -77,6 +81,7 @@
 		CCBF404FBD603AFE481EBBF1 /* lens-pentax-super-takumar-50-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 06459B43F5C9332B117CC2FA /* lens-pentax-super-takumar-50-f1.4.jpg */; };
 		CEB14694B9CDFAA160052C50 /* lens-minolta-varisoft-85-f2.8.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FDEB8025B02F86572456AC9F /* lens-minolta-varisoft-85-f2.8.jpg */; };
 		D1EA16ADA054A9A24DF1BD62 /* lens-zeiss-otus-ml-85-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F2281728C9600440EDD2D550 /* lens-zeiss-otus-ml-85-f1.4.jpg */; };
+		D72E20C74429390F195A884F /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7300CACAACBA8EB0BEBD3DC0 /* ShareViewController.swift */; };
 		DA4D0FA94C5E37D70E62E217 /* lens-leica-summicron-50-f2-rigid.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5BEAB6E73579CF2E6A05AF4B /* lens-leica-summicron-50-f2-rigid.jpg */; };
 		DE03A6020685018653E842FD /* lens-sigma-85-f1.4-art.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9FBD89467D08A147BF6A17A6 /* lens-sigma-85-f1.4-art.jpg */; };
 		E18A7D20635DA122A1DE466A /* lens-zeiss-tessar-50-f3.5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 03A1FFFE256DD78DAD7A64A1 /* lens-zeiss-tessar-50-f3.5.jpg */; };
@@ -101,7 +106,28 @@
 			remoteGlobalIDString = CE2466A5CD22D416FC8DA54D;
 			remoteInfo = DepthLens;
 		};
+		39957BF4C129D2D18EF060F5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5B2CBB11296BD6180BE07E06 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 219561CCD02ECB21F6037FC3;
+			remoteInfo = DepthLensShare;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		54FE1E26B571835E6D96357A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				15DAB40AD6EAB06D6EE1F315 /* DepthLensShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		01D9EA8B90B7CE01777AC6D6 /* lens-canon-ef-135-f2l.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-canon-ef-135-f2l.jpg"; sourceTree = "<group>"; };
@@ -137,10 +163,14 @@
 		5E0750E79E34D82B87CCC9DD /* look-natural.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "look-natural.jpg"; sourceTree = "<group>"; };
 		63B8EC0C872C78E69AB44B51 /* DepthLensQATests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthLensQATests.swift; sourceTree = "<group>"; };
 		63C496A8A5F9D61007FDD3D9 /* lens-cooke-speed-panchro-75-f2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-cooke-speed-panchro-75-f2.jpg"; sourceTree = "<group>"; };
+		63F135302401416F30F79BE7 /* DepthLens.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DepthLens.entitlements; sourceTree = "<group>"; };
 		674DC6BF4B60925F6D13AF81 /* LensRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensRenderer.swift; sourceTree = "<group>"; };
+		6CAB7DC7EB6070463C7E3655 /* SharedPhotoInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPhotoInbox.swift; sourceTree = "<group>"; };
 		6E691E0DEC03971D436396AF /* DepthLensApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthLensApp.swift; sourceTree = "<group>"; };
 		6E7BBF508156FC167823AAA0 /* lens-sony-fe-85-f1.4-gm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-sony-fe-85-f1.4-gm.jpg"; sourceTree = "<group>"; };
 		7145D231F84E289D08D105BB /* DepthLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DepthLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7300CACAACBA8EB0BEBD3DC0 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		73F56E9DB8637BE27A944795 /* DepthLensShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DepthLensShare.entitlements; sourceTree = "<group>"; };
 		74A8BFC2A160F9E8449A01B3 /* look-vintage.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "look-vintage.jpg"; sourceTree = "<group>"; };
 		781B939055534D7EC442D379 /* lens-lomography-petzval-85-f2.2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-lomography-petzval-85-f2.2.jpg"; sourceTree = "<group>"; };
 		7A75F0C467799FF99A18A28C /* Presets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Presets; sourceTree = SOURCE_ROOT; };
@@ -149,6 +179,7 @@
 		807A9D918E5B22DB5C6FA50B /* lens-nikon-z-58-f0.95-noct.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-nikon-z-58-f0.95-noct.jpg"; sourceTree = "<group>"; };
 		81295A3D0F9537304DCD79C8 /* LensCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensCatalog.swift; sourceTree = "<group>"; };
 		817DB3E0155726C749FC148E /* lens-voigtlander-nokton-35-f1.2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-voigtlander-nokton-35-f1.2.jpg"; sourceTree = "<group>"; };
+		833639E2955C99879AD81CCB /* DepthLensShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DepthLensShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8489803B09A1CBA29B9976D9 /* lens-nikon-af-s-58-f1.4g.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-nikon-af-s-58-f1.4g.jpg"; sourceTree = "<group>"; };
 		86163D5524D1C71A8E1F280F /* look-melt.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "look-melt.jpg"; sourceTree = "<group>"; };
 		87B441159D7C1CE0E506DBDB /* lens-zenitar-50-f0.95.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-zenitar-50-f0.95.jpg"; sourceTree = "<group>"; };
@@ -175,6 +206,7 @@
 		CE380F6729F24DB7F663B205 /* lens-ricoh-gr-18.3-f2.8.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-ricoh-gr-18.3-f2.8.jpg"; sourceTree = "<group>"; };
 		CFF7ACA5C1588CAEF08B08BA /* lens-rolleiflex-planar-80-f2.8.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-rolleiflex-planar-80-f2.8.jpg"; sourceTree = "<group>"; };
 		D7B217FE4F3643544660F5A0 /* lens-leica-noctilux-50-f1.2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-leica-noctilux-50-f1.2.jpg"; sourceTree = "<group>"; };
+		D7D15EBF9646A92D3205F66D /* EditorParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorParts.swift; sourceTree = "<group>"; };
 		D7DC768977C796ED5EC373F8 /* look-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "look-night.jpg"; sourceTree = "<group>"; };
 		DA5922ABAF214918863B7202 /* DepthEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthEstimator.swift; sourceTree = "<group>"; };
 		DC778C3ACC718D9380C78F33 /* lens-nikon-105-f1.4e.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-nikon-105-f1.4e.jpg"; sourceTree = "<group>"; };
@@ -193,14 +225,24 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		24F198D0D30EDCA09A816315 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				6CAB7DC7EB6070463C7E3655 /* SharedPhotoInbox.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		586D8F4538641603B8F033E8 /* App */ = {
 			isa = PBXGroup;
 			children = (
 				4CCDC5F96F0AD5954C70BB0A /* Assets.xcassets */,
 				DA5922ABAF214918863B7202 /* DepthEstimator.swift */,
+				63F135302401416F30F79BE7 /* DepthLens.entitlements */,
 				6E691E0DEC03971D436396AF /* DepthLensApp.swift */,
 				AC14B89AF333E2F950A2CE73 /* DepthLensModel.swift */,
 				E2EB009283FB4ABC32753613 /* DepthLensView.swift */,
+				D7D15EBF9646A92D3205F66D /* EditorParts.swift */,
 				2C11904CD284E43E2D3A1AD3 /* Example-LICENSE.txt */,
 				FE24ED90DE5F7451FE157FE8 /* Example.jpg */,
 				51418B51AE1A90879907536D /* FilmPresets.swift */,
@@ -243,6 +285,8 @@
 				7A75F0C467799FF99A18A28C /* Presets */,
 				586D8F4538641603B8F033E8 /* App */,
 				613790CAAB96761A1ED05B0A /* Model */,
+				24F198D0D30EDCA09A816315 /* Shared */,
+				9967C9DF8356529FA7D18949 /* ShareExtension */,
 				64669B9AB4651F6D447F9DC3 /* UITests */,
 				830760F30C4FAE214F91166B /* Products */,
 			);
@@ -252,9 +296,19 @@
 			isa = PBXGroup;
 			children = (
 				FE71418390FD15B89B57A888 /* DepthLens.app */,
+				833639E2955C99879AD81CCB /* DepthLensShare.appex */,
 				7145D231F84E289D08D105BB /* DepthLensUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		9967C9DF8356529FA7D18949 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				73F56E9DB8637BE27A944795 /* DepthLensShare.entitlements */,
+				7300CACAACBA8EB0BEBD3DC0 /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
 			sourceTree = "<group>";
 		};
 		FE7677898890FB6A53669ED7 /* Looks */ = {
@@ -346,16 +400,35 @@
 			productReference = 7145D231F84E289D08D105BB /* DepthLensUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		219561CCD02ECB21F6037FC3 /* DepthLensShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2390EA7605233608D0B2D82 /* Build configuration list for PBXNativeTarget "DepthLensShare" */;
+			buildPhases = (
+				FDD954628CDC26CF667177C2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DepthLensShare;
+			packageProductDependencies = (
+			);
+			productName = DepthLensShare;
+			productReference = 833639E2955C99879AD81CCB /* DepthLensShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		CE2466A5CD22D416FC8DA54D /* DepthLens */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 07622F49130C2B5FEDF22EDA /* Build configuration list for PBXNativeTarget "DepthLens" */;
 			buildPhases = (
 				1ECD7BC5E1B7550CA61A35CD /* Sources */,
 				16104C78405B5410A94D5258 /* Resources */,
+				54FE1E26B571835E6D96357A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				71B3DEDE9BFE01CD07982BB5 /* PBXTargetDependency */,
 			);
 			name = DepthLens;
 			packageProductDependencies = (
@@ -378,6 +451,10 @@
 						ProvisioningStyle = Automatic;
 						TestTargetID = CE2466A5CD22D416FC8DA54D;
 					};
+					219561CCD02ECB21F6037FC3 = {
+						DevelopmentTeam = KFSA489TKA;
+						ProvisioningStyle = Automatic;
+					};
 					CE2466A5CD22D416FC8DA54D = {
 						DevelopmentTeam = KFSA489TKA;
 						ProvisioningStyle = Automatic;
@@ -399,6 +476,7 @@
 			projectRoot = "";
 			targets = (
 				CE2466A5CD22D416FC8DA54D /* DepthLens */,
+				219561CCD02ECB21F6037FC3 /* DepthLensShare */,
 				1EFB98C690A49A536C715769 /* DepthLensUITests */,
 			);
 		};
@@ -491,6 +569,7 @@
 				CB07498D75FE9CDB27DE4F7E /* DepthLensModel.swift in Sources */,
 				E548A953146DEFEABDC03B5E /* DepthLensView.swift in Sources */,
 				7860D8D829995147DEBE8C02 /* DepthPro2.mlpackage in Sources */,
+				56EEE2EDB26CCEB66094EB54 /* EditorParts.swift in Sources */,
 				0598D36EBBFE77AE02E8F641 /* FilmPresets.swift in Sources */,
 				FA9AADB9D019283CFB7987B8 /* ImageDecoder.swift in Sources */,
 				71E680C86DB2F82B0AEDF072 /* LensCatalog.swift in Sources */,
@@ -501,6 +580,7 @@
 				B6E2D2046CFB11C5B2828551 /* OpticalSystem.swift in Sources */,
 				A51619793EA972F552A0D095 /* PSFBaker.swift in Sources */,
 				B9091F0992B9A48EF0E65642 /* ProCamera.swift in Sources */,
+				2F97C8E2F312F6C075D0154F /* SharedPhotoInbox.swift in Sources */,
 				60C7616136DF6652781186EE /* SubjectFinder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -513,9 +593,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FDD954628CDC26CF667177C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D72E20C74429390F195A884F /* ShareViewController.swift in Sources */,
+				0C625723AD15347593D417C7 /* SharedPhotoInbox.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		71B3DEDE9BFE01CD07982BB5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 219561CCD02ECB21F6037FC3 /* DepthLensShare */;
+			targetProxy = 39957BF4C129D2D18EF060F5 /* PBXContainerItemProxy */;
+		};
 		CCBAFBF9925FE2144B8FA2C1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CE2466A5CD22D416FC8DA54D /* DepthLens */;
@@ -557,9 +651,13 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				COREML_CODEGEN_LANGUAGE = None;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEPTHLENS_APP_ID = com.kfsa489tka.DepthLens;
+				DEVELOPMENT_TEAM = KFSA489TKA;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -571,13 +669,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Depth Lens";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -585,6 +678,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -621,9 +715,13 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				COREML_CODEGEN_LANGUAGE = None;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEPTHLENS_APP_ID = com.kfsa489tka.DepthLens;
+				DEVELOPMENT_TEAM = KFSA489TKA;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -641,13 +739,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Depth Lens";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -656,6 +749,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -663,20 +757,24 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/DepthLens.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = KFSA489TKA;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kfsa489tka.DepthLens;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID)";
 				PRODUCT_NAME = DepthLens;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -684,36 +782,66 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = KFSA489TKA;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kfsa489tka.DepthLensUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID)UITests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = DepthLens;
 			};
 			name = Release;
+		};
+		8AE47673F82EB732DF07A655 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/DepthLensShare.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID).Share";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AF194FA0DEC68CDEA3622D93 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/DepthLensShare.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID).Share";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		DB2E3645273DDCFB15140D5F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = KFSA489TKA;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kfsa489tka.DepthLensUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID)UITests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = DepthLens;
 			};
 			name = Debug;
@@ -722,20 +850,24 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/DepthLens.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = KFSA489TKA;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kfsa489tka.DepthLens;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DEPTHLENS_APP_ID)";
 				PRODUCT_NAME = DepthLens;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -765,6 +897,15 @@
 			buildConfigurations = (
 				DB2E3645273DDCFB15140D5F /* Debug */,
 				84847C7A98D0DE34D83744A9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C2390EA7605233608D0B2D82 /* Build configuration list for PBXNativeTarget "DepthLensShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF194FA0DEC68CDEA3622D93 /* Debug */,
+				8AE47673F82EB732DF07A655 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -63,6 +63,17 @@ final class DepthLensModel: ObservableObject {
     @Published private(set) var filmStrength = 1.0
     /// The current photo through each preset, keyed by preset id, plus "iphone" for the photo as shot.
     @Published private(set) var filmPreviews: [String: CGImage] = [:]
+    /// Zoom and crop: a window on the lens's frame, normalised and square, so the picture keeps
+    /// its shape. What's on screen is what's saved.
+    @Published private(set) var view = LensRenderRequest.wholeFrame
+    /// The photo at screen size, shown around the edges while a new zoom renders.
+    @Published private(set) var underlay: CGImage?
+    /// The part of the photo `comparisonImage` shows, in normalised source coordinates.
+    private(set) var comparisonCrop = LensRenderRequest.wholeFrame
+    /// Looks, lenses and films held down to favourite, newest first. Each row shows them first.
+    @Published private(set) var favorites: [String] = UserDefaults.standard.stringArray(forKey: "favorites") ?? []
+    /// The photo last saved to the library, so Saved can open it in Photos.
+    @Published private(set) var savedAssetID: String?
 
     private let decoder = ImageDecoder()
     private let estimator = DepthEstimator()
@@ -72,32 +83,63 @@ final class DepthLensModel: ObservableObject {
     private var predictionTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
 
+    /// Renders of the other stops for the current photo and settings, so turning the aperture
+    /// shows them at once. Emptied whenever anything but the aperture changes.
+    private var stopCache: [Double: LensRenderResult] = [:]
+    private var stopCacheKey: StopKey?
+    private var warmTask: Task<Void, Never>?
+    /// Which way the aperture last moved (+1 toward f/16), so warming leans that way.
+    private var stopDirection = 0
+    /// About 12 MB each at preview size.
+    private static let stopCacheLimit = 10
+
+    /// Everything a render depends on except the aperture.
+    private struct StopKey: Equatable {
+        let photo: UUID
+        let generation: Int
+        let request: LensRenderRequest
+    }
+
     deinit {
         predictionTask?.cancel()
         renderTask?.cancel()
     }
 
-    var displayImage: CGImage? {
-        switch preview {
-        case .edited: result?.image ?? comparisonImage ?? photo?.image
-        case .original, .depth: comparisonImage ?? result?.image ?? photo?.image
-        case .frame: photo?.image
-        }
+    var zoom: Double { 1 / max(Double(view.width), 1e-6) }
+    var isZoomed: Bool { view.width < 0.995 }
+
+    /// How far the zoom goes: until about 700 of the photo's pixels span the picture, at most 8×.
+    var maxZoom: Double {
+        guard let photo else { return 1 }
+        let whole = wholeFrameCrop
+        let long = max(Double(whole.width) * Double(photo.image.width), Double(whole.height) * Double(photo.image.height))
+        return min(max(long / 700, 1), 8)
     }
 
-    /// The frame currently shown: the last render's crop, or the expected crop while rendering.
-    var frame: LensFrame {
-        if let result { return result.frame }
-        guard let photo, let lens else { return .identity(size: CGSize(width: 1, height: 1)) }
-        let crop = LensRenderer.frame(photo: photo, lens: lens, matchFieldOfView: matchFieldOfView, center: frameCenter).frame
-        return LensFrame(crop: crop, outputSize: CGSize(width: Double(photo.image.width) * crop.width,
-                                                        height: Double(photo.image.height) * crop.height))
+    /// The lens's whole frame in normalised source coordinates: as last rendered (with the slight
+    /// zoom-in some lenses need for distortion), or as expected before the first render.
+    private var wholeFrameCrop: CGRect {
+        if let result {
+            let crop = result.frame.crop, window = result.view
+            let width = crop.width / window.width, height = crop.height / window.height
+            return CGRect(x: crop.minX - window.minX * width, y: crop.minY - window.minY * height, width: width, height: height)
+        }
+        guard let photo, let lens else { return LensRenderRequest.wholeFrame }
+        return LensRenderer.frame(photo: photo, lens: lens, matchFieldOfView: matchFieldOfView, center: frameCenter).frame
+    }
+
+    /// The part of the photo on screen, in normalised source coordinates: the lens's frame cut to
+    /// the zoom window. Taps, the focus box and the compare view all map through it.
+    var displayCrop: CGRect {
+        let whole = wholeFrameCrop
+        return CGRect(x: whole.minX + view.minX * whole.width, y: whole.minY + view.minY * whole.height,
+                      width: whole.width * view.width, height: whole.height * view.height)
     }
 
     var displayAspect: CGFloat {
-        if preview == .frame, let photo { return CGFloat(photo.image.width) / CGFloat(max(photo.image.height, 1)) }
-        let size = frame.outputSize
-        return size.height > 0 ? size.width / size.height : 1
+        guard let photo else { return 1 }
+        let crop = preview == .frame ? LensRenderRequest.wholeFrame : displayCrop
+        return crop.width * CGFloat(photo.image.width) / max(crop.height * CGFloat(photo.image.height), 1)
     }
 
     /// The lens's view inside the full photo, for the framing overlay.
@@ -147,6 +189,11 @@ final class DepthLensModel: ObservableObject {
         comparisonImage = nil
         hasLittleDepth = false
         filmPreviews = [:]
+        warmTask?.cancel()
+        stopCache = [:]
+        stopCacheKey = nil
+        underlay = nil
+        view = LensRenderRequest.wholeFrame
         preview = .edited
         let isExample = if case .example = input { true } else { false }
         // The example's subject is the fountain on the left.
@@ -162,6 +209,7 @@ final class DepthLensModel: ObservableObject {
                 guard let self, self.generation == token else { return }
                 self.photo = photo
                 self.phase = .predicting
+                self.makeUnderlay(for: photo, token: token)
                 self.makeFilmPreviews(for: photo, token: token)
 
                 let map = try await estimator.estimate(photo.image)
@@ -194,17 +242,56 @@ final class DepthLensModel: ObservableObject {
         phase = .failed("Depth Lens couldn't open that photo. Try another one.")
     }
 
-    /// `point` is in normalised coordinates of the displayed frame.
+    /// `point` is in normalised coordinates of the picture on screen.
     func setFocus(displayPoint point: CGPoint) {
         guard canEdit else { return }
-        let source = frame.sourcePoint(fromOutput: CGPoint(x: min(max(point.x, 0), 1), y: min(max(point.y, 0), 1)))
+        let crop = displayCrop
+        let source = CGPoint(x: crop.minX + min(max(point.x, 0), 1) * crop.width,
+                             y: crop.minY + min(max(point.y, 0), 1) * crop.height)
         if preview != .edited { setPreview(.edited) }
         guard source != focusPoint else { return }
         focusPoint = source
         render()
     }
 
-    var focusDisplayPoint: CGPoint { frame.outputPoint(fromSource: focusPoint) }
+    var focusDisplayPoint: CGPoint {
+        let crop = displayCrop
+        return CGPoint(x: (focusPoint.x - crop.minX) / max(crop.width, 1e-9), y: (focusPoint.y - crop.minY) / max(crop.height, 1e-9))
+    }
+
+    /// Zooms and crops to `rect`, a window on the lens's frame. Live while pinching; the render
+    /// runs when `commit` is true.
+    func setView(_ rect: CGRect, commit: Bool) {
+        guard canEdit else { return }
+        let clamped = LensRenderRequest.clampedView(rect, maxZoom: maxZoom)
+        if clamped != view { view = clamped }
+        guard commit else { return }
+        // The original and the depth map follow the zoom too.
+        if preview == .original || preview == .depth { setPreview(preview) }
+        guard result?.view != view else { return }
+        render()
+    }
+
+    func resetZoom() {
+        setView(LensRenderRequest.wholeFrame, commit: true)
+    }
+    // MARK: - Favourites
+
+    nonisolated static func favoriteKey(look: LensLook) -> String { "look:" + look.id }
+    nonisolated static func favoriteKey(lens: LensSpec) -> String { "lens:" + lens.id }
+    nonisolated static func favoriteKey(film: FilmPreset) -> String { "film:" + film.id }
+
+    func isFavorite(_ key: String) -> Bool { favorites.contains(key) }
+
+    /// Favourites a look, lens or film (it moves to the front of its row), or un-favourites it.
+    func toggleFavorite(_ key: String) {
+        if let index = favorites.firstIndex(of: key) {
+            favorites.remove(at: index)
+        } else {
+            favorites.insert(key, at: 0)
+        }
+        UserDefaults.standard.set(favorites, forKey: "favorites")
+    }
 
     func togglePreview(_ mode: Preview) {
         setPreview(preview == mode ? .edited : mode)
@@ -238,7 +325,8 @@ final class DepthLensModel: ObservableObject {
         preview = mode
         comparisonImage = nil
         guard mode != .edited, let photo else { return }
-        let crop = frame.crop
+        let crop = displayCrop
+        comparisonCrop = crop
         let source: CGImage?
         switch mode {
         case .original: source = photo.image
@@ -271,8 +359,12 @@ final class DepthLensModel: ObservableObject {
         // Keep the blur setting; each lens maps it onto its own stops.
         aperture = newLens.aperture(forBlur: blur)
         setPreview(.edited)
-        // Keep the last picture on screen unless the new lens frames the photo differently.
-        if frameRect != previousFrame { result = nil }
+        // Keep the last picture on screen unless the new lens frames the photo differently; a
+        // zoom on the old framing no longer means the same thing.
+        if frameRect != previousFrame {
+            result = nil
+            view = LensRenderRequest.wholeFrame
+        }
         render()
     }
 
@@ -282,6 +374,7 @@ final class DepthLensModel: ObservableObject {
         blur = min(max(value, 0), 1)
         let stop = lens.aperture(forBlur: blur)
         guard stop != aperture else { return }
+        stopDirection = stop > aperture ? 1 : -1
         aperture = stop
         setPreview(.edited)
         render()
@@ -328,6 +421,27 @@ final class DepthLensModel: ObservableObject {
         }
     }
 
+    private func makeUnderlay(for photo: LensPhoto, token: Int) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let image = Self.downsampled(photo.image, longSide: 1600)
+            await MainActor.run { [image] in
+                guard let self, self.generation == token else { return }
+                self.underlay = image
+            }
+        }
+    }
+
+    nonisolated private static func downsampled(_ image: CGImage, longSide: Int) -> CGImage? {
+        let scale = min(1, Double(longSide) / Double(max(image.width, image.height)))
+        let width = max(1, Int(Double(image.width) * scale)), height = max(1, Int(Double(image.height) * scale))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()
+    }
+
     nonisolated private static func squareThumbnail(_ image: CGImage, side: Int) -> CGImage? {
         let crop = min(image.width, image.height)
         guard crop > 0, let square = image.cropping(to: CGRect(x: (image.width - crop) / 2, y: (image.height - crop) / 2,
@@ -346,6 +460,7 @@ final class DepthLensModel: ObservableObject {
         if !value, preview == .frame { preview = .edited }
         setPreview(.edited)
         result = nil
+        view = LensRenderRequest.wholeFrame
         render()
     }
 
@@ -354,7 +469,7 @@ final class DepthLensModel: ObservableObject {
         guard let photo, let depthMap, let lens else { throw CocoaError(.fileNoSuchFile) }
         let request = LensRenderRequest(lensID: lens.id, aperture: aperture, focus: focusPoint,
                                         matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control,
-                                        film: filmSettings)
+                                        film: filmSettings, view: view)
         let scale = metricScale(for: photo, depthMap: depthMap)
         let rendered = try await renderer.render(photo: photo, depthMap: depthMap, metricScale: scale, lens: lens,
                                                  request: request, quality: .export)
@@ -376,11 +491,15 @@ final class DepthLensModel: ObservableObject {
                 let data = try await exportJPEG()
                 guard generation == token else { return }
                 // Photos runs the transaction on its own queue.
+                let created = CreatedAsset()
                 try await PHPhotoLibrary.shared().performChanges { @Sendable in
                     let request = PHAssetCreationRequest.forAsset()
                     request.addResource(with: .photo, data: data, options: nil)
+                    created.identifier = request.placeholderForCreatedAsset?.localIdentifier
                 }
                 guard generation == token else { return }
+                savedAssetID = created.identifier
+                UserDefaults.standard.set(created.identifier, forKey: "lastSavedAssetID")
                 phase = .saved
             } catch {
                 guard generation == token else { return }
@@ -399,10 +518,25 @@ final class DepthLensModel: ObservableObject {
     private func render() {
         guard let photo, let depthMap, let lens else { return }
         renderTask?.cancel()
+        warmTask?.cancel()
         let token = generation
         let request = LensRenderRequest(lensID: lens.id, aperture: aperture, focus: focusPoint,
                                         matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control,
-                                        film: filmSettings)
+                                        film: filmSettings, view: view)
+        var base = request
+        base.aperture = 0
+        let key = StopKey(photo: photo.id, generation: token, request: base)
+        if key != stopCacheKey {
+            stopCache = [:]
+            stopCacheKey = key
+        }
+        // A stop rendered ahead of time shows at once.
+        if let cached = stopCache[request.aperture] {
+            result = cached
+            phase = .ready
+            warmStops()
+            return
+        }
         let scale = metricScale(for: photo, depthMap: depthMap)
         phase = .rendering
         renderTask = Task { [weak self, renderer] in
@@ -415,6 +549,8 @@ final class DepthLensModel: ObservableObject {
                 guard let self, self.generation == token else { return }
                 self.result = rendered
                 self.phase = .ready
+                if self.stopCacheKey == key { self.stopCache[request.aperture] = rendered }
+                self.warmStops()
             } catch is CancellationError {
                 return
             } catch {
@@ -423,4 +559,54 @@ final class DepthLensModel: ObservableObject {
             }
         }
     }
+
+    /// After a short pause, renders the stops around the current one in the background, nearest
+    /// first and leaning the way the aperture last moved, so turning to them is instant. Any
+    /// change cancels it.
+    private func warmStops() {
+        warmTask?.cancel()
+        guard let photo, let depthMap, let lens, let key = stopCacheKey else { return }
+        let stops = lens.blurStops.sorted()
+        guard let current = stops.firstIndex(where: { abs(log($0 / aperture)) < 0.02 }) else { return }
+        let lean = stopDirection
+        func cost(_ index: Int) -> Double {
+            let distance = index - current
+            return Double(abs(distance)) - (distance.signum() == lean ? 0.5 : 0)
+        }
+        let order = stops.indices
+            .filter { $0 != current && stopCache[stops[$0]] == nil }
+            .sorted { cost($0) < cost($1) }
+            .prefix(Self.stopCacheLimit - 1)
+            .map { stops[$0] }
+        guard !order.isEmpty else { return }
+        let base = key.request
+        let scale = metricScale(for: photo, depthMap: depthMap)
+        warmTask = Task(priority: .utility) { [weak self, renderer] in
+            // Wait for a pause, so taps and drags aren't slowed by renders they don't need.
+            try? await Task.sleep(for: .milliseconds(250))
+            for stop in order {
+                if Task.isCancelled { return }
+                var request = base
+                request.aperture = stop
+                guard let rendered = try? await renderer.render(photo: photo, depthMap: depthMap, metricScale: scale,
+                                                                lens: lens, request: request, quality: .preview),
+                      !Task.isCancelled, let self, self.stopCacheKey == key else { return }
+                self.stopCache[stop] = rendered
+                self.trimStopCache()
+            }
+        }
+    }
+
+    /// Keeps the renders nearest the current stop.
+    private func trimStopCache() {
+        guard stopCache.count > Self.stopCacheLimit else { return }
+        let current = aperture
+        let keep = Set(stopCache.keys.sorted { abs(log($0 / current)) < abs(log($1 / current)) }.prefix(Self.stopCacheLimit))
+        stopCache = stopCache.filter { keep.contains($0.key) }
+    }
+}
+
+/// The new photo's identifier, filled in on Photos' queue while saving.
+private final class CreatedAsset: @unchecked Sendable {
+    var identifier: String?
 }

@@ -146,38 +146,70 @@ enum PSFBaker {
         let distances = vergences.map { $0 <= 1e-5 ? Double.infinity : 1000 / $0 }
         let fieldAngles = fields.map { atan(Double($0) * system.halfDiagonal / state.effectiveFocal) }
 
-        // 1. Find where each field's beam crosses the entrance-pupil plane.
-        let pupilRadius = system.openStopRadius * abs(system.entrancePupilMagnification)
-        struct Rect { var x0, y0, w, h: Double; var area: Double }
+        // 1. Find where each field's beam crosses the entrance-pupil plane. The search grid is
+        // sized to the stopped-down iris: sized to the wide-open one, a small stop such as f/11
+        // on a fast lens can fall between grid points, and no light is found at all.
+        let pupilRadius = aperture.boundingRadius * abs(system.entrancePupilMagnification)
+        let openPupilRadius = system.openStopRadius * abs(system.entrancePupilMagnification)
+        struct Rect { var x0, y0, w, h: Double; var area: Double; var centre = SIMD2<Double>.zero }
         var rects = [Rect](repeating: Rect(x0: -pupilRadius, y0: -pupilRadius, w: 2 * pupilRadius, h: 2 * pupilRadius, area: 0), count: fieldCount)
         let searchSteps = 30
         let extent = pupilRadius * 2.4
-        nonisolated(unsafe) let rectBuffer = UnsafeMutableBufferPointer<Rect>.allocate(capacity: fieldCount)
-        _ = rectBuffer.initialize(from: rects)
-        DispatchQueue.concurrentPerform(iterations: fieldCount) { f in
+        let openAperture = system.aperture(fNumber: 0)
+        let stoppedDown = pupilRadius < openPupilRadius * 0.98
+        /// The part of a square grid around `centre` whose rays reach the sensor.
+        func search(field f: Int, centre: SIMD2<Double>, extent: Double, steps: Int, open: Bool = false) -> Rect? {
+            let aperture = open ? openAperture : aperture
             var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity, maxY = -Double.infinity
-            var passing = 0.0
-            let cell = 2 * extent / Double(searchSteps)
-            // Centre the search on the real chief ray, which pupil aberration can move well
-            // away from the paraxial pupil centre in lenses whose pupil sits deep inside.
-            let centre = system.aim(state: state, fieldAngle: fieldAngles[f], stopX: 0, stopY: 0) ?? .zero
-            for row in 0..<searchSteps {
-                for column in 0..<searchSteps {
+            var passing = 0.0, sum = SIMD2<Double>.zero
+            let cell = 2 * extent / Double(steps)
+            for row in 0..<steps {
+                for column in 0..<steps {
                     let px = centre.x - extent + (Double(column) + 0.5) * cell
                     let py = centre.y - extent + (Double(row) + 0.5) * cell
                     let ray = system.objectRay(state: state, fieldAngle: fieldAngles[f], pupilX: px, pupilY: py)
                     guard system.traceToSensor(ray, state: state, wavelength: OpticalSystem.greenIndex, aperture: aperture) != nil else { continue }
                     minX = min(minX, px); maxX = max(maxX, px); minY = min(minY, py); maxY = max(maxY, py)
                     passing += 1
+                    sum += SIMD2(px, py)
                 }
             }
-            guard passing > 0 else { return }
+            guard passing > 0 else { return nil }
             let pad = cell * 1.1
-            rectBuffer[f] = Rect(x0: minX - pad, y0: minY - pad, w: maxX - minX + 2 * pad, h: maxY - minY + 2 * pad,
-                                 area: passing * cell * cell)
+            return Rect(x0: minX - pad, y0: minY - pad, w: maxX - minX + 2 * pad, h: maxY - minY + 2 * pad,
+                        area: passing * cell * cell, centre: sum / passing)
+        }
+        nonisolated(unsafe) let rectBuffer = UnsafeMutableBufferPointer<Rect>.allocate(capacity: fieldCount)
+        _ = rectBuffer.initialize(from: rects)
+        // Each field's beam area wide open, to bound vignetting when stopped down.
+        nonisolated(unsafe) let openAreas = UnsafeMutableBufferPointer<Double>.allocate(capacity: fieldCount)
+        _ = openAreas.initialize(from: [Double](repeating: 0, count: fieldCount))
+        DispatchQueue.concurrentPerform(iterations: fieldCount) { f in
+            // Centre the search on the real chief ray, which pupil aberration can move well
+            // away from the paraxial pupil centre in lenses whose pupil sits deep inside.
+            let aimed = system.aim(state: state, fieldAngle: fieldAngles[f], stopX: 0, stopY: 0) ?? .zero
+            if stoppedDown {
+                openAreas[f] = search(field: f, centre: aimed, extent: openPupilRadius * 2.4, steps: searchSteps, open: true)?.area ?? 0
+            }
+            if let found = search(field: f, centre: aimed, extent: extent, steps: searchSteps) {
+                rectBuffer[f] = found
+                return
+            }
+            // Stopped down, the aim can miss a small beam entirely. Find it on a fine grid over
+            // the whole open pupil, then measure it at the usual resolution where it was found.
+            guard pupilRadius < openPupilRadius * 0.98 else { return }
+            for centre in [aimed, .zero] {
+                if let located = search(field: f, centre: centre, extent: openPupilRadius * 2.4, steps: 120),
+                   let found = search(field: f, centre: located.centre, extent: extent, steps: searchSteps) {
+                    rectBuffer[f] = found
+                    return
+                }
+            }
         }
         rects = Array(rectBuffer)
         rectBuffer.deallocate()
+        let openArea = Array(openAreas)
+        openAreas.deallocate()
         for f in 1..<fieldCount where rects[f].area == 0 { rects[f] = rects[f - 1]; rects[f].area = 0 }
 
         // 2. Coarse trace of every slice to size its histogram frame.
@@ -407,9 +439,15 @@ enum PSFBaker {
             ideal = [0, 1]
             actual = [[0, 1], [0, 1], [0, 1]]
         }
-        let area0 = max(rects[0].area, 1e-12)
+        // Bounded so a picture never goes black: no light found on axis means the search failed,
+        // not that the lens is dark, so fall back to the cos⁴ law. Stopping down never vignettes
+        // more than wide open (a few designs clip a stopped-down beam), and no field drops below
+        // about three stops of vignetting.
+        let area0 = rects[0].area
         let illumination = (0..<fieldCount).map { f in
-            pow(cos(fieldAngles[f]), 4) * min(rects[f].area / area0, 1.2)
+            var share = area0 > 0 ? min(rects[f].area / area0, 1.2) : 1
+            if openArea[0] > 0 { share = max(share, min(openArea[f] / openArea[0], 1)) }
+            return pow(cos(fieldAngles[f]), 4) * max(share, 0.12)
         }
         var lut = [SIMD4<Float>](repeating: SIMD4(1, 1, 1, 1), count: LensOptics.lutSize * 2)
         for l in 0..<LensOptics.lutSize {

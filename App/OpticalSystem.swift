@@ -77,6 +77,13 @@ struct ApertureShape: Sendable, Hashable {
 
     var isCircular: Bool { blades < 3 || apothem >= openRadius - 1e-12 }
 
+    /// A circle that contains the opening. Stopped down, straight blades meet at
+    /// apothem / cos(π / blades); curved blades stay inside that polygon.
+    var boundingRadius: Double {
+        guard !isCircular else { return openRadius }
+        return min(openRadius, apothem / cos(Double.pi / Double(blades)) * 1.001)
+    }
+
     func transmission(x: Double, y: Double) -> Double {
         let r2 = x * x + y * y
         guard r2 <= openRadius * openRadius else { return 0 }
@@ -99,14 +106,16 @@ struct ApertureShape: Sendable, Hashable {
         return exp(-apodization * r2 / (openRadius * openRadius))
     }
 
-    /// Open area found by sampling, used to size the iris for an f-number.
+    /// Open area found by sampling, used to size the iris for an f-number. The samples cover
+    /// only the opening, so a small stop is measured as finely as a wide one.
     func area(samples: Int = 96) -> Double {
+        let radius = boundingRadius
         var inside = 0
-        let step = 2 * openRadius / Double(samples)
+        let step = 2 * radius / Double(samples)
         for row in 0..<samples {
-            let y = -openRadius + (Double(row) + 0.5) * step
+            let y = -radius + (Double(row) + 0.5) * step
             for column in 0..<samples {
-                let x = -openRadius + (Double(column) + 0.5) * step
+                let x = -radius + (Double(column) + 0.5) * step
                 if transmission(x: x, y: y) > 0 { inside += 1 }
             }
         }
@@ -441,10 +450,12 @@ struct OpticalSystem: Sendable {
                           objectDistance: objectDistance, effectiveFocal: focalLength)
     }
 
-    /// Green rays from an on-axis object point across the pupil, after the last surface.
+    /// Green rays from an on-axis object point across the pupil, after the last surface. The rings
+    /// span the stopped-down iris: spanning the open pupil, a small stop let no ring through, the
+    /// focus search found nothing and internally focusing lenses ended at the end of their travel.
     private func axialExits(state: FocusState, aperture: ApertureShape) -> [OpticalRay] {
         var exits: [OpticalRay] = []
-        let pupilRadius = openStopRadius * abs(entrancePupilMagnification)
+        let pupilRadius = aperture.boundingRadius * abs(entrancePupilMagnification)
         let rings = 10
         for ring in 0..<rings {
             let r = sqrt((Double(ring) + 0.5) / Double(rings)) * pupilRadius * 0.98

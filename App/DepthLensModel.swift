@@ -56,6 +56,13 @@ final class DepthLensModel: ObservableObject {
     @Published private(set) var control = LensLooks.standard?.control ?? 0
     /// Everything in the photo is far away, so the effect can only be small.
     @Published private(set) var hasLittleDepth = false
+    /// A film preset on the developed photo, or nil for the photo as the iPhone made it. Kept
+    /// from photo to photo, like film loaded in a camera.
+    @Published private(set) var film: FilmPreset?
+    /// How much of the preset's colour and effects to apply, 0...1.
+    @Published private(set) var filmStrength = 1.0
+    /// The current photo through each preset, keyed by preset id, plus "iphone" for the photo as shot.
+    @Published private(set) var filmPreviews: [String: CGImage] = [:]
 
     private let decoder = ImageDecoder()
     private let estimator = DepthEstimator()
@@ -106,6 +113,15 @@ final class DepthLensModel: ObservableObject {
     var canExport: Bool { result != nil && phase != .rendering && phase != .saving }
     var isWorking: Bool { phase == .loading || phase == .predicting || phase == .rendering }
     var focusDistance: Double? { result?.focusDistance }
+    /// Whether this photo could be developed for film presets.
+    var canUseFilm: Bool { photo?.developed != nil }
+    /// The photo came with raw data, so presets start from unprocessed light.
+    var isRaw: Bool { photo?.developed?.source == .raw }
+
+    private var filmSettings: FilmSettings? {
+        guard let film, canUseFilm else { return nil }
+        return FilmSettings(presetID: film.id, strength: filmStrength)
+    }
 
     /// How much the lens's own field of view crops the photo, in plain words.
     var framingNote: String? {
@@ -116,11 +132,11 @@ final class DepthLensModel: ObservableObject {
         guard factor > 1.02 else { return "This lens sees at least as much as your photo, so nothing is cropped." }
         let zoom = equivalent / 24
         let hint = zoom >= 1.8 && photo.captureFocalLength < equivalent * 0.6
-            ? " For more detail, take the photo at \(zoom >= 3.6 ? "4" : "2")×." : ""
+            ? " For more detail, take the photo with the camera's zoom lens." : ""
         return "Zoomed in \(factor.formatted(.number.precision(.fractionLength(1))))× to what this lens sees.\(hint)"
     }
 
-    func loadPhoto(_ data: Data? = nil) {
+    func loadPhoto(_ input: PhotoInput = .example) {
         generation += 1
         let token = generation
         predictionTask?.cancel()
@@ -130,26 +146,29 @@ final class DepthLensModel: ObservableObject {
         depthMap = nil
         comparisonImage = nil
         hasLittleDepth = false
+        filmPreviews = [:]
         preview = .edited
+        let isExample = if case .example = input { true } else { false }
         // The example's subject is the fountain on the left.
-        let start = data == nil ? CGPoint(x: 0.21, y: 0.62) : CGPoint(x: 0.5, y: 0.5)
+        let start = isExample ? CGPoint(x: 0.21, y: 0.62) : CGPoint(x: 0.5, y: 0.5)
         focusPoint = start
         frameCenter = start
         phase = .loading
 
         predictionTask = Task { [weak self, decoder, estimator] in
             do {
-                let photo = try await decoder.load(data)
+                let photo = try await decoder.load(input)
                 try Task.checkCancellation()
                 guard let self, self.generation == token else { return }
                 self.photo = photo
                 self.phase = .predicting
+                self.makeFilmPreviews(for: photo, token: token)
 
                 let map = try await estimator.estimate(photo.image)
                 try Task.checkCancellation()
                 guard self.generation == token else { return }
                 let span = SubjectFinder.depthSpan(depthMap: map, metricScale: self.metricScale(for: photo, depthMap: map))
-                if data != nil {
+                if !isExample {
                     // Start focused on the main subject; the user can tap anywhere else.
                     let subject = await Task.detached(priority: .userInitiated) {
                         SubjectFinder.focusPoint(for: photo.image, depthMap: map)
@@ -278,6 +297,49 @@ final class DepthLensModel: ObservableObject {
         render()
     }
 
+    /// A film preset, or nil for the photo as the iPhone made it.
+    func setFilm(_ preset: FilmPreset?) {
+        guard canEdit, preset?.id != film?.id else { return }
+        film = preset
+        setPreview(.edited)
+        render()
+    }
+
+    /// Live value while dragging; the render runs when `commit` is true.
+    func setFilmStrength(_ value: Double, commit: Bool) {
+        guard canEdit else { return }
+        filmStrength = min(max(value, 0), 1)
+        guard commit, film != nil else { return }
+        setPreview(.edited)
+        render()
+    }
+
+    private func makeFilmPreviews(for photo: LensPhoto, token: Int) {
+        Task.detached(priority: .utility) { [weak self] in
+            var previews: [String: CGImage] = [:]
+            if let developed = photo.developed {
+                previews = FilmDeveloper.previews(of: developed.thumbnail, tone: developed.tone, presets: FilmPresets.all)
+            }
+            if let original = Self.squareThumbnail(photo.image, side: 132) { previews["iphone"] = original }
+            await MainActor.run { [previews] in
+                guard let self, self.generation == token else { return }
+                self.filmPreviews = previews
+            }
+        }
+    }
+
+    nonisolated private static func squareThumbnail(_ image: CGImage, side: Int) -> CGImage? {
+        let crop = min(image.width, image.height)
+        guard crop > 0, let square = image.cropping(to: CGRect(x: (image.width - crop) / 2, y: (image.height - crop) / 2,
+                                                               width: crop, height: crop)),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(square, in: CGRect(x: 0, y: 0, width: side, height: side))
+        return context.makeImage()
+    }
+
     func setMatchFieldOfView(_ value: Bool) {
         guard canEdit, value != matchFieldOfView else { return }
         matchFieldOfView = value
@@ -291,7 +353,8 @@ final class DepthLensModel: ObservableObject {
     func exportJPEG() async throws -> Data {
         guard let photo, let depthMap, let lens else { throw CocoaError(.fileNoSuchFile) }
         let request = LensRenderRequest(lensID: lens.id, aperture: aperture, focus: focusPoint,
-                                        matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control)
+                                        matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control,
+                                        film: filmSettings)
         let scale = metricScale(for: photo, depthMap: depthMap)
         let rendered = try await renderer.render(photo: photo, depthMap: depthMap, metricScale: scale, lens: lens,
                                                  request: request, quality: .export)
@@ -338,7 +401,8 @@ final class DepthLensModel: ObservableObject {
         renderTask?.cancel()
         let token = generation
         let request = LensRenderRequest(lensID: lens.id, aperture: aperture, focus: focusPoint,
-                                        matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control)
+                                        matchFieldOfView: matchFieldOfView, frameCenter: frameCenter, control: control,
+                                        film: filmSettings)
         let scale = metricScale(for: photo, depthMap: depthMap)
         phase = .rendering
         renderTask = Task { [weak self, renderer] in

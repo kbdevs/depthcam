@@ -1,0 +1,1068 @@
+{
+ "featured": [
+  "portra-400",
+  "gold-200",
+  "ektar-100",
+  "pro-400h",
+  "kodachrome-64",
+  "velvia-50",
+  "night-movie",
+  "soft-mist",
+  "vision3-250d",
+  "polaroid-669",
+  "tri-x-400",
+  "lomo-x-pro"
+ ],
+ "presets": [
+  {
+   "id": "portra-160",
+   "name": "Portra 160",
+   "category": "colorFilm",
+   "description": "Soft, fine-grained colour with calm blues and light contrast",
+   "lut": "portra-160.png",
+   "effects": {
+    "grain": 0.35,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "portra-400",
+   "name": "Portra 400",
+   "category": "colorFilm",
+   "description": "Soft skin tones, bright mid-tones and gentle contrast",
+   "lut": "portra-400.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "portra-400-nc",
+   "name": "Portra 400 NC",
+   "category": "colorFilm",
+   "description": "Calm, muted colour with quiet greens and blues",
+   "lut": "portra-400-nc.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "portra-800",
+   "name": "Portra 800",
+   "category": "colorFilm",
+   "description": "Rich, lively colour with bold greens and punchy contrast",
+   "lut": "portra-800.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.1,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "portra-800-push",
+   "name": "Portra 800 Push",
+   "category": "colorFilm",
+   "description": "Punchy contrast and rich skin tones, like pushed film",
+   "lut": "portra-800-push.png",
+   "effects": {
+    "grain": 0.8,
+    "grainSize": 1.3,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "ektar-100",
+   "name": "Ektar 100",
+   "category": "colorFilm",
+   "description": "Crisp, clean colour with rich greens and deep blues",
+   "lut": "ektar-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "pro-400h",
+   "name": "Pro 400H",
+   "category": "colorFilm",
+   "description": "Airy, pastel colour with soft, pale blues",
+   "lut": "pro-400h.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "superia-100",
+   "name": "Superia 100",
+   "category": "colorFilm",
+   "description": "Light, soft colour with gentle contrast",
+   "lut": "superia-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "superia-400",
+   "name": "Superia 400",
+   "category": "colorFilm",
+   "description": "Contrasty everyday colour with softly muted greens",
+   "lut": "superia-400.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "superia-1600",
+   "name": "Superia 1600",
+   "category": "colorFilm",
+   "description": "Faded, grainy low-light colour with lifted shadows",
+   "lut": "superia-1600.png",
+   "effects": {
+    "grain": 0.85,
+    "grainSize": 1.3,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "superia-xtra-800",
+   "name": "Superia X-Tra 800",
+   "category": "colorFilm",
+   "description": "Flat, moody colour with rosy skin tones",
+   "lut": "superia-xtra-800.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.1,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "reala-100",
+   "name": "Reala 100",
+   "category": "colorFilm",
+   "description": "Natural, even colour with calm blues and gentle contrast",
+   "lut": "reala-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "vista-200",
+   "name": "Vista 200",
+   "category": "colorFilm",
+   "description": "Punchy, saturated colour with deep shadows and vivid blues",
+   "lut": "vista-200.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "ultra-color-100",
+   "name": "Ultra Color 100",
+   "category": "colorFilm",
+   "description": "Very vivid, saturated colour with deep contrast",
+   "lut": "ultra-color-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "elite-color-200",
+   "name": "Elite Color 200",
+   "category": "colorFilm",
+   "description": "Deep, rich colour with darker mid-tones and strong greens",
+   "lut": "elite-color-200.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "gold-200",
+   "name": "Gold 200",
+   "category": "colorFilm",
+   "description": "Contrasty colour with rich skin and soft, creamy highlights",
+   "lut": "gold-200.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "velvia-50",
+   "name": "Velvia 50",
+   "category": "slideFilm",
+   "description": "Ultra-rich, saturated colour with deep blacks",
+   "lut": "velvia-50.png",
+   "effects": {
+    "grain": 0.2,
+    "grainSize": 0.6,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "velvia-100",
+   "name": "Velvia 100",
+   "category": "slideFilm",
+   "description": "Vivid, high-contrast colour with brilliant greens",
+   "lut": "velvia-100.png",
+   "effects": {
+    "grain": 0.2,
+    "grainSize": 0.6,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "provia-100f",
+   "name": "Provia 100F",
+   "category": "slideFilm",
+   "description": "Clean, true colour with a touch of extra punch",
+   "lut": "provia-100f.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "provia-400x",
+   "name": "Provia 400X",
+   "category": "slideFilm",
+   "description": "Bold colour with flatter contrast and rich greens",
+   "lut": "provia-400x.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "astia-100f",
+   "name": "Astia 100F",
+   "category": "slideFilm",
+   "description": "Soft, gentle colour with calm, natural skin tones",
+   "lut": "astia-100f.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "ektachrome-100",
+   "name": "Ektachrome 100",
+   "category": "slideFilm",
+   "description": "Clean, cool colour with deep blues and muted greens",
+   "lut": "ektachrome-100.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "kodachrome-25",
+   "name": "Kodachrome 25",
+   "category": "slideFilm",
+   "description": "Muted, moody colour with cool highlights and soft skin",
+   "lut": "kodachrome-25.png",
+   "effects": {
+    "grain": 0.2,
+    "grainSize": 0.6,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "kodachrome-64",
+   "name": "Kodachrome 64",
+   "category": "slideFilm",
+   "description": "Classic, earthy colour with muted greens and soft skin",
+   "lut": "kodachrome-64.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "elite-chrome-200",
+   "name": "Elite Chrome 200",
+   "category": "slideFilm",
+   "description": "Clean, bright colour with vivid blues and softer greens",
+   "lut": "elite-chrome-200.png",
+   "effects": {
+    "grain": 0.35,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "elite-extra-color",
+   "name": "Elite Extra Color",
+   "category": "slideFilm",
+   "description": "Vivid colour with extra-rich blues",
+   "lut": "elite-extra-color.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "precisa-100",
+   "name": "Precisa 100",
+   "category": "slideFilm",
+   "description": "Neutral, contrasty colour with rich skin tones",
+   "lut": "precisa-100.png",
+   "effects": {
+    "grain": 0.25,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-669",
+   "name": "Polaroid 669",
+   "category": "instant",
+   "description": "Soft, faded colour with lifted blacks and muted skin",
+   "lut": "polaroid-669.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-669-cold",
+   "name": "Polaroid 669 Cold",
+   "category": "instant",
+   "description": "Cold, faded look with a cyan-blue tint and pale skin",
+   "lut": "polaroid-669-cold.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-690",
+   "name": "Polaroid 690",
+   "category": "instant",
+   "description": "Bright, contrasty colour with softly muted skin",
+   "lut": "polaroid-690.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-px70",
+   "name": "Polaroid PX-70",
+   "category": "instant",
+   "description": "Strong golden-yellow cast with faded blacks",
+   "lut": "polaroid-px70.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-px680",
+   "name": "Polaroid PX-680",
+   "category": "instant",
+   "description": "Faded, golden tint with lifted blacks and soft colour",
+   "lut": "polaroid-px680.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "time-zero-expired",
+   "name": "Time Zero Expired",
+   "category": "instant",
+   "description": "Heavily faded orange-amber wash, like expired film",
+   "lut": "time-zero-expired.png",
+   "effects": {
+    "grain": 0.35,
+    "grainSize": 1.1,
+    "halation": 0.0,
+    "bloom": 0.35,
+    "vignette": 0.25
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polachrome",
+   "name": "Polachrome",
+   "category": "instant",
+   "description": "Soft, dreamy pastel colour with muted skin",
+   "lut": "polachrome.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.3,
+    "halation": 0.0,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "fuji-fp-100c",
+   "name": "Fuji FP-100C",
+   "category": "instant",
+   "description": "Bright, airy colour with soft blacks",
+   "lut": "fuji-fp-100c.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.25,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "tri-x-400",
+   "name": "Tri-X 400",
+   "category": "blackAndWhite",
+   "description": "Classic punchy contrast with rich, gritty mid-tones",
+   "lut": "tri-x-400.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "tri-x-400-push",
+   "name": "Tri-X 400 Push",
+   "category": "blackAndWhite",
+   "description": "Deep, gritty contrast like pushed film",
+   "lut": "tri-x-400-push.png",
+   "effects": {
+    "grain": 0.85,
+    "grainSize": 1.4,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "hp5-plus-400",
+   "name": "HP5 Plus 400",
+   "category": "blackAndWhite",
+   "description": "Strong contrast with deep blacks and bright highlights",
+   "lut": "hp5-plus-400.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "hp5-plus-soft",
+   "name": "HP5 Plus Soft",
+   "category": "blackAndWhite",
+   "description": "Soft, faded blacks with a light, gentle feel",
+   "lut": "hp5-plus-soft.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.2,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "delta-100",
+   "name": "Delta 100",
+   "category": "blackAndWhite",
+   "description": "Smooth, clean tones with fine detail",
+   "lut": "delta-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.7,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "delta-3200",
+   "name": "Delta 3200",
+   "category": "blackAndWhite",
+   "description": "Gritty, contrasty look with lifted blacks",
+   "lut": "delta-3200.png",
+   "effects": {
+    "grain": 0.85,
+    "grainSize": 1.4,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "t-max-400",
+   "name": "T-Max 400",
+   "category": "blackAndWhite",
+   "description": "Crisp, detailed tones with strong contrast",
+   "lut": "t-max-400.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "t-max-3200",
+   "name": "T-Max 3200",
+   "category": "blackAndWhite",
+   "description": "Hazy, lifted blacks with a gritty, moody feel",
+   "lut": "t-max-3200.png",
+   "effects": {
+    "grain": 0.85,
+    "grainSize": 1.4,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "acros-100",
+   "name": "Acros 100",
+   "category": "blackAndWhite",
+   "description": "Deep, smooth tones with rich dark mid-tones",
+   "lut": "acros-100.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.6,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "rollei-retro-80s",
+   "name": "Rollei Retro 80S",
+   "category": "blackAndWhite",
+   "description": "Dramatic contrast with very deep blacks",
+   "lut": "rollei-retro-80s.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "rollei-ortho-25",
+   "name": "Rollei Ortho 25",
+   "category": "blackAndWhite",
+   "description": "Bright and high-contrast with glowing highlights",
+   "lut": "rollei-ortho-25.png",
+   "effects": {
+    "grain": 0.2,
+    "grainSize": 0.6,
+    "halation": 0.0,
+    "bloom": 0.2,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "rollei-ir-400",
+   "name": "Rollei IR 400",
+   "category": "blackAndWhite",
+   "description": "Near-black skies and glowing, bright foliage",
+   "lut": "rollei-ir-400.png",
+   "effects": {
+    "grain": 0.65,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.2,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "kodak-hie",
+   "name": "Kodak HIE",
+   "category": "blackAndWhite",
+   "description": "Bright, hazy tones with a glowing, dreamy feel",
+   "lut": "kodak-hie.png",
+   "effects": {
+    "grain": 0.8,
+    "grainSize": 1.4,
+    "halation": 0.0,
+    "bloom": 0.35,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-667",
+   "name": "Polaroid 667",
+   "category": "blackAndWhite",
+   "description": "Soft, classic instant black and white",
+   "lut": "polaroid-667.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.25,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "polaroid-px100-warm",
+   "name": "PX-100 Warm Tone",
+   "category": "blackAndWhite",
+   "description": "Soft, faded black and white with a warm tint",
+   "lut": "polaroid-px100-warm.png",
+   "effects": {
+    "grain": 0.35,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.25,
+    "vignette": 0.2
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "vision3-250d",
+   "name": "Vision3 250D",
+   "category": "cinema",
+   "description": "Neutral, clean cinema colour with soft highlight roll-off",
+   "lut": "vision3-250d.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.8,
+    "halation": 0.05,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "vision3-500t",
+   "name": "Vision3 500T",
+   "category": "cinema",
+   "description": "Cinematic colour with gentle contrast and soft highlights",
+   "lut": "vision3-500t.png",
+   "effects": {
+    "grain": 0.6,
+    "grainSize": 0.9,
+    "halation": 0.1,
+    "bloom": 0.05,
+    "vignette": 0.0
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "eterna-500t",
+   "name": "Eterna 500T",
+   "category": "cinema",
+   "description": "Warm shadows with muted blues and soft, filmic colour",
+   "lut": "eterna-500t.png",
+   "effects": {
+    "grain": 0.55,
+    "grainSize": 0.9,
+    "halation": 0.1,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "Spectral Film LUT by Jan Lohse, https://github.com/JanLohse/spectral_film_lut, MIT License, Copyright (c) 2026 Jan Lohse. Modified: input adapted to sRGB by sjclijie (grmod-origin-luts), resampled to 33x33x33 for Depth Lens."
+  },
+  {
+   "id": "bleach-bypass",
+   "name": "Bleach Bypass",
+   "category": "cinema",
+   "description": "Muted colour and strong contrast with a gritty feel",
+   "lut": "bleach-bypass.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 1.0,
+    "halation": 0.05,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "teal-and-orange",
+   "name": "Teal and Orange",
+   "category": "cinema",
+   "description": "Teal shadows with warm orange highlights and skin",
+   "lut": "teal-and-orange.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.1,
+    "bloom": 0.1,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "cold-future",
+   "name": "Cold Future",
+   "category": "cinema",
+   "description": "Cool, muted colour with flat, moody contrast",
+   "lut": "cold-future.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.1,
+    "vignette": 0.1
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "aerocolor-iv",
+   "name": "Aerocolor IV",
+   "category": "creative",
+   "description": "Dusty, muted colour with warm shadows and strong contrast",
+   "lut": "aerocolor-iv.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.1
+   },
+   "credit": "Spectral Film LUT by Jan Lohse, https://github.com/JanLohse/spectral_film_lut, MIT License, Copyright (c) 2026 Jan Lohse. Modified: input adapted to sRGB by sjclijie (grmod-origin-luts), resampled to 33x33x33 for Depth Lens."
+  },
+  {
+   "id": "cross-process",
+   "name": "Cross Process",
+   "category": "creative",
+   "description": "Punchy, over-saturated colour with hard contrast",
+   "lut": "cross-process.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 1.0,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.1
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "cross-process-blue",
+   "name": "Cross Process Blue",
+   "category": "creative",
+   "description": "Strong cyan-blue cast with punchy colour",
+   "lut": "cross-process-blue.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 1.1,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.1
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "lomo-x-pro",
+   "name": "Lomo X-Pro",
+   "category": "creative",
+   "description": "Contrasty toy-camera colour with a dark vignette",
+   "lut": "lomo-x-pro.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 1.2,
+    "halation": 0.0,
+    "bloom": 0.1,
+    "vignette": 0.3
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "redscale",
+   "name": "Redscale",
+   "category": "creative",
+   "description": "Deep red-orange glow with strong contrast",
+   "lut": "redscale.png",
+   "effects": {
+    "grain": 0.5,
+    "grainSize": 1.1,
+    "halation": 0.2,
+    "bloom": 0.15,
+    "vignette": 0.25
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "soft-fade",
+   "name": "Soft Fade",
+   "category": "creative",
+   "description": "Soft, slightly faded colour with a gentle, flat contrast",
+   "lut": "soft-fade.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.15,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "fall-colors",
+   "name": "Fall Colors",
+   "category": "creative",
+   "description": "Greens turn golden for warm autumn tones",
+   "lut": "fall-colors.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "crisp-warm",
+   "name": "Crisp Warm",
+   "category": "creative",
+   "description": "Crisp, saturated colour with a warm golden glow",
+   "lut": "crisp-warm.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "crisp-winter",
+   "name": "Crisp Winter",
+   "category": "creative",
+   "description": "Bright, icy-blue tones with pale skin",
+   "lut": "crisp-winter.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "drop-blues",
+   "name": "Drop Blues",
+   "category": "creative",
+   "description": "Drains the blues and keeps other colours",
+   "lut": "drop-blues.png",
+   "effects": {
+    "grain": 0.3,
+    "grainSize": 0.8,
+    "halation": 0.0,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "teal-magenta-gold",
+   "name": "Teal Magenta Gold",
+   "category": "creative",
+   "description": "Hazy, lifted shadows with warm gold highlights",
+   "lut": "teal-magenta-gold.png",
+   "effects": {
+    "grain": 0.4,
+    "grainSize": 0.9,
+    "halation": 0.1,
+    "bloom": 0.0,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "night-movie",
+   "name": "Night Movie",
+   "category": "cinema",
+   "description": "Cinema film with a red glow around lights. Made for nights out.",
+   "lut": "vision3-500t.png",
+   "effects": {
+    "grain": 0.6,
+    "grainSize": 1.0,
+    "halation": 0.8,
+    "bloom": 0.15,
+    "vignette": 0.1
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "soft-mist",
+   "name": "Soft Mist",
+   "category": "creative",
+   "description": "Portra colour through a soft-glow filter: hazy, glowing highlights.",
+   "lut": "portra-400.png",
+   "effects": {
+    "grain": 0.35,
+    "grainSize": 1.0,
+    "halation": 0.05,
+    "bloom": 0.55,
+    "vignette": 0.0
+   },
+   "credit": "RawTherapee Film Simulation Collection (HaldCLUT) by Pat David, Pavlov Dmitry and Michael Ezra, licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Download: https://rawtherapee.com/shared/HaldCLUT.zip. Modified: resampled from a level-12 HaldCLUT to a 33x33x33 .cube for Depth Lens. (CC-BY-SA-4.0)"
+  },
+  {
+   "id": "golden-glow",
+   "name": "Golden Glow",
+   "category": "creative",
+   "description": "Warm Gold film with glowing lights and darker corners.",
+   "lut": "gold-200.png",
+   "effects": {
+    "grain": 0.45,
+    "grainSize": 1.0,
+    "halation": 0.25,
+    "bloom": 0.3,
+    "vignette": 0.2
+   },
+   "credit": "spektrafilm by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0. Modified: input adapted to sRGB and resampled to 65x65x65 by sjclijie (grmod-origin-luts), then resampled to 33x33x33 for Depth Lens. (CC-BY-SA-4.0)"
+  }
+ ]
+}

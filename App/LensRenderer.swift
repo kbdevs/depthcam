@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreImage
 import Foundation
 import ImageIO
 import Metal
@@ -41,6 +42,14 @@ struct LensRenderRequest: Sendable, Equatable {
     var frameCenter = CGPoint(x: 0.5, y: 0.5)
     /// Setting of the lens's mechanical control, -1...1.
     var control = 0.0
+    /// A film preset on the developed photo, or nil for the photo as the iPhone made it.
+    var film: FilmSettings?
+}
+
+struct FilmSettings: Sendable, Equatable {
+    var presetID: String
+    /// 0 is the plain developed photo; 1 is the full preset.
+    var strength: Double
 }
 
 actor LensRenderer {
@@ -53,6 +62,11 @@ actor LensRenderer {
     private var cachedOptics: LensOptics?
     private var sourceTexture: MTLTexture?
     private var sourceID: UUID?
+    private var developedTexture: MTLTexture?
+    private var developedID: UUID?
+    private var imageContext: CIContext?
+    private var lutTextures: [String: MTLTexture] = [:]
+    private var placeholders: (flat: MTLTexture, cube: MTLTexture)?
 
     init() { injectedLibrary = nil }
     init(library: MTLLibrary) { injectedLibrary = library }
@@ -103,7 +117,14 @@ actor LensRenderer {
             throw RenderError.invalidInput
         }
         let gpu = try context()
-        let source = try texture(for: photo, gpu: gpu)
+        // A film preset works on the developed photo's linear light; otherwise the iPhone's photo.
+        let film: (settings: FilmSettings, preset: FilmPreset, developed: DevelopedPhoto)? = request.film.flatMap { settings in
+            guard let preset = FilmPresets.preset(id: settings.presetID), let developed = photo.developed else { return nil }
+            return (settings, preset, developed)
+        }
+        let source = try film.map { try developedTexture(for: photo, developed: $0.developed, gpu: gpu) }
+            ?? texture(for: photo, gpu: gpu)
+        let highlightGain = film?.developed.highlightGain ?? Self.highlightGain
         let system = try opticalSystem(for: lens, control: request.control)
         let geometry = Self.frame(photo: photo, lens: lens, matchFieldOfView: request.matchFieldOfView, center: request.frameCenter)
         let sourceWidth = Double(photo.image.width), sourceHeight = Double(photo.image.height)
@@ -182,7 +203,7 @@ actor LensRenderer {
             depthOriginY: Float(region.minY * Double(depthMap.height) / sourceHeight),
             depthScaleX: Float(sourcePerWorkX * Double(depthMap.width) / sourceWidth),
             depthScaleY: Float(sourcePerWorkY * Double(depthMap.height) / sourceHeight),
-            highlightThreshold: 0.45, highlightGain: Self.highlightGain,
+            highlightThreshold: 0.45, highlightGain: highlightGain,
             maxReach: Float(min(0.12 * Double(max(workWidth, workHeight)), 180)),
             depthMargin: 0.04, anamorphic: anamorphic, pad0: 0, pad1: 0
         )
@@ -335,6 +356,65 @@ actor LensRenderer {
             }
             e.endEncoding()
         }
+        // Film: bloom and halation layers from the bright parts of the finished blur, at quarter
+        // resolution since both are soft.
+        let placeholders = try placeholderTextures(gpu: gpu)
+        var bloomLayer = placeholders.flat, halationLayer = placeholders.flat
+        if let film, film.preset.effects.bloom > 0 || film.preset.effects.halation > 0 {
+            let quarterWidth = max(8, (workWidth + 3) / 4), quarterHeight = max(8, (workHeight + 3) / 4)
+            let bloomA = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
+            let bloomB = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
+            let halationA = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
+            let halationB = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
+            let quarterLong = Float(max(quarterWidth, quarterHeight))
+            // Photos without HDR light top out at white, so their highlights start lower.
+            var bright = highlightGain > 0
+                ? BrightUniforms(highlightGain: highlightGain, bloomLow: 0.3, bloomHigh: 1.0, halationLow: 0.35, halationHigh: 0.9)
+                : BrightUniforms(highlightGain: 0, bloomLow: 0.45, bloomHigh: 2.5, halationLow: 0.6, halationHigh: 2.0)
+            if let e = second.makeComputeCommandEncoder() {
+                e.setTexture(combined, index: 0)
+                e.setTexture(bloomA, index: 1)
+                e.setTexture(halationA, index: 2)
+                e.setBytes(&bright, length: MemoryLayout<BrightUniforms>.stride, index: 0)
+                gpu.dispatch(e, gpu.filmBright, width: quarterWidth, height: quarterHeight)
+                // Bloom spreads wide; halation hugs the light that causes it.
+                for (layer, scratch, reach) in [(bloomA, bloomB, Float(0.035)), (halationA, halationB, Float(0.007))] {
+                    var sigma = max(0.8, quarterLong * reach)
+                    for horizontal: UInt32 in [1, 0] {
+                        var direction = horizontal
+                        e.setTexture(horizontal == 1 ? layer : scratch, index: 0)
+                        e.setTexture(horizontal == 1 ? scratch : layer, index: 1)
+                        e.setBytes(&sigma, length: 4, index: 0)
+                        e.setBytes(&direction, length: 4, index: 1)
+                        gpu.dispatch(e, gpu.glow, width: quarterWidth, height: quarterHeight)
+                    }
+                }
+                e.endEncoding()
+            }
+            bloomLayer = bloomA
+            halationLayer = halationA
+        }
+        var filmUniforms = FilmUniforms.off
+        var colorCube = placeholders.cube
+        if let film {
+            let effects = film.preset.effects
+            let tone = film.developed.tone
+            var cubeSize: UInt32 = 0
+            if let texture = try colorCubeTexture(for: film.preset, gpu: gpu) {
+                colorCube = texture
+                cubeSize = UInt32(texture.width)
+            }
+            filmUniforms = FilmUniforms(
+                mode: 1, lutSize: cubeSize, mono: film.preset.isMonochrome ? 1 : 0, seed: 7,
+                strength: Float(min(max(film.settings.strength, 0), 1)),
+                grain: Float(effects.grain),
+                // Grain clumps keep the same size relative to the picture at every resolution.
+                grainCell: Float(Double(max(outWidth, outHeight)) * effects.grainSize / 1600),
+                halation: Float(effects.halation), bloom: Float(effects.bloom), vignette: Float(effects.vignette),
+                contrastShadows: Float(tone.contrastShadows), contrastHighlights: Float(tone.contrastHighlights),
+                saturation: Float(tone.saturation), knee: Float(tone.knee), pad0: 0, pad1: 0
+            )
+        }
         let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: outWidth, height: outHeight, mipmapped: false)
         outputDescriptor.usage = [.shaderWrite, .shaderRead]
         outputDescriptor.storageMode = .shared
@@ -353,7 +433,7 @@ actor LensRenderer {
             workPixelsPerOutput: Float(cropHalfDiagonal / outHalfDiagonal / sourcePerWorkX),
             glare: Float(lens.character?.glare ?? 0), glareLevel: 0.16,
             lutMaxField: Float(LensOptics.lutMaxField), glowStrength: useGlow ? 1 : 0,
-            highlightGain: Self.highlightGain, pad1: 0, pad2: 0
+            highlightGain: highlightGain, pad1: 0, pad2: 0
         )
         if let e = second.makeComputeCommandEncoder() {
             e.setTexture(source, index: 0)
@@ -363,8 +443,12 @@ actor LensRenderer {
             e.setTexture(output, index: 4)
             e.setTexture(hdr, index: 5)
             e.setTexture(frontSmooth, index: 6)
+            e.setTexture(bloomLayer, index: 7)
+            e.setTexture(halationLayer, index: 8)
+            e.setTexture(colorCube, index: 9)
             e.setBytes(&composite, length: MemoryLayout<CompositeUniforms>.stride, index: 0)
             e.setBytes(optics.lut, length: optics.lut.count * MemoryLayout<SIMD4<Float>>.stride, index: 1)
+            e.setBytes(&filmUniforms, length: MemoryLayout<FilmUniforms>.stride, index: 2)
             gpu.dispatch(e, gpu.composite, width: outWidth, height: outHeight)
             e.endEncoding()
         }
@@ -434,6 +518,88 @@ actor LensRenderer {
         return texture
     }
 
+    /// Renders the developed photo's linear light into a half-float texture the size of the
+    /// processed photo, so both line up pixel for pixel with the depth map.
+    private func developedTexture(for photo: LensPhoto, developed: DevelopedPhoto, gpu: LensGPU) throws -> MTLTexture {
+        if photo.id == developedID, let developedTexture { return developedTexture }
+        developedTexture = nil
+        let width = photo.image.width, height = photo.image.height
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: width, height: height, mipmapped: false)
+        descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]
+        descriptor.storageMode = .private
+        guard let texture = gpu.device.makeTexture(descriptor: descriptor),
+              let space = CGColorSpace(name: CGColorSpace.extendedLinearSRGB),
+              let commandBuffer = gpu.queue.makeCommandBuffer() else { throw LensGPU.GPUError.unavailable }
+        let context = imageContext ?? CIContext(mtlCommandQueue: gpu.queue, options: [
+            .workingColorSpace: space, .workingFormat: CIFormat.RGBAh, .cacheIntermediates: false
+        ])
+        imageContext = context
+        let extent = developed.image.extent
+        let image = developed.image
+            .transformed(by: CGAffineTransform(translationX: -extent.minX, y: -extent.minY))
+            .transformed(by: CGAffineTransform(scaleX: CGFloat(width) / extent.width, y: CGFloat(height) / extent.height))
+        let destination = CIRenderDestination(mtlTexture: texture, commandBuffer: commandBuffer)
+        destination.colorSpace = space
+        // Core Image counts rows from the bottom; Metal textures from the top.
+        destination.isFlipped = true
+        try context.startTask(toRender: image, to: destination)
+        commandBuffer.commit()
+        commandBuffer.waitUntilCompleted()
+        guard commandBuffer.status == .completed else { throw LensGPU.GPUError.failed }
+        developedTexture = texture
+        developedID = photo.id
+        return texture
+    }
+
+    private func colorCubeTexture(for preset: FilmPreset, gpu: LensGPU) throws -> MTLTexture? {
+        guard let name = preset.lut else { return nil }
+        if let texture = lutTextures[name] { return texture }
+        guard let cube = FilmPresets.cube(for: preset) else { return nil }
+        let texture = try Self.cubeTexture(size: cube.size, values: cube.values, device: gpu.device)
+        if lutTextures.count > 16 { lutTextures.removeAll() }
+        lutTextures[name] = texture
+        return texture
+    }
+
+    private static func cubeTexture(size: Int, values: [SIMD3<Float>], device: MTLDevice) throws -> MTLTexture {
+        let descriptor = MTLTextureDescriptor()
+        descriptor.textureType = .type3D
+        descriptor.pixelFormat = .rgba16Float
+        descriptor.width = size
+        descriptor.height = size
+        descriptor.depth = size
+        descriptor.usage = .shaderRead
+        descriptor.storageMode = .shared
+        guard let texture = device.makeTexture(descriptor: descriptor) else { throw LensGPU.GPUError.unavailable }
+        var halves = [Float16](repeating: 1, count: values.count * 4)
+        for (index, value) in values.enumerated() {
+            halves[index * 4] = Float16(value.x)
+            halves[index * 4 + 1] = Float16(value.y)
+            halves[index * 4 + 2] = Float16(value.z)
+        }
+        halves.withUnsafeBytes { bytes in
+            texture.replace(region: MTLRegionMake3D(0, 0, 0, size, size, size), mipmapLevel: 0, slice: 0,
+                            withBytes: bytes.baseAddress!, bytesPerRow: size * 8, bytesPerImage: size * size * 8)
+        }
+        return texture
+    }
+
+    /// Stand-ins bound when there is no bloom, halation or colour table.
+    private func placeholderTextures(gpu: LensGPU) throws -> (flat: MTLTexture, cube: MTLTexture) {
+        if let placeholders { return placeholders }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: 1, height: 1, mipmapped: false)
+        descriptor.usage = .shaderRead
+        descriptor.storageMode = .shared
+        guard let flat = gpu.device.makeTexture(descriptor: descriptor) else { throw LensGPU.GPUError.unavailable }
+        var zero = [Float16](repeating: 0, count: 4)
+        zero.withUnsafeMutableBytes { flat.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: 8) }
+        var identity: [SIMD3<Float>] = []
+        for b in 0..<2 { for g in 0..<2 { for r in 0..<2 { identity.append(SIMD3(Float(r), Float(g), Float(b))) } } }
+        let made = (flat: flat, cube: try Self.cubeTexture(size: 2, values: identity, device: gpu.device))
+        placeholders = made
+        return made
+    }
+
     /// Range of object vergence (1/m) in the visible part of the scene, ignoring outliers.
     static func sceneVergence(depthMap: DepthMap, region: CGRect, metricScale: Double) -> ClosedRange<Double> {
         var values: [Double] = []
@@ -499,6 +665,42 @@ struct RenderUniforms {
     var anamorphic: Float
     var pad0: Float
     var pad1: Float
+}
+
+/// Matches `BrightUniforms` in LensKernel.metal.
+struct BrightUniforms {
+    var highlightGain: Float
+    var bloomLow: Float
+    var bloomHigh: Float
+    var halationLow: Float
+    var halationHigh: Float
+    var pad0: Float = 0
+    var pad1: Float = 0
+    var pad2: Float = 0
+}
+
+/// Matches `FilmUniforms` in LensKernel.metal.
+struct FilmUniforms {
+    var mode: UInt32
+    var lutSize: UInt32
+    var mono: UInt32
+    var seed: UInt32
+    var strength: Float
+    var grain: Float
+    var grainCell: Float
+    var halation: Float
+    var bloom: Float
+    var vignette: Float
+    var contrastShadows: Float
+    var contrastHighlights: Float
+    var saturation: Float
+    var knee: Float
+    var pad0: Float
+    var pad1: Float
+
+    static let off = FilmUniforms(mode: 0, lutSize: 0, mono: 0, seed: 0, strength: 0, grain: 0, grainCell: 1,
+                                  halation: 0, bloom: 0, vignette: 0, contrastShadows: 1, contrastHighlights: 1,
+                                  saturation: 1, knee: 1, pad0: 0, pad1: 0)
 }
 
 struct CompositeUniforms {

@@ -4,22 +4,55 @@ Depth Lens makes an iPhone photo look as if it was taken through a specific real
 
 ## Use it
 
-Open a photo, take one, or try the example. The app focuses on the main subject by itself (Vision's subject detection, then saliency, then the nearest part of the depth map); tap anything else to make it the sharp spot. Hold the compare button on the photo to see the original.
+Open a photo, take one, or try the example. The app focuses on the main subject by itself (Vision's subject detection, then saliency, then the nearest part of the depth map); tap anything else to make it the sharp spot, or drag to move the focus. Touch and hold anywhere on the photo to see the original until you let go.
+
+**Take a photo** opens Depth Lens's own camera. It shoots Apple ProRAW together with the iPhone's processed HEIC (a yellow RAW badge shows when it does), with buttons for each of the phone's cameras (0.5×, 1×, telephoto) and tap to focus. Camera switching follows only the zoom buttons, so the raw file always has the framing the viewfinder showed. Photos picked from the library use their RAW file when they have one (ProRAW, or RAW+JPEG).
 
 Pick a **look**: Portrait, Natural, Dreamy, Swirl, Night lights, Silky, Soft glow, Movie, Vintage or Melt. Each look is one real lens from the catalogue (see `App/LensLooks.swift`), shown with a sample rendered through it. **All lenses** opens the full catalogue of 50, grouped by type and searchable, each with the same sample rendered through that lens. **Background blur** is an aperture dial: the lens's own third stops from f/16 (Less) to wide open (More), with the f-number shown beside it and a haptic click at each stop. Lenses with a soft-focus or defocus control get a second slider. When everything in a photo is far away (less than 0.12 dioptres of depth), a tip explains that there is little to blur.
 
-The editor is styled like a camera and fits on one screen in portrait: a yellow focus box that clicks when you tap, a light tap when the depth map is ready, a shutter click and blink when you save, and a success or error tap when saving finishes.
+Switch the row of cards from **Lens** to **Film** to pick a film preset. **iPhone** keeps the photo as the iPhone processed it. Every other preset starts from the photo with the iPhone's processing taken off (see [Film presets](#film-presets)), then adds a film's colour and the effects that go with it: grain, red halation around lights, soft bloom and darker corners. **Natural** is that unprocessed photo with nothing added. The cards show your own photo through each preset; **All film** opens all 70, grouped as colour, slide, black and white, instant, cinema and creative, with credits and licences at the bottom. **Strength** blends from Natural (0 %) to the full preset. The lens blur and the film work together: the lens renders the light, then the film develops it.
+
+The editor is styled like a camera and fits on one screen in portrait: a yellow focus box that clicks when you tap, a light tap when the depth map is ready, a shutter click and blink when you save, and a success or error tap when saving finishes. After saving, the button reads Saved; tapping it opens the Photos app (through its `photos-redirect://` link, since Photos has no public link to a single photo), where the new photo is the latest in the library. Under the cards there are no captions: each look's description is in its accessibility hint and in the catalogues.
 
 The menu holds **Zoom like the real lens**, which crops the photo to the lens's field of view, so an 85 mm lens shows what an 85 mm lens would; with it on you can drag the lens's view around the photo. Off, the default, keeps the photo's framing and the lens behaves as if it covered a larger format. The menu also shows the depth map and a short How it works page.
 
 Subjects closer than a lens's own minimum focus distance still come into focus, as with an extension tube, down to 2.5 focal lengths.
 
-"Real lens" under the look opens the lens profile: the cross-section traced from the patent, a bokeh chart across the frame and through depth, corner falloff and distortion, and the patent source.
+"About this lens" in the ⋯ menu opens the lens profile: the cross-section traced from the patent, a bokeh chart across the frame and through depth, corner falloff and distortion, and the patent source.
 
 `Scripts/LookThumbs.swift` renders the look samples and the welcome screen's before/after image from a synthetic scene; run it with a fourth argument `lenses` for the 50 lens previews. Copy the results into `App/Looks/`.
 
 ```bash
-mkdir -p .work/looks && xcrun -sdk macosx metal -O3 -o .work/lens.metallib App/LensKernel.metal && swiftc -O -parse-as-library -o .work/look-thumbs App/LensCatalog.swift App/OpticalSystem.swift App/PSFBaker.swift App/LensRenderer.swift App/ImageDecoder.swift App/DepthEstimator.swift Scripts/LookThumbs.swift && .work/look-thumbs App/LensCatalog.json .work/lens.metallib .work/looks && .work/look-thumbs App/LensCatalog.json .work/lens.metallib .work/looks lenses
+mkdir -p .work/looks && xcrun -sdk macosx metal -O3 -o .work/lens.metallib App/LensKernel.metal && swiftc -O -parse-as-library -o .work/look-thumbs App/LensCatalog.swift App/OpticalSystem.swift App/PSFBaker.swift App/LensRenderer.swift App/ImageDecoder.swift App/DepthEstimator.swift App/FilmPresets.swift Scripts/LookThumbs.swift && .work/look-thumbs App/LensCatalog.json .work/lens.metallib .work/looks && .work/look-thumbs App/LensCatalog.json .work/lens.metallib .work/looks lenses
+```
+
+## Film presets
+
+A preset is a film colour table plus effects. To give it something to work on, the app first **develops** the photo into linear light without the iPhone's processing, as far as the file allows:
+
+- **RAW and ProRAW** are developed neutrally with Core Image's `CIRAWFilter`: no tone curve (boost 0), no local tone mapping, no sharpening, gamut mapping off and extended range kept, so highlights stay above white. This removes the iPhone's processing completely, apart from the multi-frame noise reduction that is part of ProRAW itself.
+- **HEIC and JPEG** are expanded with the photo's HDR gain map where it has one (`expandToHDR`), which gives back the highlight range the iPhone compressed. The local tone mapping, sharpening and noise reduction are baked into these pixels, so a gentler develop curve softens them but cannot remove them. Photos without a gain map get the renderer's usual guess at clipped highlights.
+
+The developed photo's exposure is matched to the iPhone's version by median brightness, so a preset changes the photo's character rather than its exposure. The lens renders this linear light as usual (bokeh from real HDR highlights is brighter than from the iPhone's clipped ones). Then, on the GPU in the final composite (`filmFinish` in `App/LensKernel.metal`): bloom and halation from a quarter-resolution bright pass of the blurred picture, the vignette, a develop curve (a contrast slope around middle grey and a soft highlight shoulder; steeper for raw light), the preset's 33³ colour table, and grain whose clump size is fixed relative to the picture, so the preview and the full-size export match. The preset cards are rendered on the CPU from a small copy of the developed photo, through the same curve and table.
+
+The colour tables come from openly licensed film simulations, and `Presets/CREDITS.md` lists each one's source:
+
+- 61 from the RawTherapee Film Simulation Collection by Pat David, Pavlov Dmitry and Michael Ezra (CC BY-SA 4.0).
+- 4 from spektrafilm by Andrea Volpato (CC BY-SA 4.0), adapted to sRGB input by sjclijie.
+- 2 from Spectral Film LUT by Jan Lohse (MIT).
+
+Licence texts are in `Presets/LICENSES/`. The tables keep their licences; the app code and photos made with it are not covered by them. The names, descriptions and effect settings are Depth Lens's own, and `Scripts/preset_extras.json` adds three presets that reuse a table with stronger effects (Night Movie, Soft Mist, Golden Glow). Film names describe the stock each preset imitates; Depth Lens isn't affiliated with any film maker.
+
+To rebuild `Presets/` from a folder of curated `.cube` files and their `manifest.json` (fields as in `Presets/presets.json`, plus `input`, `license` and `attribution`):
+
+```bash
+python3 -I Scripts/build_presets.py path/to/manifest.json Presets --extras Scripts/preset_extras.json --featured portra-400,gold-200,ektar-100,pro-400h,kodachrome-64,velvia-50,night-movie,soft-mist,vision3-250d,polaroid-669,tri-x-400,lomo-x-pro
+```
+
+`Scripts/AppIcon.swift` draws the app icon: a flower in sharp focus inside the editor's yellow focus box, with night lights melting into bokeh behind it. It writes the icon, its dark-mode copy and a grayscale version for tinted home screens into the asset catalog, plus a preview at home-screen sizes in `.work/app-icon-preview.png`:
+
+```bash
+swiftc -O -parse-as-library -o .work/app-icon Scripts/AppIcon.swift && .work/app-icon App/Assets.xcassets/AppIcon.appiconset
 ```
 
 ## Check every screen

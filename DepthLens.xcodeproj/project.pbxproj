@@ -7,11 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		059511C11D4574A886553B90 /* Presets in Resources */ = {isa = PBXBuildFile; fileRef = 7A75F0C467799FF99A18A28C /* Presets */; };
+		0598D36EBBFE77AE02E8F641 /* FilmPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51418B51AE1A90879907536D /* FilmPresets.swift */; };
 		1BFD5A08F325B04D24AFDAB3 /* lens-fujifilm-xf-56-f1.2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 19111B458F7D4693B66E4D94 /* lens-fujifilm-xf-56-f1.2.jpg */; };
 		1E2A464BAD541C515B1FCD7D /* lens-nikon-nikkor-50-f1.2-ais.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0356BDC26757E9C385A70376 /* lens-nikon-nikkor-50-f1.2-ais.jpg */; };
 		2127D156FB5860CC34101999 /* lens-sigma-35-f1.4-art.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 294C716C3F67E98B4474E260 /* lens-sigma-35-f1.4-art.jpg */; };
 		212ADD2CA4C54074E3C3846D /* lens-laowa-argus-45-f0.95.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F91F94F86533E9AC9A57761C /* lens-laowa-argus-45-f0.95.jpg */; };
-		2244CD5FEF24BFEC8FA4CE3D /* PhotoCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA27B28A572CF75E410A1D7 /* PhotoCamera.swift */; };
 		226A88347728E784A649167F /* lens-zeiss-distagon-35-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2F42840EA891DD0CA59177F2 /* lens-zeiss-distagon-35-f1.4.jpg */; };
 		22B4CA2AE69D76F28887BCF4 /* lens-zeiss-sonnar-50-f1.5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 18DF1D90558E4A1D07FC0875 /* lens-zeiss-sonnar-50-f1.5.jpg */; };
 		28AE778C7367834A31DE92CE /* lens-leica-summarex-85-f1.5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 02D9437304C962A9FE8896A2 /* lens-leica-summarex-85-f1.5.jpg */; };
@@ -56,6 +57,7 @@
 		9378BEE347F8A625960F2ACB /* lens-fujifilm-gf-110-f2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 083FCE97B4F0A0191C8C10E5 /* lens-fujifilm-gf-110-f2.jpg */; };
 		94C9ECE2B77A976F8E2E3309 /* lens-sony-fe-135-f1.8-gm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BE0183877F51CAEC879A4D29 /* lens-sony-fe-135-f1.8-gm.jpg */; };
 		9604ADA9D75F4967F4A1E496 /* lens-canon-50-f1.2-ltm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 229973769348B7CB11190F3F /* lens-canon-50-f1.2-ltm.jpg */; };
+		9B5AD50BD56C63344D1AB55B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4CCDC5F96F0AD5954C70BB0A /* Assets.xcassets */; };
 		A20F2B99085C0E4E76D9A644 /* lens-ricoh-gr-18.3-f2.8.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CE380F6729F24DB7F663B205 /* lens-ricoh-gr-18.3-f2.8.jpg */; };
 		A27CD626A3A537C00BC754B4 /* lens-leica-summilux-28-f1.7.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F53E844AE21594053CB6BB74 /* lens-leica-summilux-28-f1.7.jpg */; };
 		A51619793EA972F552A0D095 /* PSFBaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8B298C63A4826EE58D1842 /* PSFBaker.swift */; };
@@ -64,6 +66,7 @@
 		B3B1EB70E8D93C181071D564 /* lens-minolta-md-rokkor-50-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F3F8870414F99D252043C603 /* lens-minolta-md-rokkor-50-f1.4.jpg */; };
 		B6B586E3E2EA54388A6189D7 /* DepthLensQATests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63B8EC0C872C78E69AB44B51 /* DepthLensQATests.swift */; };
 		B6E2D2046CFB11C5B2828551 /* OpticalSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42AF719153A22442D0900D /* OpticalSystem.swift */; };
+		B9091F0992B9A48EF0E65642 /* ProCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59C9A629DE01DADAA4418E5 /* ProCamera.swift */; };
 		BB830F524BC782B9331E1B96 /* lens-cooke-speed-panchro-75-f2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 63C496A8A5F9D61007FDD3D9 /* lens-cooke-speed-panchro-75-f2.jpg */; };
 		BC6F97F616DE8A965639EAED /* Example-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2C11904CD284E43E2D3A1AD3 /* Example-LICENSE.txt */; };
 		C16F50CF2DC9430083EB0033 /* look-melt.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 86163D5524D1C71A8E1F280F /* look-melt.jpg */; };
@@ -113,7 +116,6 @@
 		18DF1D90558E4A1D07FC0875 /* lens-zeiss-sonnar-50-f1.5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-zeiss-sonnar-50-f1.5.jpg"; sourceTree = "<group>"; };
 		19111B458F7D4693B66E4D94 /* lens-fujifilm-xf-56-f1.2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-fujifilm-xf-56-f1.2.jpg"; sourceTree = "<group>"; };
 		1A42AF719153A22442D0900D /* OpticalSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpticalSystem.swift; sourceTree = "<group>"; };
-		1CA27B28A572CF75E410A1D7 /* PhotoCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCamera.swift; sourceTree = "<group>"; };
 		1F5B90AFF45E5F5DB24DA3C4 /* lens-fujifilm-x100v-23-f2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-fujifilm-x100v-23-f2.jpg"; sourceTree = "<group>"; };
 		223A7361174A8930D0D219DE /* lens-zeiss-biogon-21-f4.5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-zeiss-biogon-21-f4.5.jpg"; sourceTree = "<group>"; };
 		229973769348B7CB11190F3F /* lens-canon-50-f1.2-ltm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-canon-50-f1.2-ltm.jpg"; sourceTree = "<group>"; };
@@ -127,6 +129,8 @@
 		33B3C163AD3B7545D0EEC058 /* lens-canon-rf-50-f1.2l.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-canon-rf-50-f1.2l.jpg"; sourceTree = "<group>"; };
 		361E574BB7CD60E7DCCC1BEE /* SubjectFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectFinder.swift; sourceTree = "<group>"; };
 		3AD83BF1917A5EDDE74D51CC /* lens-canon-50-f0.95.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-canon-50-f0.95.jpg"; sourceTree = "<group>"; };
+		4CCDC5F96F0AD5954C70BB0A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		51418B51AE1A90879907536D /* FilmPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmPresets.swift; sourceTree = "<group>"; };
 		52232218FCE9FD9860D331CE /* lens-voigtlander-nokton-50-f1.5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-voigtlander-nokton-50-f1.5.jpg"; sourceTree = "<group>"; };
 		559F51F009994C0BC158F40A /* lens-leica-summilux-35-f1.4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-leica-summilux-35-f1.4.jpg"; sourceTree = "<group>"; };
 		5BEAB6E73579CF2E6A05AF4B /* lens-leica-summicron-50-f2-rigid.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-leica-summicron-50-f2-rigid.jpg"; sourceTree = "<group>"; };
@@ -139,6 +143,7 @@
 		7145D231F84E289D08D105BB /* DepthLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DepthLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		74A8BFC2A160F9E8449A01B3 /* look-vintage.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "look-vintage.jpg"; sourceTree = "<group>"; };
 		781B939055534D7EC442D379 /* lens-lomography-petzval-85-f2.2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-lomography-petzval-85-f2.2.jpg"; sourceTree = "<group>"; };
+		7A75F0C467799FF99A18A28C /* Presets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Presets; sourceTree = SOURCE_ROOT; };
 		7E7942621225C35F79014208 /* lens-canon-rf-85-f1.2l.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-canon-rf-85-f1.2l.jpg"; sourceTree = "<group>"; };
 		803EA1A8E64B579244C638DC /* LICENSE_MODEL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE_MODEL.txt; sourceTree = "<group>"; };
 		807A9D918E5B22DB5C6FA50B /* lens-nikon-z-58-f0.95-noct.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-nikon-z-58-f0.95-noct.jpg"; sourceTree = "<group>"; };
@@ -175,6 +180,7 @@
 		DC778C3ACC718D9380C78F33 /* lens-nikon-105-f1.4e.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-nikon-105-f1.4e.jpg"; sourceTree = "<group>"; };
 		E2EB009283FB4ABC32753613 /* DepthLensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthLensView.swift; sourceTree = "<group>"; };
 		E474872751BE85F0E433B620 /* lens-sigma-50-f1.4-art.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-sigma-50-f1.4-art.jpg"; sourceTree = "<group>"; };
+		E59C9A629DE01DADAA4418E5 /* ProCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProCamera.swift; sourceTree = "<group>"; };
 		F2281728C9600440EDD2D550 /* lens-zeiss-otus-ml-85-f1.4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-zeiss-otus-ml-85-f1.4.jpg"; sourceTree = "<group>"; };
 		F3F8870414F99D252043C603 /* lens-minolta-md-rokkor-50-f1.4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-minolta-md-rokkor-50-f1.4.jpg"; sourceTree = "<group>"; };
 		F4C52E3EC5A0508597F1E045 /* lens-helios-44-2-58-f2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-helios-44-2-58-f2.jpg"; sourceTree = "<group>"; };
@@ -190,12 +196,14 @@
 		586D8F4538641603B8F033E8 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				4CCDC5F96F0AD5954C70BB0A /* Assets.xcassets */,
 				DA5922ABAF214918863B7202 /* DepthEstimator.swift */,
 				6E691E0DEC03971D436396AF /* DepthLensApp.swift */,
 				AC14B89AF333E2F950A2CE73 /* DepthLensModel.swift */,
 				E2EB009283FB4ABC32753613 /* DepthLensView.swift */,
 				2C11904CD284E43E2D3A1AD3 /* Example-LICENSE.txt */,
 				FE24ED90DE5F7451FE157FE8 /* Example.jpg */,
+				51418B51AE1A90879907536D /* FilmPresets.swift */,
 				F82A0E1115DF29BF78FBA318 /* ImageDecoder.swift */,
 				CC7A66452509E1280EB81478 /* LensCatalog.json */,
 				81295A3D0F9537304DCD79C8 /* LensCatalog.swift */,
@@ -204,7 +212,7 @@
 				0766DABB01BDAF5E92295C27 /* LensProfileView.swift */,
 				674DC6BF4B60925F6D13AF81 /* LensRenderer.swift */,
 				1A42AF719153A22442D0900D /* OpticalSystem.swift */,
-				1CA27B28A572CF75E410A1D7 /* PhotoCamera.swift */,
+				E59C9A629DE01DADAA4418E5 /* ProCamera.swift */,
 				9C8B298C63A4826EE58D1842 /* PSFBaker.swift */,
 				361E574BB7CD60E7DCCC1BEE /* SubjectFinder.swift */,
 				FE7677898890FB6A53669ED7 /* Looks */,
@@ -232,6 +240,7 @@
 		64C0094D2D1EB951A508231E = {
 			isa = PBXGroup;
 			children = (
+				7A75F0C467799FF99A18A28C /* Presets */,
 				586D8F4538641603B8F033E8 /* App */,
 				613790CAAB96761A1ED05B0A /* Model */,
 				64669B9AB4651F6D447F9DC3 /* UITests */,
@@ -400,10 +409,12 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B5AD50BD56C63344D1AB55B /* Assets.xcassets in Resources */,
 				BC6F97F616DE8A965639EAED /* Example-LICENSE.txt in Resources */,
 				2B1BFF588FDF682793D47E28 /* Example.jpg in Resources */,
 				C54B7EB06E54292E6F2A9F8E /* LICENSE_MODEL.txt in Resources */,
 				2CE01BD2C663DDFDE5287A91 /* LensCatalog.json in Resources */,
+				059511C11D4574A886553B90 /* Presets in Resources */,
 				436285545B4D5B369BDD8788 /* hero.jpg in Resources */,
 				68D77E08322166DAF4CE4885 /* lens-canon-50-f0.95.jpg in Resources */,
 				9604ADA9D75F4967F4A1E496 /* lens-canon-50-f1.2-ltm.jpg in Resources */,
@@ -480,6 +491,7 @@
 				CB07498D75FE9CDB27DE4F7E /* DepthLensModel.swift in Sources */,
 				E548A953146DEFEABDC03B5E /* DepthLensView.swift in Sources */,
 				7860D8D829995147DEBE8C02 /* DepthPro2.mlpackage in Sources */,
+				0598D36EBBFE77AE02E8F641 /* FilmPresets.swift in Sources */,
 				FA9AADB9D019283CFB7987B8 /* ImageDecoder.swift in Sources */,
 				71E680C86DB2F82B0AEDF072 /* LensCatalog.swift in Sources */,
 				933089992A8741B68FC9701E /* LensKernel.metal in Sources */,
@@ -488,7 +500,7 @@
 				77CC07FF4263BB350B1DF127 /* LensRenderer.swift in Sources */,
 				B6E2D2046CFB11C5B2828551 /* OpticalSystem.swift in Sources */,
 				A51619793EA972F552A0D095 /* PSFBaker.swift in Sources */,
-				2244CD5FEF24BFEC8FA4CE3D /* PhotoCamera.swift in Sources */,
+				B9091F0992B9A48EF0E65642 /* ProCamera.swift in Sources */,
 				60C7616136DF6652781186EE /* SubjectFinder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

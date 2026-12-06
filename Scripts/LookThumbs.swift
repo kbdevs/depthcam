@@ -37,7 +37,7 @@ struct LookThumbs {
 
         let scene = makeScene()
         let depth = makeDepth()
-        let photo = LensPhoto(image: scene, focalLength35mm: 35, aperture: nil)
+        let photo = LensPhoto(image: scene, focalLength35mm: 35, aperture: nil, developed: nil)
         guard let device = MTLCreateSystemDefaultDevice() else { fatalError("no Metal") }
         let renderer = LensRenderer(library: try device.makeLibrary(URL: URL(fileURLWithPath: a[2])))
         let focus = CGPoint(x: flowerCenter.x / Double(width), y: flowerCenter.y / Double(height))

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "night-movie",
+    "name": "Night Movie",
+    "category": "cinema",
+    "description": "Cinema film with a red glow around lights. Made for nights out.",
+    "lutFrom": "vision3-500t",
+    "effects": {"grain": 0.6, "grainSize": 1.0, "halation": 0.8, "bloom": 0.15, "vignette": 0.1}
+  },
+  {
+    "id": "soft-mist",
+    "name": "Soft Mist",
+    "category": "creative",
+    "description": "Portra colour through a soft-glow filter: hazy, glowing highlights.",
+    "lutFrom": "portra-400",
+    "effects": {"grain": 0.35, "grainSize": 1.0, "halation": 0.05, "bloom": 0.55, "vignette": 0.0}
+  },
+  {
+    "id": "golden-glow",
+    "name": "Golden Glow",
+    "category": "creative",
+    "description": "Warm Gold film with glowing lights and darker corners.",
+    "lutFrom": "gold-200",
+    "effects": {"grain": 0.45, "grainSize": 1.0, "halation": 0.25, "bloom": 0.3, "vignette": 0.2}
+  }
+]

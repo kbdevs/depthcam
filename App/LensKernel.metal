@@ -709,6 +709,13 @@ kernel void lensGlow(texture2d<half, access::read> input [[texture(0)]],
     output.write(half4(half3(sum / total), 1.0h), gid);
 }
 
+// Guesses the light a clipped highlight really had, so bokeh from it stays bright.
+static float3 liftHighlights(float3 c, float gain) {
+    float peak = max(c.r, max(c.g, c.b));
+    float s = smoothstep(0.78, 1.0, peak);
+    return c * (1.0 + gain * s * s * s);
+}
+
 // Builds the HDR working image: sRGB decode and highlight expansion.
 kernel void lensExpand(texture2d<half, access::sample> source [[texture(0)]],
                        texture2d<half, access::write> output [[texture(1)]],
@@ -726,10 +733,7 @@ kernel void lensExpand(texture2d<half, access::sample> source [[texture(0)]],
     for (int ty = 0; ty < taps; ++ty) {
         for (int tx = 0; tx < taps; ++tx) {
             float2 uv = origin + (float2(tx, ty) + 0.5) / float(taps) * cell;
-            float3 c = float3(source.sample(kLinearNoMip, uv).rgb);
-            float peak = max(c.r, max(c.g, c.b));
-            float s = smoothstep(0.78, 1.0, peak);
-            sum += c * (1.0 + u.highlightGain * s * s * s);
+            sum += liftHighlights(float3(source.sample(kLinearNoMip, uv).rgb), u.highlightGain);
         }
     }
     output.write(half4(half3(sum / float(taps * taps)), 1.0h), gid);
@@ -784,6 +788,158 @@ static float srgbEncode(float v) {
     return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1.0 / 2.4) - 0.055;
 }
 
+// MARK: - Film presets
+
+struct FilmUniforms {
+    uint mode;                // 0: the photo as the iPhone made it; 1: developed, with a film preset
+    uint lutSize;             // edge of the colour table; 0 when the preset has none
+    uint mono;                // black-and-white film: grain without colour
+    uint seed;
+    float strength;           // how much of the preset's colour and effects to apply
+    float grain;              // 0...1
+    float grainCell;          // grain clump size in output pixels
+    float halation;           // 0...1, red glow around bright lights
+    float bloom;              // 0...1, soft glow of highlights
+    float vignette;           // 0...1, darker corners
+    float contrastShadows;    // tone curve slope below middle grey, in stops per stop
+    float contrastHighlights; // tone curve slope above middle grey
+    float saturation;
+    float knee;               // stops above middle grey where highlights start to roll off
+    float pad0;
+    float pad1;
+};
+
+constexpr sampler kLut(coord::normalized, address::clamp_to_edge, filter::linear);
+
+// Develops scene light into a picture: saturation, a contrast curve around middle grey, and a
+// soft shoulder that rolls highlights off into white the way film does instead of clipping.
+static float3 filmTone(float3 c, constant FilmUniforms &f) {
+    const float3 lw = float3(0.2126, 0.7152, 0.0722);
+    float luma = dot(c, lw);
+    c = luma + (c - luma) * f.saturation;
+    // Colours outside the output gamut fade toward grey rather than clipping one channel.
+    float low = min(c.r, min(c.g, c.b));
+    if (low < 0.0) {
+        float l = max(luma, 1e-5);
+        c = l + (c - l) * (l / max(l - low, 1e-5));
+    }
+    const float white = 2.4739312; // log2(1 / 0.18): display white, in stops above middle grey
+    float knee = min(f.knee, white - 0.25);
+    float3 result;
+    for (int i = 0; i < 3; ++i) {
+        float x = log2(max(c[i], 1e-6) / 0.18);
+        x *= x < 0.0 ? f.contrastShadows : f.contrastHighlights;
+        if (x > knee) x = knee + (white - knee) * precise::tanh((x - knee) / (white - knee));
+        result[i] = 0.18 * exp2(x);
+    }
+    return result;
+}
+
+static uint grainHash(uint x, uint y, uint s) {
+    uint h = (x * 0x8da6b343u) ^ (y * 0xd8163841u) ^ (s * 0xcb1ab31fu);
+    h ^= h >> 15; h *= 0x2c1b3c6du;
+    h ^= h >> 12; h *= 0x297a2d39u;
+    h ^= h >> 15;
+    return h;
+}
+
+static float grainValue(int2 cell, uint seed) {
+    return float(grainHash(uint(cell.x), uint(cell.y), seed) & 0xffffffu) / 16777216.0 - 0.5;
+}
+
+static float valueNoise(float2 q, uint seed) {
+    float2 i = floor(q);
+    float2 f = q - i;
+    float2 u = f * f * (3.0 - 2.0 * f);
+    int2 c0 = int2(i);
+    float a = grainValue(c0, seed);
+    float b = grainValue(c0 + int2(1, 0), seed);
+    float d = grainValue(c0 + int2(0, 1), seed);
+    float e = grainValue(c0 + int2(1, 1), seed);
+    return mix(mix(a, b, u.x), mix(d, e, u.x), u.y);
+}
+
+// Film grain: clumps of about one cell, plus finer ones, scaled to unit standard deviation.
+static float grainField(float2 q, uint seed) {
+    return (valueNoise(q, seed) + 0.5 * valueNoise(q * 2.07 + float2(13.7, 41.3), seed + 101u)) * 4.2;
+}
+
+static float3 filmFinish(float3 light, float2 p, uint2 gid, float2 uvG,
+                         constant CompositeUniforms &c, constant FilmUniforms &f,
+                         texture2d<half, access::sample> bloomLayer,
+                         texture2d<half, access::sample> halationLayer,
+                         texture3d<half, access::sample> lut) {
+    const float3 lw = float3(0.2126, 0.7152, 0.0722);
+    float s = f.strength;
+    // Effects that happen to light, before it is developed: diffusion bloom, halation from the
+    // film base, and darker corners.
+    if (f.bloom > 0.0) {
+        light += float3(bloomLayer.sample(kLinearNoMip, uvG).rgb) * (f.bloom * s * 0.7);
+    }
+    if (f.halation > 0.0) {
+        float h = dot(float3(halationLayer.sample(kLinearNoMip, uvG).rgb), lw);
+        light += float3(1.0, 0.3, 0.07) * h * (f.halation * s * 1.8);
+    }
+    if (f.vignette > 0.0) {
+        float r = length(p) / c.outHalfDiagonal;
+        float v = smoothstep(0.2, 1.05, r);
+        light *= 1.0 - f.vignette * s * 0.85 * v * v;
+    }
+    float3 shown = filmTone(light, f);
+    float3 encoded = float3(srgbEncode(shown.r), srgbEncode(shown.g), srgbEncode(shown.b));
+    if (f.lutSize > 1u) {
+        float n = float(f.lutSize);
+        float3 coord = clamp(encoded, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n;
+        encoded = mix(encoded, float3(lut.sample(kLut, coord).rgb), s);
+    }
+    if (f.grain > 0.0) {
+        // Grain shows most in the midtones and least in deep shadow and bright highlights.
+        float l = clamp(dot(encoded, lw), 0.0, 1.0);
+        float amount = f.grain * s * 0.055 * (0.3 + 2.8 * l * (1.0 - l));
+        float2 q = float2(gid) / max(f.grainCell, 0.5);
+        float g0 = grainField(q, f.seed);
+        float3 g = f.mono != 0u ? float3(g0)
+            : g0 * 0.7 + 0.5 * float3(grainField(q, f.seed + 7u), grainField(q, f.seed + 13u), grainField(q, f.seed + 29u));
+        encoded += g * amount;
+    }
+    return clamp(encoded, 0.0, 1.0);
+}
+
+struct BrightUniforms {
+    float highlightGain;   // the renderer's highlight guess to take back out, 0 for HDR light
+    float bloomLow;        // luminance where bloom starts and reaches full strength
+    float bloomHigh;
+    float halationLow;
+    float halationHigh;
+    float pad0;
+    float pad1;
+    float pad2;
+};
+
+// The bright parts of the picture at quarter resolution, as sources for bloom and halation.
+kernel void filmBright(texture2d<half, access::sample> image [[texture(0)]],
+                       texture2d<half, access::write> bloomOut [[texture(1)]],
+                       texture2d<half, access::write> halationOut [[texture(2)]],
+                       constant BrightUniforms &b [[buffer(0)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    uint w = bloomOut.get_width(), h = bloomOut.get_height();
+    if (gid.x >= w || gid.y >= h) return;
+    float2 size = float2(w, h);
+    float3 sum = 0.0;
+    for (int dy = 0; dy < 2; ++dy) {
+        for (int dx = 0; dx < 2; ++dx) {
+            float2 uv = (float2(gid) + (float2(dx, dy) + 0.5) * 0.5) / size;
+            sum += float3(image.sample(kLinearNoMip, uv).rgb);
+        }
+    }
+    float3 c = max(sum * 0.25, float3(0.0));
+    if (b.highlightGain > 0.0) c = compressHighlights(c, b.highlightGain);
+    float y = dot(c, float3(0.2126, 0.7152, 0.0722));
+    // A diffusion filter spreads a little of all the light and much more of the highlights.
+    bloomOut.write(half4(half3(c * (0.04 + smoothstep(b.bloomLow, b.bloomHigh, y))), 1.0h), gid);
+    halationOut.write(half4(half3(c * smoothstep(b.halationLow, b.halationHigh, y)), 1.0h), gid);
+}
+
 kernel void lensComposite(texture2d<half, access::sample> sharp [[texture(0)]],
                           texture2d<half, access::sample> blurred [[texture(1)]],
                           texture2d<float, access::sample> info [[texture(2)]],
@@ -791,8 +947,12 @@ kernel void lensComposite(texture2d<half, access::sample> sharp [[texture(0)]],
                           texture2d<half, access::write> output [[texture(4)]],
                           texture2d<half, access::sample> guide [[texture(5)]],
                           texture2d<half, access::sample> front [[texture(6)]],
+                          texture2d<half, access::sample> bloomLayer [[texture(7)]],
+                          texture2d<half, access::sample> halationLayer [[texture(8)]],
+                          texture3d<half, access::sample> filmLut [[texture(9)]],
                           constant CompositeUniforms &c [[buffer(0)]],
                           constant float4 *lut [[buffer(1)]],
+                          constant FilmUniforms &film [[buffer(2)]],
                           uint2 gid [[thread_position_in_grid]]) {
     // guide: the photo at working resolution. front: blurred light from things in front.
     if (gid.x >= c.outWidth || gid.y >= c.outHeight) return;
@@ -859,14 +1019,31 @@ kernel void lensComposite(texture2d<half, access::sample> sharp [[texture(0)]],
     blurRGB = blurSum / max(blurWeight, 1e-8);
     float4 fr = float4(front.sample(kLinearNoMip, uvG));
     float spill = clamp(fr.a, 0.0, 1.0);
-    float3 blurSDR = compressHighlights(blurRGB, c.highlightGain);
-    float3 glowSDR = compressHighlights(glowRGB, c.highlightGain);
     float3 aGlow = clamp(glowRow.rgb * c.glowStrength, 0.0, 0.85);
-    float3 focused = mix(sharpRGB, glowSDR, aGlow);
-    // A sharp area under a blurred foreground keeps the photo's full resolution beneath it.
-    float3 focusedUnderSpill = focused * (1.0 - spill) + compressHighlights(fr.rgb, c.highlightGain);
-    result = mix(focusedUnderSpill, blurSDR, beta);
+    if (film.mode == 0u) {
+        float3 blurSDR = compressHighlights(blurRGB, c.highlightGain);
+        float3 glowSDR = compressHighlights(glowRGB, c.highlightGain);
+        float3 focused = mix(sharpRGB, glowSDR, aGlow);
+        // A sharp area under a blurred foreground keeps the photo's full resolution beneath it.
+        float3 focusedUnderSpill = focused * (1.0 - spill) + compressHighlights(fr.rgb, c.highlightGain);
+        result = mix(focusedUnderSpill, blurSDR, beta);
+        result = result * (1.0 - c.glare) + c.glare * c.glareLevel;
+        result *= ratios.a;
+        output.write(half4(half(srgbEncode(result.r)), half(srgbEncode(result.g)), half(srgbEncode(result.b)), 1.0h), gid);
+        return;
+    }
+    // Film: the light stays linear until it is developed. Photos with real HDR light keep it
+    // unclipped; for the others, the highlight guess that made bokeh bright is taken back out
+    // after the blur, as on the iPhone path, so in-focus colours keep their tone.
+    bool guessed = c.highlightGain > 0.0;
+    float3 blurLight = guessed ? compressHighlights(blurRGB, c.highlightGain) : blurRGB;
+    float3 glowLight = guessed ? compressHighlights(glowRGB, c.highlightGain) : glowRGB;
+    float3 spillLight = guessed ? compressHighlights(fr.rgb, c.highlightGain) : fr.rgb;
+    float3 focused = mix(sharpRGB, glowLight, aGlow);
+    float3 focusedUnderSpill = focused * (1.0 - spill) + spillLight;
+    result = mix(focusedUnderSpill, blurLight, beta);
     result = result * (1.0 - c.glare) + c.glare * c.glareLevel;
     result *= ratios.a;
-    output.write(half4(half(srgbEncode(result.r)), half(srgbEncode(result.g)), half(srgbEncode(result.b)), 1.0h), gid);
+    float3 developed = filmFinish(result, p, gid, uvG, c, film, bloomLayer, halationLayer, filmLut);
+    output.write(half4(half3(developed), 1.0h), gid);
 }

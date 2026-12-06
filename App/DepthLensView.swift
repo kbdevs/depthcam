@@ -34,12 +34,20 @@ struct DepthLensView: View {
     @State private var lensPickerOpen = false
     @State private var profileOpen = false
     @State private var helpOpen = false
+    @State private var filmPickerOpen = false
+    /// Which row of cards sits under the photo: lenses or film presets.
+    @State private var strip: Strip = .lens
     @State private var frameDragStart: CGPoint?
     // Triggers for haptics and small animations.
     @State private var focusTaps = 0
     @State private var shutterPresses = 0
     @State private var dialClicks = 0
     @State private var controlClicks = 0
+    @State private var strengthClicks = 0
+    /// The finger on the photo: a tap sets focus, a drag moves it, a hold shows the original.
+    @State private var press: CanvasPress?
+    @State private var photosLinkFailed = false
+    @Environment(\.openURL) private var openURL
     /// Set after the first tap on a photo, so the tap hint stops showing.
     @AppStorage("hasSetFocus") private var hasSetFocus = false
     private let accent = Studio.accent
@@ -70,6 +78,7 @@ struct DepthLensView: View {
         }
         .preferredColorScheme(.dark)
         .tint(accent)
+        .onChange(of: model.phase) { photosLinkFailed = false }
         .sensoryFeedback(trigger: model.phase) { old, new in
             if new == .saved { return .success }
             if new.detail != nil { return .error }
@@ -77,19 +86,19 @@ struct DepthLensView: View {
             return old == .predicting ? .impact(weight: .light) : nil
         }
         .fullScreenCover(isPresented: $cameraOpen) {
-            PhotoCamera { result in
+            ProCamera { capture in
                 cameraOpen = false
-                switch result {
-                case let .success(data?):
-                    pickerItem = nil
-                    model.loadPhoto(data)
-                case .success(nil):
-                    break
-                case .failure:
-                    model.reportImportError()
-                }
+                guard let capture else { return }
+                pickerItem = nil
+                model.loadPhoto(.capture(processed: capture.processed, raw: capture.raw))
             }
-            .ignoresSafeArea()
+        }
+        .sheet(isPresented: $filmPickerOpen) {
+            FilmCatalogueView(selected: model.film, previews: model.filmPreviews) { preset in
+                model.setFilm(preset)
+                filmPickerOpen = false
+            }
+            .tint(accent)
         }
         .sheet(isPresented: $profileOpen) {
             if let lens = model.lens {
@@ -110,11 +119,19 @@ struct DepthLensView: View {
         }
         .task(id: pickerItem) {
             guard let pickerItem else { return }
-            let data = try? await pickerItem.loadTransferable(type: Data.self)
+            // Take the RAW file when the photo has one (ProRAW, or RAW+JPEG), so presets can
+            // start from unprocessed light.
+            var data: Data?
+            if pickerItem.supportedContentTypes.contains(where: { $0.conforms(to: .rawImage) }) {
+                data = try? await pickerItem.loadTransferable(type: RawPhotoFile.self)?.data
+            }
+            if data == nil {
+                data = try? await pickerItem.loadTransferable(type: Data.self)
+            }
             guard !Task.isCancelled else { return }
             self.pickerItem = nil
             if let data {
-                model.loadPhoto(data)
+                model.loadPhoto(.file(data))
             } else {
                 model.reportImportError()
             }
@@ -156,7 +173,7 @@ struct DepthLensView: View {
                 .controlSize(.large)
 
                 HStack(spacing: 10) {
-                    if PhotoCamera.isAvailable {
+                    if ProCamera.isAvailable {
                         Button {
                             cameraOpen = true
                         } label: {
@@ -210,16 +227,147 @@ struct DepthLensView: View {
             if let notice {
                 noticeRow(notice)
             }
-            lookStrip
-            lookCaption
+            stripSwitch
+            if strip == .film {
+                filmStrip
+                strengthSlider
+            } else {
+                lookStrip
+            }
             blurDial
-            if let lensControl = model.lens?.control {
+            if strip == .lens, let lensControl = model.lens?.control {
                 controlSlider(lensControl)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .disabled(!model.canEdit)
         .animation(.easeInOut(duration: 0.25), value: model.lens?.control != nil)
+    }
+
+    // MARK: - Lens and film
+
+    private enum Strip { case lens, film }
+
+    /// Two tabs, like a camera's mode dial: the lens that blurs, and the film that colours.
+    private var stripSwitch: some View {
+        HStack(spacing: 20) {
+            stripTab(.lens, title: "LENS", systemImage: "camera.aperture")
+            stripTab(.film, title: "FILM", systemImage: "film")
+            Spacer()
+            if strip == .film, model.isRaw {
+                Text("RAW")
+                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(accent, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .accessibilityLabel("Raw photo: film starts from unprocessed light")
+            }
+        }
+        .sensoryFeedback(.selection, trigger: strip)
+    }
+
+    private func stripTab(_ value: Strip, title: String, systemImage: String) -> some View {
+        let selected = strip == value
+        return Button {
+            withAnimation(.snappy(duration: 0.2)) { strip = value }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: systemImage)
+                Text(title)
+                    .kerning(0.8)
+            }
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(selected ? AnyShapeStyle(accent) : AnyShapeStyle(.secondary))
+            .padding(.vertical, 4)
+            .overlay(alignment: .bottom) {
+                if selected {
+                    Capsule()
+                        .fill(accent)
+                        .frame(height: 2)
+                        .offset(y: 3)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(value == .lens ? "Lens looks" : "Film presets")
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+
+    /// Featured presets, with a preset picked from the catalogue shown up front.
+    private var stripPresets: [FilmPreset] {
+        let featured = FilmPresets.featured
+        guard let film = model.film, !featured.contains(where: { $0.id == film.id }) else { return featured }
+        return [film] + featured
+    }
+
+    private var filmStrip: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 10) {
+                    Button {
+                        model.setFilm(nil)
+                    } label: {
+                        FilmCard(name: "iPhone", image: model.filmPreviews["iphone"], selected: model.film == nil,
+                                 hint: "The photo as your iPhone processed it")
+                    }
+                    .buttonStyle(.plain)
+                    .id("iphone")
+                    ForEach(stripPresets) { preset in
+                        Button {
+                            model.setFilm(preset)
+                        } label: {
+                            FilmCard(name: preset.name, image: model.filmPreviews[preset.id],
+                                     selected: model.film?.id == preset.id, hint: preset.description)
+                        }
+                        .buttonStyle(.plain)
+                        .id(preset.id)
+                    }
+                    Button {
+                        filmPickerOpen = true
+                    } label: {
+                        AllFilmCard(count: FilmPresets.all.count)
+                    }
+                    .buttonStyle(.plain)
+                    .id("all")
+                }
+                .padding(.horizontal, 16)
+            }
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -16)
+            .onChange(of: model.film?.id) { _, id in
+                withAnimation { proxy.scrollTo(id ?? "iphone", anchor: .center) }
+            }
+        }
+        .disabled(!model.canUseFilm)
+        .sensoryFeedback(.selection, trigger: model.film?.id)
+    }
+
+    /// Always in place under the film cards, so the photo doesn't jump between presets; dimmed
+    /// for iPhone and Natural, which have nothing to blend.
+    private var strengthSlider: some View {
+        let active = model.film.map { $0.id != FilmPresets.natural.id } ?? false
+        return HStack(spacing: 10) {
+            Text("Strength")
+                .font(.caption.weight(.semibold))
+            Slider(value: Binding(get: { model.filmStrength }, set: { value in
+                if Int((value * 10).rounded()) != Int((model.filmStrength * 10).rounded()) { strengthClicks += 1 }
+                model.setFilmStrength(value, commit: false)
+            }), in: 0...1) { editing in
+                if !editing { model.setFilmStrength(model.filmStrength, commit: true) }
+            }
+            .accessibilityLabel("Film strength")
+            Text("\(Int((model.filmStrength * 100).rounded()))%")
+                .font(.system(.caption, design: .monospaced).weight(.semibold))
+                .foregroundStyle(accent)
+                .frame(width: 40, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+        .frame(height: 28)
+        .disabled(!active)
+        .opacity(active ? 1 : 0.35)
+        .sensoryFeedback(.selection, trigger: strengthClicks)
     }
 
     private var header: some View {
@@ -229,7 +377,7 @@ struct DepthLensView: View {
             }
             .accessibilityLabel("Choose another photo")
 
-            if PhotoCamera.isAvailable {
+            if ProCamera.isAvailable {
                 Button {
                     cameraOpen = true
                 } label: {
@@ -265,8 +413,12 @@ struct DepthLensView: View {
     /// Fixed width, so the header never reflows between Save, the spinner and Saved.
     private var saveButton: some View {
         Button {
-            shutterPresses += 1
-            model.saveToPhotos()
+            if model.phase == .saved {
+                openPhotos()
+            } else {
+                shutterPresses += 1
+                model.saveToPhotos()
+            }
         } label: {
             ZStack {
                 if model.phase == .saving {
@@ -291,7 +443,16 @@ struct DepthLensView: View {
         .disabled(!canSave)
         // A firm click like a shutter release.
         .sensoryFeedback(.impact(weight: .heavy), trigger: shutterPresses)
-        .accessibilityLabel(model.phase == .saving ? "Saving photo" : (model.phase == .saved ? "Saved to Photos" : "Save to Photos"))
+        .accessibilityLabel(model.phase == .saving ? "Saving photo" : (model.phase == .saved ? "Saved. Open in Photos" : "Save to Photos"))
+    }
+
+    /// Photos has no public link to a single photo; this opens its library, where the newest photo
+    /// is the one just saved.
+    private func openPhotos() {
+        guard let url = URL(string: "photos-redirect://") else { return }
+        openURL(url) { opened in
+            if !opened { photosLinkFailed = true }
+        }
     }
 
     private var moreMenu: some View {
@@ -313,6 +474,13 @@ struct DepthLensView: View {
                 Label(model.preview == .depth ? "Hide depth map" : "Show depth map", systemImage: "square.3.layers.3d")
             }
             .disabled(!model.canEdit)
+            if let lens = model.lens {
+                Button {
+                    profileOpen = true
+                } label: {
+                    Label("About this lens: \(lens.displayName)", systemImage: "info.circle")
+                }
+            }
             Divider()
             Button {
                 helpOpen = true
@@ -348,10 +516,6 @@ struct DepthLensView: View {
                 } else {
                     ZStack {
                         Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { location in
-                                setFocus(at: location, in: proxy.size, tapped: true)
-                            }
                         if model.canEdit && model.preview == .edited {
                             let point = model.focusDisplayPoint
                             FocusReticle(color: accent)
@@ -362,14 +526,12 @@ struct DepthLensView: View {
                                     SpringKeyframe(1.0, duration: 0.45, spring: .bouncy)
                                 }
                                 .frame(width: 64, height: 64)
-                                .contentShape(Rectangle())
-                                .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("photoCanvas"))
-                                    .onChanged { setFocus(at: $0.location, in: proxy.size, tapped: false) }
-                                    .onEnded { _ in focusTaps += 1 })
                                 .position(x: point.x * proxy.size.width, y: point.y * proxy.size.height)
+                                .allowsHitTesting(false)
                         }
                     }
-                    .coordinateSpace(name: "photoCanvas")
+                    .contentShape(Rectangle())
+                    .gesture(canvasGesture(size: proxy.size))
                 }
             }
         }
@@ -418,7 +580,7 @@ struct DepthLensView: View {
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: model.preview == .original)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Photo")
-        .accessibilityHint("Tap the part of the photo you want sharp.")
+        .accessibilityHint("Tap the part of the photo you want sharp. Touch and hold to see the original.")
     }
 
     private var previewBadge: String? {
@@ -469,15 +631,61 @@ struct DepthLensView: View {
         model.setFocus(displayPoint: CGPoint(x: point.x / max(size.width, 1), y: point.y / max(size.height, 1)))
     }
 
+    private struct CanvasPress {
+        var moved = false
+        var comparing = false
+        var timer: Task<Void, Never>?
+    }
+
+    /// One gesture for the whole photo: a tap focuses there, a drag moves the focus, and holding
+    /// still for a moment shows the original until the finger lifts.
+    private func canvasGesture(size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .local)
+            .onChanged { value in
+                guard model.canEdit else { return }
+                if press == nil {
+                    var started = CanvasPress()
+                    started.timer = Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(280))
+                        guard !Task.isCancelled, var held = press, !held.moved else { return }
+                        held.comparing = true
+                        press = held
+                        model.showOriginal(true)
+                    }
+                    press = started
+                }
+                guard var current = press, !current.comparing else { return }
+                if !current.moved, hypot(value.translation.width, value.translation.height) > 8 {
+                    current.moved = true
+                    current.timer?.cancel()
+                    press = current
+                }
+                if current.moved { setFocus(at: value.location, in: size, tapped: false) }
+            }
+            .onEnded { value in
+                guard let current = press else { return }
+                current.timer?.cancel()
+                press = nil
+                if current.comparing {
+                    model.showOriginal(false)
+                } else if current.moved {
+                    focusTaps += 1
+                } else {
+                    setFocus(at: value.location, in: size, tapped: true)
+                }
+            }
+    }
+
     // MARK: - Notices
 
     private enum Notice {
-        case failure(String), littleDepth, framing(String)
+        case failure(String), photosClosed, littleDepth, framing(String)
     }
 
     /// At most one short notice above the looks, most important first.
     private var notice: Notice? {
         if let detail = model.phase.detail { return .failure(detail) }
+        if photosLinkFailed && model.phase == .saved { return .photosClosed }
         if model.hasLittleDepth && model.preview == .edited { return .littleDepth }
         if let note = model.framingNote { return .framing(note) }
         return nil
@@ -486,6 +694,7 @@ struct DepthLensView: View {
     private func noticeRow(_ notice: Notice) -> some View {
         let (icon, color, text): (String, Color, String) = switch notice {
         case let .failure(message): ("exclamationmark.triangle.fill", .red, message)
+        case .photosClosed: ("checkmark.circle.fill", accent, "Your photo is saved. Open the Photos app to see it.")
         case .littleDepth: ("lightbulb.fill", accent,
                             "Everything here is far away, so there's little to blur. Photos with something close to the camera work best.")
         case let .framing(note): ("plus.magnifyingglass", .secondary, note)
@@ -535,31 +744,6 @@ struct DepthLensView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: model.look?.id)
-    }
-
-    private var lookCaption: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(model.look?.summary ?? model.lens?.look ?? " ")
-                .font(.subheadline)
-                // Always two lines tall, so the photo does not jump when the look changes.
-                .lineLimit(2, reservesSpace: true)
-            if let lens = model.lens {
-                Button {
-                    profileOpen = true
-                } label: {
-                    HStack(spacing: 5) {
-                        Text("Real lens: \(lens.displayName)")
-                            .lineLimit(1)
-                        Image(systemName: "info.circle")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("About the real lens, \(lens.displayName)")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var blurDial: some View {
@@ -723,7 +907,7 @@ private struct ApertureDial: View {
 }
 
 /// The focus box, as drawn by a camera's autofocus.
-private struct FocusReticle: View {
+struct FocusReticle: View {
     let color: Color
 
     var body: some View {
@@ -776,7 +960,7 @@ private struct DepthScan: View {
 }
 
 /// A brief dark blink over the photo when saving, like a shutter closing.
-private struct ShutterFlash: View {
+struct ShutterFlash: View {
     let trigger: Int
 
     var body: some View {
@@ -1010,8 +1194,10 @@ private struct HelpView: View {
                             text: "Portrait is great for people. Night lights suits photos with lights in the background. Dreamy and Soft glow give a softer feel.")
                     HelpRow(systemImage: "dial.medium", title: "Set the blur",
                             text: "Drag the dial toward More for a blurrier background, or toward Less to keep more of it sharp.")
+                    HelpRow(systemImage: "film", title: "Add a film",
+                            text: "Under Film, each preset takes your photo back to the light before the iPhone's processing, then adds a film's colour, grain and glow. Strength sets how much. Photos taken in Depth Lens's own camera are saved as raw, so they start from completely unprocessed light.")
                     HelpRow(systemImage: "square.split.2x1", title: "Compare",
-                            text: "Press and hold the compare button on the photo to see your original.")
+                            text: "Touch and hold anywhere on the photo to see your original.")
                     HelpRow(systemImage: "square.and.arrow.down", title: "Save",
                             text: "Save adds a full-quality copy to your photo library. Your original photo stays as it was.")
                 }
@@ -1021,7 +1207,7 @@ private struct HelpView: View {
                         .padding(.vertical, 4)
                 }
                 Section("For photographers") {
-                    Text("The blur dial is the lens's own aperture, in third stops from f/16 to wide open. Each look is a lens ray-traced from its patent prescription; tap Real lens under the looks for its design, bokeh across the frame and vignetting. Depth comes from Apple's Depth Pro 2 at 1536 × 1152, and blur edges are matched to your photo pixel by pixel.")
+                    Text("The blur dial is the lens's own aperture, in third stops from f/16 to wide open. Each look is a lens ray-traced from its patent prescription; About this lens in the ⋯ menu shows its design, bokeh across the frame and vignetting. Depth comes from Apple's Depth Pro 2 at 1536 × 1152, and blur edges are matched to your photo pixel by pixel.")
                         .font(.subheadline)
                         .padding(.vertical, 4)
                 }
@@ -1175,6 +1361,267 @@ private struct LensThumbnail: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// A film preset in the strip: the current photo through that film.
+private struct FilmCard: View {
+    let name: String
+    let image: CGImage?
+    let selected: Bool
+    let hint: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Group {
+                if let image {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Rectangle()
+                        .fill(Studio.surface)
+                        .overlay { Image(systemName: "film").foregroundStyle(.secondary) }
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Studio.hairline),
+                                  lineWidth: selected ? 2.5 : 1)
+            }
+            Text(name.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(0.4)
+                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(width: 70)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityHint(hint)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private struct AllFilmCard: View {
+    let count: Int
+
+    var body: some View {
+        VStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Studio.surface)
+                .frame(width: 64, height: 64)
+                .overlay {
+                    VStack(spacing: 3) {
+                        Image(systemName: "film.stack")
+                            .font(.title3)
+                        Text("\(count)")
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    }
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Studio.hairline, lineWidth: 1)
+                }
+            Text("ALL FILM")
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(0.4)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(width: 70)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("All \(count) films")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Every film preset, grouped like a film fridge, with the current photo through each.
+struct FilmCatalogueView: View {
+    let selected: FilmPreset?
+    let previews: [String: CGImage]
+    let choose: (FilmPreset?) -> Void
+    @State private var query = ""
+    @Environment(\.dismiss) private var dismiss
+
+    private var filtered: [FilmPreset] {
+        let words = query.lowercased().split(separator: " ")
+        guard !words.isEmpty else { return FilmPresets.all }
+        return FilmPresets.all.filter { preset in
+            let text = "\(preset.name) \(preset.description) \(preset.category.title) \(Self.effectsLine(preset.effects))".lowercased()
+            return words.allSatisfy { text.contains($0) }
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if query.isEmpty {
+                    Section {
+                        Text("Each film starts from your photo without the iPhone's processing, then adds that film's colour, grain and glow. The pictures show your photo through each one.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            choose(nil)
+                        } label: {
+                            row(name: "iPhone", description: "The photo as your iPhone processed it.", effects: "",
+                                image: previews["iphone"], isSelected: selected == nil)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                ForEach(FilmCategory.allCases) { category in
+                    let presets = filtered.filter { $0.category == category }
+                    if !presets.isEmpty {
+                        Section(category.title) {
+                            ForEach(presets) { preset in
+                                Button {
+                                    choose(preset)
+                                } label: {
+                                    row(name: preset.name, description: preset.description,
+                                        effects: Self.effectsLine(preset.effects), image: previews[preset.id],
+                                        isSelected: preset.id == selected?.id)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(preset.description)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    NavigationLink("Credits and licences") { FilmCreditsView() }
+                } footer: {
+                    Text("Film names describe the stock each preset imitates. Depth Lens isn't made by or affiliated with Kodak, Fujifilm, Ilford, Polaroid, Agfa, Rollei or any other film maker.")
+                }
+            }
+            .listStyle(.insetGrouped)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search \(FilmPresets.all.count) films")
+            .navigationTitle("All film")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func row(name: String, description: String, effects: String, image: CGImage?, isSelected: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name)
+                    .foregroundStyle(.primary)
+                Text(description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                if !effects.isEmpty {
+                    Text(effects)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            Spacer(minLength: 8)
+            Group {
+                if let image {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Rectangle().fill(Studio.surface)
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Studio.hairline),
+                                  lineWidth: isSelected ? 2.5 : 0.5)
+            }
+            .overlay(alignment: .topTrailing) {
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.black, .tint)
+                        .offset(x: 6, y: -6)
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// The preset's effects in plain words: "Grain · Red glow · Dark corners".
+    static func effectsLine(_ effects: FilmEffects) -> String {
+        var parts: [String] = []
+        if effects.grain >= 0.6 { parts.append("Heavy grain") } else if effects.grain >= 0.35 { parts.append("Grain") } else if effects.grain > 0 { parts.append("Fine grain") }
+        if effects.halation >= 0.3 { parts.append("Red glow") }
+        if effects.bloom >= 0.2 { parts.append("Soft glow") }
+        if effects.vignette >= 0.15 { parts.append("Dark corners") }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Who made the film colours, and the licences they come with.
+private struct FilmCreditsView: View {
+    private var credits: [String] {
+        var seen = Set<String>()
+        return FilmPresets.all.compactMap(\.credit).filter { seen.insert($0).inserted }
+    }
+
+    private var licences: [URL] {
+        guard let folder = FilmPresets.folder?.appendingPathComponent("LICENSES"),
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return [] }
+        return files.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(credits, id: \.self) { credit in
+                    Text(credit)
+                        .font(.subheadline)
+                }
+            } header: {
+                Text("Film colours")
+            } footer: {
+                Text("The colour tables were resampled to 33 × 33 × 33 for Depth Lens, and their names, descriptions, grain and glow are Depth Lens's own. The colour tables keep their licences; your photos and the app's code are not covered by them.")
+            }
+            Section("Licences") {
+                ForEach(licences, id: \.self) { url in
+                    NavigationLink(url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "_", with: " ")) {
+                        ScrollView {
+                            Text((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                                .padding()
+                        }
+                        .navigationTitle(url.deletingPathExtension().lastPathComponent)
+                        .navigationBarTitleDisplayMode(.inline)
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Credits")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The RAW file of a library photo (ProRAW, or the RAW of a RAW+JPEG pair).
+private struct RawPhotoFile: Transferable {
+    let data: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .rawImage) { RawPhotoFile(data: $0) }
     }
 }
 

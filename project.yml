@@ -31,6 +31,10 @@ targets:
         optional: true
       - path: Model/LICENSE_MODEL.txt
         buildPhase: resources
+      # Film presets: colour tables, their licences and credits, copied as one folder.
+      - path: Presets
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kfsa489tka.DepthLens

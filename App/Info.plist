@@ -15,5 +15,8 @@
 	</array>
 	<key>DepthLensAppGroup</key>
 	<string>group.$(DEPTHLENS_APP_ID)</string>
+	<!-- No encryption beyond what iOS provides, so TestFlight and the App Store skip the export question. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

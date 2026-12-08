@@ -91,6 +91,7 @@
 		E93B79A2EE76935B3623BD91 /* look-silky.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0FCC83C2873DCB9D5A36480F /* look-silky.jpg */; };
 		ED75D7243174EE0BFA08D5A2 /* lens-zenitar-50-f0.95.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 87B441159D7C1CE0E506DBDB /* lens-zenitar-50-f0.95.jpg */; };
 		ED910D5EEBABD3805A8FE154 /* lens-nikon-nikkor-85-f1.4-ais.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9B3F01880C9FAB44B7A41C12 /* lens-nikon-nikkor-85-f1.4-ais.jpg */; };
+		EE7446798285BC7128D82330 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E9825F7055386FC39E48EB3C /* PrivacyInfo.xcprivacy */; };
 		F240E5F6BF17823A950592CB /* lens-leica-summilux-35-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 559F51F009994C0BC158F40A /* lens-leica-summilux-35-f1.4.jpg */; };
 		F2E0624F29AE3C2835AEE1EB /* lens-zenitar-85-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C8FE524E3EBA9305905949E4 /* lens-zenitar-85-f1.4.jpg */; };
 		FA2A10BC8D558C4F66396BDA /* LensLooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDDA53C9C72ADF116E71BD5F /* LensLooks.swift */; };
@@ -213,6 +214,7 @@
 		E2EB009283FB4ABC32753613 /* DepthLensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthLensView.swift; sourceTree = "<group>"; };
 		E474872751BE85F0E433B620 /* lens-sigma-50-f1.4-art.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-sigma-50-f1.4-art.jpg"; sourceTree = "<group>"; };
 		E59C9A629DE01DADAA4418E5 /* ProCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProCamera.swift; sourceTree = "<group>"; };
+		E9825F7055386FC39E48EB3C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F2281728C9600440EDD2D550 /* lens-zeiss-otus-ml-85-f1.4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-zeiss-otus-ml-85-f1.4.jpg"; sourceTree = "<group>"; };
 		F3F8870414F99D252043C603 /* lens-minolta-md-rokkor-50-f1.4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-minolta-md-rokkor-50-f1.4.jpg"; sourceTree = "<group>"; };
 		F4C52E3EC5A0508597F1E045 /* lens-helios-44-2-58-f2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lens-helios-44-2-58-f2.jpg"; sourceTree = "<group>"; };
@@ -254,6 +256,7 @@
 				0766DABB01BDAF5E92295C27 /* LensProfileView.swift */,
 				674DC6BF4B60925F6D13AF81 /* LensRenderer.swift */,
 				1A42AF719153A22442D0900D /* OpticalSystem.swift */,
+				E9825F7055386FC39E48EB3C /* PrivacyInfo.xcprivacy */,
 				E59C9A629DE01DADAA4418E5 /* ProCamera.swift */,
 				9C8B298C63A4826EE58D1842 /* PSFBaker.swift */,
 				361E574BB7CD60E7DCCC1BEE /* SubjectFinder.swift */,
@@ -493,6 +496,7 @@
 				C54B7EB06E54292E6F2A9F8E /* LICENSE_MODEL.txt in Resources */,
 				2CE01BD2C663DDFDE5287A91 /* LensCatalog.json in Resources */,
 				059511C11D4574A886553B90 /* Presets in Resources */,
+				EE7446798285BC7128D82330 /* PrivacyInfo.xcprivacy in Resources */,
 				436285545B4D5B369BDD8788 /* hero.jpg in Resources */,
 				68D77E08322166DAF4CE4885 /* lens-canon-50-f0.95.jpg in Resources */,
 				9604ADA9D75F4967F4A1E496 /* lens-canon-50-f1.2-ltm.jpg in Resources */,
@@ -763,6 +767,7 @@
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Depth Lens opens the photos you pick from your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -856,6 +861,7 @@
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo to apply a lens effect.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Depth Lens saves the focused photo to your library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Depth Lens opens the photos you pick from your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

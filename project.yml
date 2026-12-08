@@ -54,6 +54,8 @@ targets:
         INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to apply a lens effect."
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Depth Lens saves the focused photo to your library."
+        # App Store Connect asks for this whenever the Photos framework is linked, even add-only.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Depth Lens opens the photos you pick from your library."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # Portrait only, like a camera: the editor fits on one screen.

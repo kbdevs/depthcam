@@ -81,6 +81,7 @@ jobs:
           PROFILE_MAC: ${{ secrets.PROFILE_MAC }}
         run: |
           set -euo pipefail
+          umask 077  # asc refuses an API key file that others can read; keeps the p12s private too
           s="$RUNNER_TEMP/signing" out="$RUNNER_TEMP/build"
           mkdir -p "$s" "$out"
           printf '%s\n' "$PRIVATE_KEY" > "$s/AuthKey.p8"

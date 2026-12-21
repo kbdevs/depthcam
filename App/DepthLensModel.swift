@@ -61,6 +61,9 @@ final class DepthLensModel: ObservableObject {
     @Published private(set) var film: FilmPreset?
     /// How much of the preset's colour and effects to apply, 0...1.
     @Published private(set) var filmStrength = 1.0
+    /// The film's grain, glow and corners when they've been changed from the preset's own (the Mac
+    /// app's sliders and saved films); nil uses the preset's.
+    @Published private(set) var filmEffects: FilmEffects?
     /// The current photo through each preset, keyed by preset id, plus "iphone" for the photo as shot.
     @Published private(set) var filmPreviews: [String: CGImage] = [:]
     /// Zoom and crop: a window on the lens's frame, normalised and square, so the picture keeps
@@ -162,8 +165,11 @@ final class DepthLensModel: ObservableObject {
 
     private var filmSettings: FilmSettings? {
         guard let film, canUseFilm else { return nil }
-        return FilmSettings(presetID: film.id, strength: filmStrength)
+        return FilmSettings(presetID: film.id, strength: filmStrength, effects: filmEffects)
     }
+
+    /// The grain, glow and corners in use: the adjusted ones, or the film's own.
+    var currentFilmEffects: FilmEffects { filmEffects ?? film?.effects ?? .none }
 
     /// How much the lens's own field of view crops the photo, in plain words.
     var framingNote: String? {
@@ -390,10 +396,32 @@ final class DepthLensModel: ObservableObject {
         render()
     }
 
-    /// A film preset, or nil for the photo as the iPhone made it.
+    /// A film preset as it comes, or nil for the photo as the iPhone made it. Choosing the film in
+    /// use again undoes changes to its effects.
     func setFilm(_ preset: FilmPreset?) {
-        guard canEdit, preset?.id != film?.id else { return }
+        guard canEdit, preset?.id != film?.id || filmEffects != nil else { return }
         film = preset
+        filmEffects = nil
+        setPreview(.edited)
+        render()
+    }
+
+    /// A film with its own grain, glow and corners, such as one saved on the Mac.
+    func setFilm(_ preset: FilmPreset, effects: FilmEffects) {
+        guard canEdit else { return }
+        let adjusted: FilmEffects? = effects == preset.effects ? nil : effects
+        guard preset.id != film?.id || adjusted != filmEffects else { return }
+        film = preset
+        filmEffects = adjusted
+        setPreview(.edited)
+        render()
+    }
+
+    /// Live while dragging a slider; the render runs when `commit` is true.
+    func setFilmEffects(_ effects: FilmEffects, commit: Bool) {
+        guard canEdit, let film else { return }
+        filmEffects = effects == film.effects ? nil : effects
+        guard commit else { return }
         setPreview(.edited)
         render()
     }
@@ -484,7 +512,11 @@ final class DepthLensModel: ObservableObject {
             let authorization = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard generation == token else { return }
             guard authorization == .authorized || authorization == .limited else {
+                #if os(macOS)
+                phase = .failed("To save, allow Depth Lens to add photos in System Settings, under Privacy & Security, then Photos.")
+                #else
                 phase = .failed("To save, allow Depth Lens to add photos in the Settings app.")
+                #endif
                 return
             }
             do {

@@ -3,6 +3,7 @@ name: DepthLens
 options:
   deploymentTarget:
     iOS: "18.0"
+    macOS: "15.0"
   createIntermediateGroups: true
   developmentLanguage: en
 
@@ -14,7 +15,6 @@ settings:
     DEPTHLENS_APP_ID: com.kfsa489tka.DepthLens
     DEVELOPMENT_TEAM: KFSA489TKA
     CODE_SIGN_STYLE: Automatic
-    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     INFOPLIST_KEY_CFBundleDisplayName: "Depth Lens"
@@ -49,6 +49,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID)
         PRODUCT_NAME: DepthLens
+        # iPhone only. Set per target: XcodeGen's per-target default ("1,2") overrides a project-wide
+        # value, and App Store Connect rejects a portrait-only iPad app.
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Adds the depthlens:// link that the share extension opens, and the app group's name.
         INFOPLIST_FILE: App/Info.plist
@@ -84,8 +87,66 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID).Share
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: ShareExtension/Info.plist
+
+  # The Mac app: the iPhone app's depth model, lenses, films and renderer, with the settings in a
+  # column beside the photo (Mac/). Same bundle ID as the iPhone app, so both can share one
+  # App Store Connect record and TestFlight link.
+  DepthLensMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          # The iPhone app's own screens, entry point, icon and settings.
+          - DepthLensApp.swift
+          - DepthLensView.swift
+          - EditorParts.swift
+          - ProCamera.swift
+          - Assets.xcassets
+          - Info.plist
+          - DepthLens.entitlements
+      - path: Mac
+        excludes:
+          - Info.plist
+      - path: Model/DepthPro2.mlpackage
+        buildPhase: sources
+        optional: true
+      - path: Model/LICENSE_MODEL.txt
+        buildPhase: resources
+      - path: Presets
+        type: folder
+        buildPhase: resources
+    entitlements:
+      path: Mac/DepthLensMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Open and Export, through the system's file panels.
+        com.apple.security.files.user-selected.read-write: true
+        # Save to Photos.
+        com.apple.security.personal-information.photos-library: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID)
+        PRODUCT_NAME: Depth Lens
+        PRODUCT_MODULE_NAME: DepthLens
+        GENERATE_INFOPLIST_FILE: YES
+        # Opening photos from Finder, and the encryption answer for App Store Connect.
+        INFOPLIST_FILE: Mac/Info.plist
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.photography
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Depth Lens saves the focused photo to your library."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Depth Lens opens the photos you pick from your library."
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Apple silicon only: the depth model and lens tracing need its GPU and shared memory.
+        ARCHS: arm64
+        ENABLE_HARDENED_RUNTIME: YES
+        # Signed to run on this Mac without an account. TestFlight builds sign on the command line.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+    scheme:
+      gatherCoverageData: false
 
   # Visual QA: walks every state and attaches a screenshot of each (see UITests/).
   DepthLensUITests:
@@ -98,5 +159,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DEPTHLENS_APP_ID)UITests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: DepthLens

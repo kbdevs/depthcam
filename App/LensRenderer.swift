@@ -66,6 +66,8 @@ struct FilmSettings: Sendable, Equatable {
     var presetID: String
     /// 0 is the plain developed photo; 1 is the full preset.
     var strength: Double
+    /// Grain, glow and corners to use instead of the preset's own, when they've been adjusted.
+    var effects: FilmEffects? = nil
 }
 
 actor LensRenderer {
@@ -138,6 +140,7 @@ actor LensRenderer {
             guard let preset = FilmPresets.preset(id: settings.presetID), let developed = photo.developed else { return nil }
             return (settings, preset, developed)
         }
+        let filmEffects = film.map { $0.settings.effects ?? $0.preset.effects } ?? .none
         let source = try film.map { try developedTexture(for: photo, developed: $0.developed, gpu: gpu) }
             ?? texture(for: photo, gpu: gpu)
         let highlightGain = film?.developed.highlightGain ?? Self.highlightGain
@@ -382,7 +385,7 @@ actor LensRenderer {
         // resolution since both are soft.
         let placeholders = try placeholderTextures(gpu: gpu)
         var bloomLayer = placeholders.flat, halationLayer = placeholders.flat
-        if let film, film.preset.effects.bloom > 0 || film.preset.effects.halation > 0 {
+        if film != nil, filmEffects.bloom > 0 || filmEffects.halation > 0 {
             let quarterWidth = max(8, (workWidth + 3) / 4), quarterHeight = max(8, (workHeight + 3) / 4)
             let bloomA = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
             let bloomB = try makeTexture(.rgba16Float, quarterWidth, quarterHeight)
@@ -419,7 +422,7 @@ actor LensRenderer {
         var filmUniforms = FilmUniforms.off
         var colorCube = placeholders.cube
         if let film {
-            let effects = film.preset.effects
+            let effects = filmEffects
             let tone = film.developed.tone
             var cubeSize: UInt32 = 0
             if let texture = try colorCubeTexture(for: film.preset, gpu: gpu) {

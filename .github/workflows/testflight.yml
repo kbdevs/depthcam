@@ -1,0 +1,246 @@
+name: TestFlight
+
+# TestFlight builds expire 90 days after upload. On the 1st of every month this builds Depth Lens for
+# iPhone and Mac, uploads both, adds them to the public TestFlight group and submits them for beta
+# review, so the join link never runs out. Each upload run commits the build number to
+# .github/testflight-build, which also stops GitHub pausing the schedule after 60 quiet days.
+# Run it by hand from the Actions tab; untick "upload" to only build and sign.
+#
+# The release team's details stay out of the repository, in these repository secrets:
+#   APPLE_TEAM_ID, APP_BUNDLE_ID (the share extension is <id>.Share), ASC_APP_ID,
+#   TESTFLIGHT_GROUP_ID (the external group behind the public link),
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY (the .p8 text of an App Store Connect API key),
+#   DIST_P12, MAC_INSTALLER_P12 (Apple Distribution and Mac Installer Distribution, base64), P12_PASSWORD,
+#   PROFILE_IOS, PROFILE_SHARE, PROFILE_MAC (App Store profiles named "DL <id>", "DL <id>.Share" and
+#   "DL <id> Mac", base64).
+
+on:
+  schedule:
+    - cron: '23 15 1 * *' # 15:23 UTC on the 1st, 07:23 in Los Angeles
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to TestFlight and submit for review (untick to only build and sign)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # commits .github/testflight-build
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    if: github.repository == 'kbdevs/depthcam'
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      UPLOAD: ${{ github.event_name == 'schedule' || inputs.upload }}
+      NOTES: Monthly refresh so this beta doesn't expire. It includes any changes made since the last build.
+      ASC_BYPASS_KEYCHAIN: '1'
+      ASC_STRICT_AUTH: 'true'
+      ASC_SPINNER_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # The converted model is too big for the repository; build it from Apple's Depth Pro 2 source.
+      - name: Build the depth model
+        run: ./Scripts/prepare-model.sh
+
+      - name: Install asc
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/asc" \
+            https://github.com/rudrankriyam/App-Store-Connect-CLI/releases/download/5.14.3/asc_5.14.3_macOS_arm64
+          echo "8445a2110c4472e926bac69cf90ebcec91a28e4eb142b6d2c81fc4addb16aaae  $RUNNER_TEMP/bin/asc" | shasum -a 256 -c -
+          chmod +x "$RUNNER_TEMP/bin/asc"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Secrets reach the disk and the environment only from here on, after every third-party step.
+      - name: Set up signing
+        id: signing
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE: ${{ secrets.APP_BUNDLE_ID }}
+          APP: ${{ secrets.ASC_APP_ID }}
+          GROUP: ${{ secrets.TESTFLIGHT_GROUP_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          DIST_P12: ${{ secrets.DIST_P12 }}
+          MAC_INSTALLER_P12: ${{ secrets.MAC_INSTALLER_P12 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROFILE_IOS: ${{ secrets.PROFILE_IOS }}
+          PROFILE_SHARE: ${{ secrets.PROFILE_SHARE }}
+          PROFILE_MAC: ${{ secrets.PROFILE_MAC }}
+        run: |
+          set -euo pipefail
+          s="$RUNNER_TEMP/signing" out="$RUNNER_TEMP/build"
+          mkdir -p "$s" "$out"
+          printf '%s\n' "$PRIVATE_KEY" > "$s/AuthKey.p8"
+          kc="$s/signing.keychain-db" pass=$(openssl rand -hex 16)
+          security create-keychain -p "$pass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$pass" "$kc"
+          for p12 in DIST_P12 MAC_INSTALLER_P12; do
+            printf '%s' "${!p12}" | base64 --decode > "$s/$p12.p12"
+            security import "$s/$p12.p12" -k "$kc" -P "$P12_PASSWORD" \
+              -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/productbuild -T /usr/bin/productsign > /dev/null
+          done
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          # The certificates carry the team's name; mask it before anything can print it.
+          installer=$(security find-identity -v "$kc" | sed -n 's/.*"\(3rd Party Mac Developer Installer: .*\)"$/\1/p' | head -n 1)
+          [ -n "$installer" ] || { echo "::error::No Mac installer identity in MAC_INSTALLER_P12"; exit 1; }
+          name=${installer#*: }
+          echo "::add-mask::$installer"
+          echo "::add-mask::${name% (*}"
+          profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profiles"
+          for p in PROFILE_IOS PROFILE_SHARE PROFILE_MAC; do
+            printf '%s' "${!p}" | base64 --decode > "$s/$p"
+            uuid=$(security cms -D -i "$s/$p" | plutil -extract UUID raw -o - -)
+            ext=mobileprovision; [ "$p" = PROFILE_MAC ] && ext=provisionprofile
+            cp "$s/$p" "$profiles/$uuid.$ext"
+          done
+          {
+            echo "TEAM=$TEAM"; echo "BUNDLE=$BUNDLE"; echo "APP=$APP"; echo "GROUP=$GROUP"
+            echo "ASC_KEY_ID=$KEY_ID"; echo "ASC_ISSUER_ID=$ISSUER_ID"; echo "ASC_PRIVATE_KEY_PATH=$s/AuthKey.p8"
+            echo "KEYCHAIN=$kc"; echo "INSTALLER_IDENTITY=$installer"; echo "OUT=$out"
+          } >> "$GITHUB_ENV"
+          INSTALLER_IDENTITY="$installer" OUT="$out" python3 - <<'PY'
+          import os, plistlib
+          env = os.environ
+          bundle = env['BUNDLE']
+          common = {'method': 'app-store-connect', 'destination': 'export', 'teamID': env['TEAM'],
+                    'signingStyle': 'manual', 'signingCertificate': 'Apple Distribution',
+                    'uploadSymbols': True, 'manageAppVersionAndBuildNumber': False,
+                    'testFlightInternalTestingOnly': False}
+          options = {
+              'ios': dict(common, provisioningProfiles={bundle: f'DL {bundle}', f'{bundle}.Share': f'DL {bundle}.Share'}),
+              'mac': dict(common, provisioningProfiles={bundle: f'DL {bundle} Mac'},
+                          installerSigningCertificate=env['INSTALLER_IDENTITY']),
+          }
+          for name, values in options.items():
+              with open(f"{env['OUT']}/ExportOptions-{name}.plist", 'wb') as f:
+                  plistlib.dump(values, f)
+          PY
+
+      # One past the highest build number App Store Connect has seen on either platform. Also notes
+      # whether Apple rejected the newest build, which the last step turns into a failed run.
+      - name: Pick the build number
+        id: build_number
+        run: |
+          set -euo pipefail
+          for platform in IOS MAC_OS; do
+            asc builds list --app "$APP" --platform "$platform" --processing-state all \
+              --include betaAppReviewSubmission --sort -uploadedDate --limit 50 --output json > "$OUT/builds-$platform.json"
+          done
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os, pathlib
+          numbers, rejected = [0], []
+          for platform, name in (('IOS', 'iPhone'), ('MAC_OS', 'Mac')):
+              data = json.loads(pathlib.Path(f"{os.environ['OUT']}/builds-{platform}.json").read_text())
+              builds = data.get('data', [])
+              numbers += [int(b['attributes']['version']) for b in builds]
+              states = {i['id']: i['attributes'].get('betaReviewState') for i in data.get('included', [])}
+              ref = builds and (builds[0].get('relationships', {}).get('betaAppReviewSubmission') or {}).get('data')
+              if ref and states.get(ref['id']) == 'REJECTED':
+                  rejected.append(f"{name} build {builds[0]['attributes']['version']}")
+          recorded = pathlib.Path('.github/testflight-build')
+          if recorded.exists():
+              numbers.append(int(recorded.read_text().split()[0]))
+          print(f'BUILD={max(numbers) + 1}')
+          if rejected:
+              print('REJECTED=' + ', '.join(rejected))
+          PY
+          grep -E '^(BUILD|REJECTED)=' "$GITHUB_ENV"
+
+      - name: Build for iPhone
+        id: ios_build
+        if: ${{ !cancelled() && steps.build_number.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project DepthLens.xcodeproj -scheme DepthLens -configuration Release \
+            -destination generic/platform=iOS -archivePath "$OUT/DepthLens.xcarchive" -derivedDataPath "$OUT/DerivedData-ios" \
+            DEVELOPMENT_TEAM="$TEAM" DEPTHLENS_APP_ID="$BUNDLE" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGN_STYLE=Manual 'CODE_SIGN_IDENTITY=Apple Distribution' \
+            'PROVISIONING_PROFILE_SPECIFIER=DL $(PRODUCT_BUNDLE_IDENTIFIER)' "OTHER_CODE_SIGN_FLAGS=--keychain=$KEYCHAIN" \
+            archive -quiet > "$OUT/archive-ios.log" 2>&1 \
+            || { grep -E 'error:' "$OUT/archive-ios.log" | head -30; exit 1; }
+          xcodebuild -exportArchive -archivePath "$OUT/DepthLens.xcarchive" -exportPath "$OUT/export-ios" \
+            -exportOptionsPlist "$OUT/ExportOptions-ios.plist" > "$OUT/export-ios.log" 2>&1 \
+            || { tail -30 "$OUT/export-ios.log"; exit 1; }
+          ls -l "$OUT/export-ios/DepthLens.ipa"
+
+      - name: Build for Mac
+        id: mac_build
+        if: ${{ !cancelled() && steps.build_number.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project DepthLens.xcodeproj -scheme DepthLensMac -configuration Release \
+            -destination generic/platform=macOS -archivePath "$OUT/DepthLensMac.xcarchive" -derivedDataPath "$OUT/DerivedData-mac" \
+            DEVELOPMENT_TEAM="$TEAM" DEPTHLENS_APP_ID="$BUNDLE" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGN_STYLE=Manual 'CODE_SIGN_IDENTITY=Apple Distribution' \
+            "PROVISIONING_PROFILE_SPECIFIER=DL $BUNDLE Mac" "OTHER_CODE_SIGN_FLAGS=--keychain=$KEYCHAIN" \
+            archive -quiet > "$OUT/archive-mac.log" 2>&1 \
+            || { grep -E 'error:' "$OUT/archive-mac.log" | head -30; exit 1; }
+          xcodebuild -exportArchive -archivePath "$OUT/DepthLensMac.xcarchive" -exportPath "$OUT/export-mac" \
+            -exportOptionsPlist "$OUT/ExportOptions-mac.plist" > "$OUT/export-mac.log" 2>&1 \
+            || { tail -30 "$OUT/export-mac.log"; exit 1; }
+          ls -l "$OUT/export-mac/Depth Lens.pkg"
+
+      - name: Upload the iPhone build and submit it for review
+        id: ios_upload
+        if: ${{ !cancelled() && env.UPLOAD == 'true' && steps.ios_build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          version=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$OUT/DepthLens.xcarchive/Info.plist")
+          asc builds upload --app "$APP" --ipa "$OUT/export-ios/DepthLens.ipa" --version "$version" --build-number "$BUILD" \
+            --test-notes "$NOTES" --locale en-US --wait --output json | tee "$OUT/upload-ios.json"
+          id=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["buildId"])' "$OUT/upload-ios.json")
+          asc builds add-groups --build-id "$id" --group "$GROUP" --submit --confirm --output json
+
+      - name: Upload the Mac build and submit it for review
+        id: mac_upload
+        if: ${{ !cancelled() && env.UPLOAD == 'true' && steps.mac_build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          version=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$OUT/DepthLensMac.xcarchive/Info.plist")
+          asc builds upload --app "$APP" --pkg "$OUT/export-mac/Depth Lens.pkg" --version "$version" --build-number "$BUILD" \
+            --test-notes "$NOTES" --locale en-US --wait --output json | tee "$OUT/upload-mac.json"
+          id=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["buildId"])' "$OUT/upload-mac.json")
+          asc builds add-groups --build-id "$id" --group "$GROUP" --submit --confirm --output json
+
+      - name: Record the build number
+        if: ${{ !cancelled() && (steps.ios_upload.outcome == 'success' || steps.mac_upload.outcome == 'success') }}
+        run: |
+          set -euo pipefail
+          echo "$BUILD $(date -u +%Y-%m-%d)" > .github/testflight-build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .github/testflight-build
+          git commit -m "TestFlight build $BUILD"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      - name: Report a rejected build
+        if: ${{ !cancelled() && env.REJECTED != '' }}
+        run: |
+          echo "::error::Apple rejected the last TestFlight build ($REJECTED). This run still uploaded new builds; check the review notes in App Store Connect."
+          exit 1
+
+      - name: Clean up signing
+        if: always()
+        run: |
+          [ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" || true
+          rm -rf "$RUNNER_TEMP/signing" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"

@@ -116,6 +116,18 @@ The converted model is not in the repository, because its 105 MB weights file is
 ./Scripts/prepare-model.sh
 ```
 
+## Run on Mac
+
+The `DepthLensMac` scheme builds the Mac app from the same engine, for Apple silicon Macs on macOS 15 or later. It has two columns: settings on the left with sliders instead of the ring, and the photo on the right. Under Film there are grain, halation, bloom and vignette sliders, and **Save as My Film…** keeps the result. It's ad-hoc signed, so it runs on the Mac that built it. Build the model first, then:
+
+```bash
+xcodebuild -project DepthLens.xcodeproj -scheme DepthLensMac -configuration Release -derivedDataPath .work/MacBuild build -quiet && open ".work/MacBuild/Build/Products/Release/Depth Lens.app"
+```
+
+## TestFlight
+
+`.github/workflows/testflight.yml` keeps the TestFlight beta from expiring (builds expire 90 days after upload). On the 1st of every month, GitHub's Xcode 27 runner builds the model and both apps. It then uploads the iPhone and Mac builds and submits them for beta review. The release team's ID, certificates, profiles and App Store Connect API key are repository secrets, listed at the top of the workflow. To run it by hand, use the Actions tab.
+
 ## Model
 
 The bundled Core ML package is 101 MiB with FP32 weights, shared by four input sizes. The app runs one depth prediction per photo at 1536 × 1152 or 1152 × 1536, about the resolution it renders the blur at, and reuses it for every lens, aperture and focus change; Depth Pro 2 resolves finer edges at larger input sizes. If that size fails, it falls back to 512 × 384. On an M-series Mac the large size takes about 150 ms (512 × 384 takes 8 ms). [Depth Pro 2](https://github.com/apple-aiml-research/ml-depth-pro-2)

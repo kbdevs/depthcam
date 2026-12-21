@@ -835,6 +835,34 @@ static float3 filmTone(float3 c, constant FilmUniforms &f) {
     return result;
 }
 
+// MARK: Film grain
+//
+// Colour film records each colour in its own layer of silver halide crystals. A crystal that
+// catches enough light develops, and the developer forms a soft cloud of dye around it (cyan in
+// the red-sensitive layer, magenta in the green, yellow in the blue); the silver is then bleached
+// away. So each colour channel gets its own grain, set by how much light its own layer received:
+// - The largest crystals are the most sensitive, so dim light develops a few large clouds, and
+//   brighter light adds more, smaller ones that overlap into a finer, denser texture.
+// - The clouds add density to the negative, which is the same as more exposure, so the
+//   development curve decides how they show: hardly at all in deep shadow, most in the midtones,
+//   rolled off in the highlights.
+// Black-and-white film is a single layer of silver grains, so its grain has no colour.
+//
+// The clouds are worked out once, into a grain plate: a tile of dye at twelve developed shares,
+// from none of the crystals to all of them, with mipmaps so a small output averages the clouds
+// under each pixel the way a scan does. Each pixel then reads the plate at its own share.
+
+constant float kCrystalsPerCell = 2.0;   // mean crystals per grain cell in the plate; each layer reads it twice
+constant float kCloudSpread = 0.38;      // an average dye cloud's Gaussian spread, in cells
+constant float kLargestCrystal = 1.3;    // size of the most sensitive crystals, relative to average
+constant float kSmallestCrystal = 0.7;   // and of the least sensitive
+constant float kCloudJitter = 0.15;      // random variation in cloud size, either way
+constant float kGrainStops = 0.63;       // grain at full strength: exposure shift per standard deviation
+constant uint kGrainPlateCells = 192;    // the plate repeats every this many grain cells
+constant uint kGrainTexels = 4;          // plate texels per grain cell
+constant uint kGrainLevels = 12;         // developed shares 0, 1/11, ... 1
+constant float kGrainStore = 8.0;        // the plate holds grain / 8, to fit signed 8-bit texels
+
 static uint grainHash(uint x, uint y, uint s) {
     uint h = (x * 0x8da6b343u) ^ (y * 0xd8163841u) ^ (s * 0xcb1ab31fu);
     h ^= h >> 15; h *= 0x2c1b3c6du;
@@ -843,32 +871,143 @@ static uint grainHash(uint x, uint y, uint s) {
     return h;
 }
 
-static float grainValue(int2 cell, uint seed) {
-    return float(grainHash(uint(cell.x), uint(cell.y), seed) & 0xffffffu) / 16777216.0 - 0.5;
+// The number of crystals in one grain cell. A Poisson count keeps them scattered at random,
+// with no trace of the grid.
+static uint crystalCount(uint h) {
+    float u = float(h >> 8) * (1.0 / 16777216.0);
+    float p = exp(-kCrystalsPerCell), cdf = p;
+    uint n = 0;
+    while (u > cdf && n < 15u) {
+        n += 1;
+        p *= kCrystalsPerCell / float(n);
+        cdf += p;
+    }
+    return n;
 }
 
-static float valueNoise(float2 q, uint seed) {
-    float2 i = floor(q);
-    float2 f = q - i;
-    float2 u = f * f * (3.0 - 2.0 * f);
-    int2 c0 = int2(i);
-    float a = grainValue(c0, seed);
-    float b = grainValue(c0 + int2(1, 0), seed);
-    float d = grainValue(c0 + int2(0, 1), seed);
-    float e = grainValue(c0 + int2(1, 1), seed);
-    return mix(mix(a, b, u.x), mix(d, e, u.x), u.y);
+// Average dye per unit area once the crystals needing no more than `share` of the light have
+// developed. Each cloud holds 1.5 pi sigma^2 of dye (the area under its profile).
+static float meanDye(float share) {
+    float l = kLargestCrystal, s = kSmallestCrystal;
+    float sizeThere = l - (l - s) * share;
+    float sizeSquared = (l * l * l - sizeThere * sizeThere * sizeThere) / (3.0 * (l - s));
+    float jitterSquared = 1.0 + kCloudJitter * kCloudJitter / 3.0;
+    return kCrystalsPerCell * 1.5 * M_PI_F * kCloudSpread * kCloudSpread * jitterSquared * sizeSquared;
 }
 
-// Film grain: clumps of about one cell, plus finer ones, scaled to unit standard deviation.
-static float grainField(float2 q, uint seed) {
-    return (valueNoise(q, seed) + 0.5 * valueNoise(q * 2.07 + float2(13.7, 41.3), seed + 101u)) * 4.2;
+// Builds the grain plate. Each texel holds, for every developed share, the dye from the crystals
+// that have developed by then, less its average, in standard deviations at middle grey.
+kernel void grainPlate(texture2d_array<half, access::write> plate [[texture(0)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    const uint size = kGrainPlateCells * kGrainTexels;
+    if (gid.x >= size || gid.y >= size) return;
+    float2 q = (float2(gid) + 0.5) / float(kGrainTexels);
+    // Each cloud is (1 - r^2 / 6 sigma^2)^3: close to a Gaussian, but it ends at 2.45 sigma.
+    float reach = 2.45 * kCloudSpread * kLargestCrystal * (1.0 + kCloudJitter);
+    int2 lo = int2(floor(q - reach)), hi = int2(floor(q + reach));
+    float dye[kGrainLevels];
+    for (uint k = 0; k < kGrainLevels; ++k) dye[k] = 0.0;
+    for (int cy = lo.y; cy <= hi.y; ++cy) {
+        for (int cx = lo.x; cx <= hi.x; ++cx) {
+            // Cells wrap around, so the plate tiles without a seam.
+            uint h = grainHash(uint(cx + int(kGrainPlateCells)) % kGrainPlateCells,
+                               uint(cy + int(kGrainPlateCells)) % kGrainPlateCells, 7u);
+            uint count = crystalCount(h);
+            for (uint i = 0; i < count; ++i) {
+                uint r = grainHash(h, i, 0x9e3779b9u);
+                float threshold = (float(r & 0xffu) + 0.5) * (1.0 / 256.0);
+                float2 at = float2(cx, cy) + (float2((r >> 8) & 0x3ffu, (r >> 18) & 0x3ffu) + 0.5) * (1.0 / 1024.0);
+                float jitter = 1.0 + kCloudJitter * ((float(r >> 28) + 0.5) * 0.125 - 1.0);
+                float sigma = kCloudSpread * (kLargestCrystal - (kLargestCrystal - kSmallestCrystal) * threshold) * jitter;
+                float2 d = q - at;
+                float x = 1.0 - dot(d, d) / (6.0 * sigma * sigma);
+                if (x <= 0.0) continue;
+                // It develops once the share reaches its threshold, so it counts from that level up.
+                uint first = min(uint(ceil(threshold * float(kGrainLevels - 1))), kGrainLevels - 1);
+                dye[first] += x * x * x;
+            }
+        }
+    }
+    // Shot noise: the variance is 4/7 of the mean for this cloud profile.
+    float scale = rsqrt(0.5714 * meanDye(0.45)) / kGrainStore;
+    float total = 0.0;
+    for (uint k = 0; k < kGrainLevels; ++k) {
+        total += dye[k];
+        float share = float(k) / float(kGrainLevels - 1);
+        plate.write(half4(half((total - meanDye(share)) * scale)), gid, k);
+    }
+}
+
+constexpr sampler kGrainSampler(coord::normalized, address::repeat, filter::linear, mip_filter::linear);
+
+// One read of the plate at grain-cell position q, turned by `look.xy` (cosine, sine), with clouds
+// `look.z` times their plate size and shifted by `look.w`, at the developed share `developed` (in
+// plate levels). The mip level averages the clouds under the output pixel.
+static float plateGrain(texture2d_array<half, access::sample> plate, float2 q, float developed,
+                        float cellPixels, float4 look) {
+    float2 turned = float2(dot(q, look.xy), dot(q, float2(-look.y, look.x)));
+    float2 uv = turned / (look.z * float(kGrainPlateCells)) + look.w;
+    // Half a level sharper than the pixel's size: trilinear reads blur a little more than the
+    // pixel's own area, and this keeps the preview's grain matching a scaled-down export.
+    float lod = log2(float(kGrainTexels) / (cellPixels * look.z)) - 0.5;
+    float k = min(floor(developed), float(kGrainLevels - 2));
+    float a = plate.sample(kGrainSampler, uv, uint(k), level(lod)).r;
+    float b = plate.sample(kGrainSampler, uv, uint(k) + 1, level(lod)).r;
+    return mix(a, b, developed - k);
+}
+
+// One layer's grain, in standard deviations at middle grey. Two reads of the plate, turned and
+// scaled differently, keep the pattern from ever visibly repeating; together they hold the
+// layer's crystals. Between two plate levels the next crystals fade in as the light grows.
+static float layerGrain(texture2d_array<half, access::sample> plate, float2 q, float stops,
+                        float cellPixels, float4 lookA, float4 lookB) {
+    // The share of the layer's crystals that develop: an S curve across the film's latitude,
+    // centred half a stop over middle grey.
+    float share = 1.0 / (1.0 + exp2(-(stops - 0.5) / 1.6));
+    float developed = share * float(kGrainLevels - 1);
+    float sum = plateGrain(plate, q, developed, cellPixels, lookA) + plateGrain(plate, q, developed, cellPixels, lookB);
+    return sum * (kGrainStore * M_SQRT1_2_F);
+}
+
+// How much of the negative's grain a print shows: the paper flattens it in the highlights.
+static float printShows(float stops) {
+    return 1.0 / (1.0 + exp2((stops - 0.5) / 0.9));
+}
+
+// Grain on the light that reaches the film, before it is developed.
+static float3 filmGrain(float3 light, uint2 gid, constant FilmUniforms &f,
+                        texture2d_array<half, access::sample> plate) {
+    float cell = max(f.grainCell, 0.6);
+    float2 q = (float2(gid) + 0.5 + float2(f.grainOffsetX, f.grainOffsetY)) / cell;
+    float amount = f.grain * f.strength * kGrainStops;
+    if (f.mono != 0u) {
+        float stops = log2(max(dot(light, float3(0.2126, 0.7152, 0.0722)), 1e-6) / 0.18);
+        float g = layerGrain(plate, q, stops, cell, float4(0.62, 0.78, 0.85, 0.13), float4(-0.91, 0.41, 0.96, 0.58));
+        return light * exp2(amount * printShows(stops) * g);
+    }
+    // The red-sensitive layer forms cyan dye, the green magenta and the blue yellow. The blue
+    // layer's crystals are the largest and the green's the finest.
+    float3 stops = log2(max(light, float3(1e-6)) / 0.18);
+    float3 g = float3(layerGrain(plate, q, stops.r, cell, float4(0.83, 0.56, 1.1, 0.71), float4(-0.67, 0.74, 1.24, 0.29)),
+                      layerGrain(plate, q, stops.g, cell, float4(1.0, 0.0, 1.0, 0.0), float4(0.36, -0.93, 1.13, 0.47)),
+                      layerGrain(plate, q, stops.b, cell, float4(-0.65, -0.76, 1.3, 0.83), float4(0.47, 0.88, 1.47, 0.37)));
+    // Each dye also absorbs some of the other colours: cyan some green, magenta a lot of blue.
+    float3 shift = float3(dot(g, float3(1.0, 0.08, 0.0)),
+                          dot(g, float3(0.3, 1.0, 0.1)),
+                          dot(g, float3(0.1, 0.45, 1.0)));
+    // Scans and prints soften the colour speckle between the layers; keep 70% of it.
+    float common = dot(shift, float3(0.2126, 0.7152, 0.0722));
+    shift = common + 0.7 * (shift - common);
+    float3 shows = float3(printShows(stops.r), printShows(stops.g), printShows(stops.b));
+    return light * exp2(amount * shift * shows);
 }
 
 static float3 filmFinish(float3 light, float2 p, uint2 gid, float2 uvG,
                          constant CompositeUniforms &c, constant FilmUniforms &f,
                          texture2d<half, access::sample> bloomLayer,
                          texture2d<half, access::sample> halationLayer,
-                         texture3d<half, access::sample> lut) {
+                         texture3d<half, access::sample> lut,
+                         texture2d_array<half, access::sample> grainPlate) {
     const float3 lw = float3(0.2126, 0.7152, 0.0722);
     float s = f.strength;
     // Effects that happen to light, before it is developed: diffusion bloom, halation from the
@@ -885,22 +1024,14 @@ static float3 filmFinish(float3 light, float2 p, uint2 gid, float2 uvG,
         float v = smoothstep(0.2, 1.05, r);
         light *= 1.0 - f.vignette * s * 0.85 * v * v;
     }
+    // The film's own grain, then development and the film's colour.
+    if (f.grain > 0.0 && s > 0.0) light = filmGrain(light, gid, f, grainPlate);
     float3 shown = filmTone(light, f);
     float3 encoded = float3(srgbEncode(shown.r), srgbEncode(shown.g), srgbEncode(shown.b));
     if (f.lutSize > 1u) {
         float n = float(f.lutSize);
         float3 coord = clamp(encoded, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n;
         encoded = mix(encoded, float3(lut.sample(kLut, coord).rgb), s);
-    }
-    if (f.grain > 0.0) {
-        // Grain shows most in the midtones and least in deep shadow and bright highlights.
-        float l = clamp(dot(encoded, lw), 0.0, 1.0);
-        float amount = f.grain * s * 0.055 * (0.3 + 2.8 * l * (1.0 - l));
-        float2 q = (float2(gid) + float2(f.grainOffsetX, f.grainOffsetY)) / max(f.grainCell, 0.5);
-        float g0 = grainField(q, f.seed);
-        float3 g = f.mono != 0u ? float3(g0)
-            : g0 * 0.7 + 0.5 * float3(grainField(q, f.seed + 7u), grainField(q, f.seed + 13u), grainField(q, f.seed + 29u));
-        encoded += g * amount;
     }
     return clamp(encoded, 0.0, 1.0);
 }
@@ -950,6 +1081,7 @@ kernel void lensComposite(texture2d<half, access::sample> sharp [[texture(0)]],
                           texture2d<half, access::sample> bloomLayer [[texture(7)]],
                           texture2d<half, access::sample> halationLayer [[texture(8)]],
                           texture3d<half, access::sample> filmLut [[texture(9)]],
+                          texture2d_array<half, access::sample> grainPlate [[texture(10)]],
                           constant CompositeUniforms &c [[buffer(0)]],
                           constant float4 *lut [[buffer(1)]],
                           constant FilmUniforms &film [[buffer(2)]],
@@ -1044,6 +1176,6 @@ kernel void lensComposite(texture2d<half, access::sample> sharp [[texture(0)]],
     result = mix(focusedUnderSpill, blurLight, beta);
     result = result * (1.0 - c.glare) + c.glare * c.glareLevel;
     result *= ratios.a;
-    float3 developed = filmFinish(result, p, gid, uvG, c, film, bloomLayer, halationLayer, filmLut);
+    float3 developed = filmFinish(result, p, gid, uvG, c, film, bloomLayer, halationLayer, filmLut, grainPlate);
     output.write(half4(half3(developed), 1.0h), gid);
 }

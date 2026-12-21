@@ -16,6 +16,7 @@ final class LensGPU: @unchecked Sendable {
     let glow: MTLComputePipelineState
     let composite: MTLComputePipelineState
     let filmBright: MTLComputePipelineState
+    let grainPlate: MTLComputePipelineState
     let sprites: MTLRenderPipelineState
 
     enum GPUError: LocalizedError {
@@ -48,6 +49,7 @@ final class LensGPU: @unchecked Sendable {
         glow = try pipeline("lensGlow")
         composite = try pipeline("lensComposite")
         filmBright = try pipeline("filmBright")
+        grainPlate = try pipeline("grainPlate")
         guard let vertex = library.makeFunction(name: "spriteVertex"),
               let fragment = library.makeFunction(name: "spriteFragment") else { throw GPUError.unavailable }
         let descriptor = MTLRenderPipelineDescriptor()

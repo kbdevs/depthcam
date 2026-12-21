@@ -84,7 +84,8 @@ actor LensRenderer {
     private var developedID: UUID?
     private var imageContext: CIContext?
     private var lutTextures: [String: MTLTexture] = [:]
-    private var placeholders: (flat: MTLTexture, cube: MTLTexture)?
+    private var placeholders: (flat: MTLTexture, cube: MTLTexture, plate: MTLTexture)?
+    private var grainPlate: MTLTexture?
 
     init() { injectedLibrary = nil }
     init(library: MTLLibrary) { injectedLibrary = library }
@@ -421,6 +422,7 @@ actor LensRenderer {
         }
         var filmUniforms = FilmUniforms.off
         var colorCube = placeholders.cube
+        var plate = placeholders.plate
         if let film {
             let effects = filmEffects
             let tone = film.developed.tone
@@ -429,6 +431,7 @@ actor LensRenderer {
                 colorCube = texture
                 cubeSize = UInt32(texture.width)
             }
+            if effects.grain > 0 { plate = try grainPlateTexture(gpu: gpu) }
             filmUniforms = FilmUniforms(
                 mode: 1, lutSize: cubeSize, mono: film.preset.isMonochrome ? 1 : 0, seed: 7,
                 strength: Float(min(max(film.settings.strength, 0), 1)),
@@ -474,6 +477,7 @@ actor LensRenderer {
             e.setTexture(bloomLayer, index: 7)
             e.setTexture(halationLayer, index: 8)
             e.setTexture(colorCube, index: 9)
+            e.setTexture(plate, index: 10)
             e.setBytes(&composite, length: MemoryLayout<CompositeUniforms>.stride, index: 0)
             e.setBytes(optics.lut, length: optics.lut.count * MemoryLayout<SIMD4<Float>>.stride, index: 1)
             e.setBytes(&filmUniforms, length: MemoryLayout<FilmUniforms>.stride, index: 2)
@@ -614,8 +618,8 @@ actor LensRenderer {
         return texture
     }
 
-    /// Stand-ins bound when there is no bloom, halation or colour table.
-    private func placeholderTextures(gpu: LensGPU) throws -> (flat: MTLTexture, cube: MTLTexture) {
+    /// Stand-ins bound when there is no bloom, halation, colour table or grain.
+    private func placeholderTextures(gpu: LensGPU) throws -> (flat: MTLTexture, cube: MTLTexture, plate: MTLTexture) {
         if let placeholders { return placeholders }
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: 1, height: 1, mipmapped: false)
         descriptor.usage = .shaderRead
@@ -625,9 +629,48 @@ actor LensRenderer {
         zero.withUnsafeMutableBytes { flat.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: 8) }
         var identity: [SIMD3<Float>] = []
         for b in 0..<2 { for g in 0..<2 { for r in 0..<2 { identity.append(SIMD3(Float(r), Float(g), Float(b))) } } }
-        let made = (flat: flat, cube: try Self.cubeTexture(size: 2, values: identity, device: gpu.device))
+        let plateDescriptor = MTLTextureDescriptor()
+        plateDescriptor.textureType = .type2DArray
+        plateDescriptor.pixelFormat = .r8Snorm
+        plateDescriptor.usage = .shaderRead
+        plateDescriptor.storageMode = .shared
+        guard let plate = gpu.device.makeTexture(descriptor: plateDescriptor) else { throw LensGPU.GPUError.unavailable }
+        let made = (flat: flat, cube: try Self.cubeTexture(size: 2, values: identity, device: gpu.device), plate: plate)
         placeholders = made
         return made
+    }
+
+    /// Matches kGrainPlateCells * kGrainTexels and kGrainLevels in LensKernel.metal.
+    private static let grainPlateSize = 768, grainPlateLevels = 12
+
+    /// The film grain plate: dye clouds at every developed share, with mipmaps. Built on the GPU
+    /// the first time a film with grain is rendered, then kept (about 9 MB).
+    private func grainPlateTexture(gpu: LensGPU) throws -> MTLTexture {
+        if let grainPlate { return grainPlate }
+        let size = Self.grainPlateSize
+        let descriptor = MTLTextureDescriptor()
+        descriptor.textureType = .type2DArray
+        descriptor.pixelFormat = .r8Snorm
+        descriptor.width = size
+        descriptor.height = size
+        descriptor.arrayLength = Self.grainPlateLevels
+        descriptor.mipmapLevelCount = Int(log2(Double(size))) + 1
+        descriptor.usage = [.shaderRead, .shaderWrite]
+        descriptor.storageMode = .private
+        guard let texture = gpu.device.makeTexture(descriptor: descriptor),
+              let commands = gpu.queue.makeCommandBuffer(),
+              let encoder = commands.makeComputeCommandEncoder() else { throw LensGPU.GPUError.unavailable }
+        encoder.setTexture(texture, index: 0)
+        gpu.dispatch(encoder, gpu.grainPlate, width: size, height: size)
+        encoder.endEncoding()
+        guard let blit = commands.makeBlitCommandEncoder() else { throw LensGPU.GPUError.unavailable }
+        blit.generateMipmaps(for: texture)
+        blit.endEncoding()
+        commands.commit()
+        commands.waitUntilCompleted()
+        guard commands.status == .completed else { throw LensGPU.GPUError.failed }
+        grainPlate = texture
+        return texture
     }
 
     /// Range of object vergence (1/m) in the visible part of the scene, ignoring outliers.

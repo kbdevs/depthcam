@@ -380,7 +380,8 @@ struct DepthLensView: View {
                 macToggle("Depth map", systemImage: "square.3.layers.3d", isOn: model.preview == .depth) {
                     model.togglePreview(.depth)
                 }
-                if model.canReframe {
+                // Stays while the app is busy, only dimmed, so nothing beside it moves. Share does too.
+                if model.showsPartOfPhoto {
                     macToggle("Move view", systemImage: "crop", isOn: model.preview == .frame) {
                         model.togglePreview(.frame)
                     }
@@ -392,9 +393,9 @@ struct DepthLensView: View {
             .disabled(!model.canEdit)
             .opacity(model.canEdit ? 1 : 0.45)
             openMenu
-            if let result = model.result {
+            if let picture = model.result?.image ?? model.underlay {
                 ShareLink(item: SharedPhoto { [model] in try await model.exportJPEG() },
-                          preview: SharePreview("Depth Lens", image: Image(decorative: result.image, scale: 1))) {
+                          preview: SharePreview("Depth Lens", image: Image(decorative: picture, scale: 1))) {
                     RoundIcon(systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.plain)

@@ -151,8 +151,9 @@ final class DepthLensModel: ObservableObject {
         return LensRenderer.frame(photo: photo, lens: lens, matchFieldOfView: matchFieldOfView, center: frameCenter).frame
     }
 
-    /// Whether the lens shows only part of the photo, so its view can be moved.
-    var canReframe: Bool { canEdit && frameRect.width < 0.98 }
+    /// Whether the lens shows only part of the photo, so there's a view to move.
+    var showsPartOfPhoto: Bool { frameRect.width < 0.98 }
+    var canReframe: Bool { canEdit && showsPartOfPhoto }
 
     var canEdit: Bool { depthMap != nil && phase != .saving }
     var canExport: Bool { result != nil && phase != .rendering && phase != .saving }

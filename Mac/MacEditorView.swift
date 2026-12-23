@@ -74,11 +74,13 @@ struct MacEditorView: View {
             }
             .help("Show the depth map: brighter is closer (⌥⌘D)")
             .disabled(!model.canEdit)
-            if model.canReframe {
+            // Stays while the app is busy, only dimmed, so nothing beside it moves. Share does too.
+            if model.showsPartOfPhoto {
                 Toggle(isOn: Binding(get: { model.preview == .frame }, set: { _ in model.togglePreview(.frame) })) {
                     Label("Move View", systemImage: "crop")
                 }
                 .help("Choose what the lens sees: drag the frame on the photo")
+                .disabled(!model.canEdit)
             }
         }
 
@@ -95,9 +97,9 @@ struct MacEditorView: View {
             }
             .help("Open a photo. Click and hold for Photos and the example.")
 
-            if let result = model.result {
+            if let picture = model.result?.image ?? model.underlay {
                 ShareLink(item: SharedPhoto { [model] in try await model.exportJPEG() },
-                          preview: SharePreview(editor.fileName ?? "Depth Lens", image: Image(decorative: result.image, scale: 1))) {
+                          preview: SharePreview(editor.fileName ?? "Depth Lens", image: Image(decorative: picture, scale: 1))) {
                     Label("Share", systemImage: "square.and.arrow.up")
                 }
                 .disabled(!model.canExport)

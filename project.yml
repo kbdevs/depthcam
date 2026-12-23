@@ -29,6 +29,11 @@ targets:
         excludes:
           - Info.plist
       - path: Shared
+      # The Mac app's settings column, catalogues and editor state: iPhone Duo shows the Mac's
+      # layout when it's open (see DepthLensView).
+      - path: Mac/MacEditorState.swift
+      - path: Mac/MacSettingsColumn.swift
+      - path: Mac/MacSheets.swift
       - path: Model/DepthPro2.mlpackage
         buildPhase: sources
         optional: true
@@ -61,7 +66,8 @@ targets:
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Depth Lens opens the photos you pick from your library."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        # Portrait only, like a camera: the editor fits on one screen.
+        # Portrait only, like a camera: the editor fits on one screen. iPhone Duo's inner screen
+        # ignores this, and open flat the app shows the Mac's layout there (see DepthLensView).
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         # Always dark, so the launch screen is black like the app rather than flashing white.
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
@@ -92,8 +98,8 @@ targets:
         INFOPLIST_FILE: ShareExtension/Info.plist
 
   # The Mac app: the iPhone app's depth model, lenses, films and renderer, with the settings in a
-  # column beside the photo (Mac/). Same bundle ID as the iPhone app, so both can share one
-  # App Store Connect record and TestFlight link.
+  # column beside the photo (Mac/; the column, catalogues and editor state are iPhone Duo's too).
+  # Same bundle ID as the iPhone app, so both can share one App Store Connect record and TestFlight link.
   DepthLensMac:
     type: application
     platform: macOS

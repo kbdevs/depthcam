@@ -30,6 +30,9 @@ struct DepthLensView: View {
     @State private var press: CanvasPress?
     @State private var pinchStart: PinchStart?
     @State private var photosLinkFailed = false
+    /// iPhone Duo's open layout is the Mac app's: its settings column, sheets, pickers and My films.
+    @StateObject private var macEditor = MacEditorState()
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     /// Set after the first tap on a photo, so the tap hint stops showing.
@@ -37,32 +40,29 @@ struct DepthLensView: View {
     private let accent = Studio.accent
 
     var body: some View {
-        ZStack {
-            Color.black
-                .ignoresSafeArea()
+        GeometryReader { window in
+            ZStack {
+                Color.black
+                    .ignoresSafeArea()
 
-            if model.photo != nil {
-                editor
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if model.phase == .loading {
-                            ProgressView(model.phase.title)
-                                .frame(maxWidth: .infinity, minHeight: 300)
-                        } else {
-                            welcome
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
-                    .padding(.bottom, 32)
+                if usesMacLayout(in: window.size) {
+                    macLayout
+                } else if model.photo != nil {
+                    editor
+                } else {
+                    welcomePage
                 }
-                .scrollIndicators(.hidden)
             }
         }
+        // Naming a film brings up the keyboard; the photo and its controls stay where they are.
+        .ignoresSafeArea(.keyboard)
         .preferredColorScheme(.dark)
         .tint(accent)
         .onChange(of: model.phase) { photosLinkFailed = false }
+        .onChange(of: model.photo?.id) {
+            closedNotices = []
+            macEditor.exportFailure = nil
+        }
         .sensoryFeedback(trigger: model.phase) { old, new in
             if new == .saved { return .success }
             if new.detail != nil { return .error }
@@ -109,7 +109,7 @@ struct DepthLensView: View {
             // start from unprocessed light.
             var data: Data?
             if pickerItem.supportedContentTypes.contains(where: { $0.conforms(to: .rawImage) }) {
-                data = try? await pickerItem.loadTransferable(type: RawPhotoFile.self)?.data
+                data = try? await pickerItem.loadTransferable(type: LibraryRawFile.self)?.data
             }
             if data == nil {
                 data = try? await pickerItem.loadTransferable(type: Data.self)
@@ -145,12 +145,34 @@ struct DepthLensView: View {
             filmPickerOpen = false
             profileOpen = false
             helpOpen = false
+            macEditor.closeSheets()
             pickerItem = nil
             model.loadPhoto(.file(data))
         }
     }
 
     // MARK: - Welcome
+
+    /// Before a photo is open: what Depth Lens does, and ways to start.
+    private var welcomePage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if model.phase == .loading {
+                    ProgressView(model.phase.title)
+                        .frame(maxWidth: .infinity, minHeight: 300)
+                } else {
+                    welcome
+                }
+            }
+            // A phone is narrower than this; on a wider screen the page stays a readable width.
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.hidden)
+    }
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -239,8 +261,244 @@ struct DepthLensView: View {
             }
             .disabled(!model.canEdit)
         }
-        .onChange(of: model.photo?.id) { closedNotices = [] }
         .sensoryFeedback(.selection, trigger: style)
+    }
+
+    // MARK: - iPhone Duo, open: the Mac's layout
+
+    /// iPhone Duo's inner screen, open flat, is wider than it is tall and about as roomy as a small
+    /// iPad, so there Depth Lens uses the Mac app's layout. Closed, in Split View or turned upright,
+    /// it's the iPhone layout again, with the same photo and settings.
+    private func usesMacLayout(in size: CGSize) -> Bool {
+        horizontalSizeClass == .regular && size.width > size.height
+    }
+
+    /// The Mac app's window: the settings in a column on the left (`MacSettingsColumn`: pictures and
+    /// sliders, Grain and glow, My films, Export and Save to Photos), and the photo on the right under
+    /// a toolbar like the Mac's. The photo keeps the iPhone's touch gestures.
+    private var macLayout: some View {
+        GeometryReader { proxy in
+            let split = macSplit(proxy)
+            HStack(spacing: 0) {
+                MacSettingsColumn(model: model, editor: macEditor)
+                    .frame(width: split.column)
+                    .background {
+                        // The Mac's sidebar grey.
+                        Color(white: 0.115)
+                            .ignoresSafeArea()
+                    }
+                if split.fold > 0 {
+                    // Nothing on the crease.
+                    Color.clear
+                        .frame(width: split.fold)
+                } else {
+                    Rectangle()
+                        .fill(Studio.hairline)
+                        .frame(width: 0.5)
+                        .ignoresSafeArea()
+                }
+                VStack(spacing: 0) {
+                    macToolbar
+                        .padding(.horizontal, 14)
+                        .frame(height: 56)
+                    Group {
+                        if model.photo != nil {
+                            imageCanvas
+                                .padding([.horizontal, .bottom], 16)
+                        } else {
+                            welcomePage
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+        .fileImporter(isPresented: $macEditor.importerOpen, allowedContentTypes: [.image]) { result in
+            guard case let .success(url) = result else { return }
+            pickerItem = nil
+            macEditor.openFile(url, model: model)
+        }
+        .fileExporter(isPresented: $macEditor.exporterOpen, item: SharedPhoto { [model] in try await model.exportJPEG() },
+                      contentTypes: [.jpeg], defaultFilename: "Depth Lens") { result in
+            if case let .failure(error) = result {
+                macEditor.exportFailure = "Couldn't export the photo. \(error.localizedDescription)"
+            }
+        }
+        .photosPicker(isPresented: $macEditor.photosPickerOpen, selection: $pickerItem, matching: .images,
+                      preferredItemEncoding: .current)
+        .sheet(isPresented: $macEditor.lensCatalogueOpen) {
+            MacLensCatalogue(model: model)
+                .tint(accent)
+        }
+        .sheet(isPresented: $macEditor.filmCatalogueOpen) {
+            MacFilmCatalogue(model: model, editor: macEditor)
+                .tint(accent)
+        }
+        .sheet(isPresented: $macEditor.profileOpen) {
+            if let lens = model.lens {
+                LensProfileView(lens: lens, aperture: model.aperture, focusDistance: model.focusDistance,
+                                optics: model.result?.optics)
+            }
+        }
+        .sheet(isPresented: $macEditor.helpOpen) {
+            HelpView(macLayout: true)
+                .tint(accent)
+        }
+        // A firm click like a shutter release, for Save to Photos at the foot of the column.
+        .sensoryFeedback(.impact(weight: .heavy), trigger: macEditor.shutterPresses)
+    }
+
+    /// The settings column's width, and the fold's. Partly folded like a book, iPhone Duo reserves
+    /// the crease: the column then runs up to it and the photo starts after it, a page each.
+    private func macSplit(_ proxy: GeometryProxy) -> (column: CGFloat, fold: CGFloat) {
+        if #available(iOS 27.1, *),
+           let fold = proxy.reservedRegions(kind: .division)
+               .first(where: { $0.isActive && $0.frame.width > 0 && $0.frame.height > $0.frame.width })?.frame,
+           fold.minX >= 280, proxy.size.width - fold.maxX >= 320 {
+            return (fold.minX, fold.width)
+        }
+        return (340, 0)
+    }
+
+    /// Like the Mac's toolbar: how the photo is shown, then opening, sharing and the rest.
+    private var macToolbar: some View {
+        HStack(spacing: 10) {
+            // The window's title, while there's room for it: half folded, the photo's side is narrower.
+            ViewThatFits(in: .horizontal) {
+                Text("Depth Lens")
+                    .font(.headline)
+                    .lineLimit(1)
+                    .fixedSize()
+                Color.clear
+                    .frame(width: 0, height: 0)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 0) {
+                macToggle("Lens zoom", systemImage: "plus.magnifyingglass", isOn: model.matchFieldOfView) {
+                    model.setMatchFieldOfView(!model.matchFieldOfView)
+                }
+                macToggle("Depth map", systemImage: "square.3.layers.3d", isOn: model.preview == .depth) {
+                    model.togglePreview(.depth)
+                }
+                if model.canReframe {
+                    macToggle("Move view", systemImage: "crop", isOn: model.preview == .frame) {
+                        model.togglePreview(.frame)
+                    }
+                }
+            }
+            .padding(.horizontal, 2)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay { Capsule().strokeBorder(Studio.hairline, lineWidth: 0.5) }
+            .disabled(!model.canEdit)
+            .opacity(model.canEdit ? 1 : 0.45)
+            openMenu
+            if let result = model.result {
+                ShareLink(item: SharedPhoto { [model] in try await model.exportJPEG() },
+                          preview: SharePreview("Depth Lens", image: Image(decorative: result.image, scale: 1))) {
+                    RoundIcon(systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.plain)
+                .disabled(!model.canExport)
+                .accessibilityLabel("Share")
+            }
+            macMoreMenu
+        }
+    }
+
+    /// A switch for how the photo is shown, yellow while it's on.
+    private func macToggle(_ title: String, systemImage: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(isOn ? accent : .white)
+                .frame(width: 40, height: 40)
+                .background {
+                    if isOn {
+                        Circle()
+                            .fill(.white.opacity(0.14))
+                            .padding(3)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var openMenu: some View {
+        Menu {
+            Button {
+                macEditor.photosPickerOpen = true
+            } label: {
+                Label("Choose from Photos", systemImage: "photo.on.rectangle")
+            }
+            Button {
+                macEditor.importerOpen = true
+            } label: {
+                Label("Open from Files", systemImage: "folder")
+            }
+            if ProCamera.isAvailable {
+                Button {
+                    cameraOpen = true
+                } label: {
+                    Label("Take a photo", systemImage: "camera")
+                }
+            }
+            Divider()
+            Button {
+                pickerItem = nil
+                macEditor.openExample(model)
+            } label: {
+                Label("Try an example", systemImage: "sparkles")
+            }
+        } label: {
+            RoundIcon(systemImage: "photo.badge.plus")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open a photo")
+    }
+
+    /// The toolbar's switches again, in words, then the lens's profile and the help.
+    private var macMoreMenu: some View {
+        Menu {
+            Toggle(isOn: Binding(get: { model.matchFieldOfView }, set: { model.setMatchFieldOfView($0) })) {
+                Label("Zoom like the real lens", systemImage: "plus.magnifyingglass")
+            }
+            .disabled(!model.canEdit)
+            if model.canReframe {
+                Button {
+                    model.togglePreview(.frame)
+                } label: {
+                    Label("Move the zoomed view", systemImage: "crop")
+                }
+            }
+            Button {
+                model.togglePreview(.depth)
+            } label: {
+                Label(model.preview == .depth ? "Hide depth map" : "Show depth map", systemImage: "square.3.layers.3d")
+            }
+            .disabled(!model.canEdit)
+            Divider()
+            if let lens = model.lens {
+                Button {
+                    macEditor.profileOpen = true
+                } label: {
+                    Label("About this lens: \(lens.displayName)", systemImage: "info.circle")
+                }
+            }
+            Button {
+                macEditor.helpOpen = true
+            } label: {
+                Label("How it works", systemImage: "questionmark.circle")
+            }
+        } label: {
+            RoundIcon(systemImage: "ellipsis")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("More options")
     }
 
     // MARK: Top bar
@@ -301,7 +559,7 @@ struct DepthLensView: View {
             }
             if let result = model.result {
                 ShareLink(
-                    item: ExportedPhoto { [model] in try await model.exportJPEG() },
+                    item: SharedPhoto { [model] in try await model.exportJPEG() },
                     preview: SharePreview("Depth Lens", image: Image(decorative: result.image, scale: 1))
                 ) {
                     Label("Share", systemImage: "square.and.arrow.up")
@@ -928,7 +1186,8 @@ struct DepthLensView: View {
             }
         }
         .overlay {
-            ShutterFlash(trigger: shutterPresses)
+            // Saves from the top bar, or from the Mac layout's column.
+            ShutterFlash(trigger: shutterPresses + macEditor.shutterPresses)
         }
         .overlay(alignment: .top) {
             canvasTop
@@ -1108,13 +1367,15 @@ struct DepthLensView: View {
     // MARK: - Notices
 
     private enum Notice {
-        case failure(String), photosClosed, littleDepth, framing(String)
+        case failure(String), exportFailure(String), photosClosed, littleDepth, framing(String)
 
-        /// Tips can be closed for the rest of the photo; failures and save state can't.
+        /// Tips can be closed for the rest of the photo, and a failed export once it's read; other
+        /// failures and save state can't.
         var closeKey: String? {
             switch self {
             case .littleDepth: "littleDepth"
             case let .framing(note): note
+            case .exportFailure: "exportFailure"
             case .failure, .photosClosed: nil
             }
         }
@@ -1123,6 +1384,8 @@ struct DepthLensView: View {
     /// At most one short notice, on the photo's top edge, most important first.
     private var notice: Notice? {
         if let detail = model.phase.detail { return .failure(detail) }
+        // Export to Files, from the Mac layout's column.
+        if let failure = macEditor.exportFailure { return .exportFailure(failure) }
         if photosLinkFailed && model.phase == .saved { return .photosClosed }
         if model.hasLittleDepth && model.preview == .edited && !closedNotices.contains("littleDepth") { return .littleDepth }
         if let note = model.framingNote, !closedNotices.contains(note) { return .framing(note) }
@@ -1131,7 +1394,7 @@ struct DepthLensView: View {
 
     private func noticeRow(_ notice: Notice) -> some View {
         let (icon, color, text): (String, Color, String) = switch notice {
-        case let .failure(message): ("exclamationmark.triangle.fill", .red, message)
+        case let .failure(message), let .exportFailure(message): ("exclamationmark.triangle.fill", .red, message)
         case .photosClosed: ("checkmark.circle.fill", accent, "Your photo is saved. Open the Photos app to see it.")
         case .littleDepth: ("lightbulb.fill", accent,
                             "Everything here is far away, so there's little to blur. Photos with something close to the camera work best.")
@@ -1147,7 +1410,13 @@ struct DepthLensView: View {
             Spacer(minLength: 0)
             if let key = notice.closeKey {
                 Button {
-                    withAnimation(.easeOut(duration: 0.2)) { _ = closedNotices.insert(key) }
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        if case .exportFailure = notice {
+                            macEditor.exportFailure = nil
+                        } else {
+                            _ = closedNotices.insert(key)
+                        }
+                    }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 11, weight: .bold))
@@ -1277,6 +1546,8 @@ private struct StepRow: View {
 }
 
 private struct HelpView: View {
+    /// For iPhone Duo's open layout, the Mac's: sliders in a column beside the photo.
+    var macLayout = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -1291,20 +1562,26 @@ private struct HelpView: View {
                             text: "Depth Lens works out how far away everything is. What you tap stays sharp, and things get blurrier the farther they are from it.")
                     HelpRow(systemImage: "camera.filters", title: "Choose a look",
                             text: "Portrait is great for people. Night lights suits photos with lights in the background. Dreamy and Soft glow give a softer feel.")
-                    HelpRow(systemImage: "dial.medium", title: "Set the blur",
-                            text: "Turn the aperture toward its smallest number (wide open) for a blurrier background, or toward f/16 to keep more of it sharp. Each stop clicks, like a real lens.")
+                    HelpRow(systemImage: macLayout ? "slider.horizontal.3" : "dial.medium", title: "Set the blur",
+                            text: "\(macLayout ? "Slide Aperture" : "Turn the aperture") toward its smallest number (wide open) for a blurrier background, or toward f/16 to keep more of it sharp. Each stop clicks, like a real lens.")
                     HelpRow(systemImage: "rectangle.3.group", title: "Layouts",
-                            text: "Two ways to lay out the controls: Aperture ring and Rangefinder. Switch under Layout in the ⋯ menu.")
+                            text: macLayout
+                                ? "Open flat, iPhone Duo puts the settings in a column beside the photo, like Depth Lens on the Mac. Closed or turned upright, the controls go under the photo: Aperture ring or Rangefinder, under Layout in the ⋯ menu."
+                                : "Two ways to lay out the controls: Aperture ring and Rangefinder. Switch under Layout in the ⋯ menu.")
                     HelpRow(systemImage: "film", title: "Add a film",
-                            text: "Under Film, each preset takes your photo back to the light before the iPhone's processing, then adds a film's colour, grain and glow. Strength sets how much. Photos taken in Depth Lens's own camera are saved as raw, so they start from completely unprocessed light.")
+                            text: "Under Film, each preset takes your photo back to the light before the iPhone's processing, then adds a film's colour, grain and glow. Strength sets how much. \(macLayout ? "Grain and glow fine-tune a film, and Save as My Film keeps your version. " : "")Photos taken in Depth Lens's own camera are saved as raw, so they start from completely unprocessed light.")
                     HelpRow(systemImage: "arrow.up.left.and.arrow.down.right", title: "Zoom and crop",
                             text: "Pinch the photo to zoom in, and move your fingers to choose what's in the picture. What you see is what's saved. Tap the zoom button to see the whole photo again.")
                     HelpRow(systemImage: "star", title: "Favourites",
-                            text: "Touch and hold a look or a film to make it a favourite. Favourites come first in the row. Hold it again to take it off.")
+                            text: macLayout
+                                ? "Touch and hold a look or a film, then choose Add to Favourites. Favourites come first."
+                                : "Touch and hold a look or a film to make it a favourite. Favourites come first in the row. Hold it again to take it off.")
                     HelpRow(systemImage: "square.split.2x1", title: "Compare",
                             text: "Touch and hold anywhere on the photo to see your original.")
                     HelpRow(systemImage: "square.and.arrow.down", title: "Save",
-                            text: "Save adds a full-quality copy to your photo library. Your original photo stays as it was.")
+                            text: macLayout
+                                ? "Save to Photos adds a full-quality copy to your photo library, and Export saves one in Files. Your original photo stays as it was."
+                                : "Save adds a full-quality copy to your photo library. Your original photo stays as it was.")
                 }
                 Section("Why it looks real") {
                     Text("Every look is a real camera lens, recreated from its original design, piece of glass by piece of glass. That's why each one blurs, glows and darkens the corners in its own way.")
@@ -1312,7 +1589,7 @@ private struct HelpView: View {
                         .padding(.vertical, 4)
                 }
                 Section("For photographers") {
-                    Text("The blur dial is the lens's own aperture, in third stops from f/16 to wide open. Each look is a lens ray-traced from its patent prescription; About this lens in the ⋯ menu shows its design, bokeh across the frame and vignetting. Depth comes from Apple's Depth Pro 2 at 1536 × 1152, and blur edges are matched to your photo pixel by pixel.")
+                    Text("\(macLayout ? "The Aperture slider" : "The blur dial") is the lens's own aperture, in third stops from f/16 to wide open. Each look is a lens ray-traced from its patent prescription; About this lens in the ⋯ menu shows its design, bokeh across the frame and vignetting. Depth comes from Apple's Depth Pro 2 at 1536 × 1152, and blur edges are matched to your photo pixel by pixel.")
                         .font(.subheadline)
                         .padding(.vertical, 4)
                 }
@@ -1702,20 +1979,5 @@ private struct FilmCreditsView: View {
     }
 }
 
-/// The RAW file of a library photo (ProRAW, or the RAW of a RAW+JPEG pair).
-private struct RawPhotoFile: Transferable {
-    let data: Data
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(importedContentType: .rawImage) { RawPhotoFile(data: $0) }
-    }
-}
-
-private struct ExportedPhoto: Transferable {
-    let make: @Sendable () async throws -> Data
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .jpeg) { item in try await item.make() }
-            .suggestedFileName("Depth Lens")
-    }
-}
+// The photo's RAW file when it's picked (`LibraryRawFile`) and the full-size JPEG when it's shared
+// (`SharedPhoto`) are in Mac/MacEditorState.swift, which the iPhone app shares with the Mac's.

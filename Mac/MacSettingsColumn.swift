@@ -1,8 +1,26 @@
 import SwiftUI
 
+/// A tooltip, with its keyboard shortcut on the Mac.
+private func tip(_ text: String, shortcut: String) -> String {
+    #if os(macOS)
+    "\(text) (\(shortcut))"
+    #else
+    text
+    #endif
+}
+
+/// How to bring up a card's menu, such as Add to Favourites.
+private let menuGesture: String = {
+    #if os(macOS)
+    "Right-click"
+    #else
+    "Touch and hold"
+    #endif
+}()
+
 /// The left column: the lens and its aperture, then the film and its strength, as pictures and
 /// sliders. Save and Export stay pinned at the bottom. (How the photo is shown, such as the depth
-/// map, is in the toolbar over the photo.)
+/// map, is in the toolbar over the photo.) iPhone Duo shows it too, beside the photo, when it's open.
 struct MacSettingsColumn: View {
     @ObservedObject var model: DepthLensModel
     @ObservedObject var editor: MacEditorState
@@ -104,7 +122,7 @@ struct MacSettingsColumn: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("About this lens: its design, bokeh and vignetting (⌘I)")
+                .help(tip("About this lens: its design, bokeh and vignetting", shortcut: "⌘I"))
             }
             LazyVGrid(columns: grid, spacing: 8) {
                 ForEach(model.lensChoices) { choice in
@@ -119,7 +137,7 @@ struct MacSettingsColumn: View {
                 ThumbCard(title: "All lenses", symbol: "square.grid.2x2") {
                     editor.lensCatalogueOpen = true
                 }
-                .help("All \(LensCatalog.all.count) lenses, by kind (⇧⌘L)")
+                .help(tip("All \(LensCatalog.all.count) lenses, by kind", shortcut: "⇧⌘L"))
             }
         }
     }
@@ -195,7 +213,7 @@ struct MacSettingsColumn: View {
                 ThumbCard(title: "All films", symbol: "film.stack") {
                     editor.filmCatalogueOpen = true
                 }
-                .help("All \(FilmPresets.all.count) films, by kind (⇧⌘F)")
+                .help(tip("All \(FilmPresets.all.count) films, by kind", shortcut: "⇧⌘F"))
             }
             .disabled(!model.canUseFilm)
         }
@@ -347,12 +365,12 @@ struct MacSettingsColumn: View {
             }
             .buttonStyle(ActionButtonStyle(prominent: false))
             .disabled(!model.canExport)
-            .help("Save a full-size JPEG anywhere you like (⌘E)")
+            .help(tip("Save a full-size JPEG anywhere you like", shortcut: "⌘E"))
             .frame(width: 96)
 
             Button {
                 if model.phase == .saved {
-                    editor.showPhotos()
+                    editor.showPhotos(model)
                 } else {
                     editor.saveToPhotos(model)
                 }
@@ -368,7 +386,7 @@ struct MacSettingsColumn: View {
             }
             .buttonStyle(ActionButtonStyle(prominent: true))
             .disabled(!(model.canExport || model.phase == .saved))
-            .help(model.phase == .saved ? "Open Photos to see it" : "Add a full-size copy to your photo library (⌘S)")
+            .help(model.phase == .saved ? "Open Photos to see it" : tip("Add a full-size copy to your photo library", shortcut: "⌘S"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -459,7 +477,7 @@ struct ThumbCard: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 && isEnabled }
         .animation(.snappy(duration: 0.16), value: hovering)
-        .help(symbol != nil ? title : (favorite ? "\(title), a favourite. Right-click to change." : "\(title). Right-click to favourite."))
+        .help(symbol != nil ? title : (favorite ? "\(title), a favourite. \(menuGesture) to change." : "\(title). \(menuGesture) to favourite."))
         .accessibilityLabel(favorite ? "\(title), favourite" : title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

@@ -125,6 +125,7 @@
 		94C9ECE2B77A976F8E2E3309 /* lens-sony-fe-135-f1.8-gm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BE0183877F51CAEC879A4D29 /* lens-sony-fe-135-f1.8-gm.jpg */; };
 		9604ADA9D75F4967F4A1E496 /* lens-canon-50-f1.2-ltm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 229973769348B7CB11190F3F /* lens-canon-50-f1.2-ltm.jpg */; };
 		9765895A9650C233D734FE7B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F6F9293F9FB287D7DA09BDBE /* Assets.xcassets */; };
+		98EBD9DDACE893911E35F1E1 /* MacEditorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD97E28DD40A6FA1275C72C5 /* MacEditorState.swift */; };
 		9B5AD50BD56C63344D1AB55B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4CCDC5F96F0AD5954C70BB0A /* Assets.xcassets */; };
 		9D700FC24B819C49215EB14C /* LensKernel.metal in Sources */ = {isa = PBXBuildFile; fileRef = A68EA9D12892C71549EF4226 /* LensKernel.metal */; };
 		A112F352B5991BB637B9DB57 /* lens-minolta-stf-135-f2.8.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2D031D9E29C050DBD11DFD1F /* lens-minolta-stf-135-f2.8.jpg */; };
@@ -169,6 +170,7 @@
 		DE03A6020685018653E842FD /* lens-sigma-85-f1.4-art.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9FBD89467D08A147BF6A17A6 /* lens-sigma-85-f1.4-art.jpg */; };
 		DE9F65252A9B36297210580F /* lens-zeiss-sonnar-50-f1.5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 18DF1D90558E4A1D07FC0875 /* lens-zeiss-sonnar-50-f1.5.jpg */; };
 		DF6E3C45F2E8B33FDDA932C3 /* lens-canon-rf-85-f1.2l.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7E7942621225C35F79014208 /* lens-canon-rf-85-f1.2l.jpg */; };
+		E024807EE315A75FC947F3A9 /* MacSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E19579137530BDFC8821AE2 /* MacSheets.swift */; };
 		E18A7D20635DA122A1DE466A /* lens-zeiss-tessar-50-f3.5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 03A1FFFE256DD78DAD7A64A1 /* lens-zeiss-tessar-50-f3.5.jpg */; };
 		E52496C64A35F43416E026F4 /* lens-nikon-af-s-58-f1.4g.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8489803B09A1CBA29B9976D9 /* lens-nikon-af-s-58-f1.4g.jpg */; };
 		E543D086535DA1F590C142C7 /* lens-rolleiflex-planar-80-f2.8.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CFF7ACA5C1588CAEF08B08BA /* lens-rolleiflex-planar-80-f2.8.jpg */; };
@@ -182,6 +184,7 @@
 		F09780E70385EE51DBB041CB /* lens-nikon-nikkor-50-f1.2-ais.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0356BDC26757E9C385A70376 /* lens-nikon-nikkor-50-f1.2-ais.jpg */; };
 		F240E5F6BF17823A950592CB /* lens-leica-summilux-35-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 559F51F009994C0BC158F40A /* lens-leica-summilux-35-f1.4.jpg */; };
 		F2E0624F29AE3C2835AEE1EB /* lens-zenitar-85-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C8FE524E3EBA9305905949E4 /* lens-zenitar-85-f1.4.jpg */; };
+		F3E58BD44586793761C37F54 /* MacSettingsColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B01F31766AEC463B73CF0A /* MacSettingsColumn.swift */; };
 		F71A894A5B1E8112E4CCE4E7 /* lens-zeiss-otus-ml-85-f1.4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F2281728C9600440EDD2D550 /* lens-zeiss-otus-ml-85-f1.4.jpg */; };
 		FA2A10BC8D558C4F66396BDA /* LensLooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDDA53C9C72ADF116E71BD5F /* LensLooks.swift */; };
 		FA9AADB9D019283CFB7987B8 /* ImageDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82A0E1115DF29BF78FBA318 /* ImageDecoder.swift */; };
@@ -799,6 +802,9 @@
 				FA2A10BC8D558C4F66396BDA /* LensLooks.swift in Sources */,
 				91B138C25001F825DC453BB6 /* LensProfileView.swift in Sources */,
 				77CC07FF4263BB350B1DF127 /* LensRenderer.swift in Sources */,
+				98EBD9DDACE893911E35F1E1 /* MacEditorState.swift in Sources */,
+				F3E58BD44586793761C37F54 /* MacSettingsColumn.swift in Sources */,
+				E024807EE315A75FC947F3A9 /* MacSheets.swift in Sources */,
 				B6E2D2046CFB11C5B2828551 /* OpticalSystem.swift in Sources */,
 				A51619793EA972F552A0D095 /* PSFBaker.swift in Sources */,
 				B9091F0992B9A48EF0E65642 /* ProCamera.swift in Sources */,

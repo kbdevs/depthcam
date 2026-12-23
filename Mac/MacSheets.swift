@@ -1,5 +1,36 @@
 import SwiftUI
 
+// The catalogues are iPhone Duo's too, when it's open (see `DepthLensView`).
+
+/// Where the search field goes: the Mac's toolbar, or the iPhone's navigation bar.
+private let searchPlacement: SearchFieldPlacement = {
+    #if os(macOS)
+    .toolbar
+    #else
+    .automatic
+    #endif
+}()
+
+/// How to bring up a row's menu, such as Add to Favourites.
+private let menuGesture: String = {
+    #if os(macOS)
+    "Right-click"
+    #else
+    "Touch and hold"
+    #endif
+}()
+
+extension View {
+    /// The Mac's sheets size to their content within these bounds; iPhone sheets fill their space.
+    func catalogueFrame(minWidth: CGFloat, idealWidth: CGFloat, minHeight: CGFloat, idealHeight: CGFloat) -> some View {
+        #if os(macOS)
+        frame(minWidth: minWidth, idealWidth: idealWidth, minHeight: minHeight, idealHeight: idealHeight)
+        #else
+        self
+        #endif
+    }
+}
+
 /// Every lens, grouped by kind, with the flower-and-lights sample through each.
 struct MacLensCatalogue: View {
     @ObservedObject var model: DepthLensModel
@@ -23,7 +54,7 @@ struct MacLensCatalogue: View {
         NavigationStack {
             List {
                 if query.isEmpty {
-                    Text("Every look in Depth Lens is one of these real lenses, recreated from its original design. Each picture shows the same flower and lights through that lens. Right-click a lens to add it to your favourites.")
+                    Text("Every look in Depth Lens is one of these real lenses, recreated from its original design. Each picture shows the same flower and lights through that lens. \(menuGesture) a lens to add it to your favourites.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 6)
@@ -43,7 +74,7 @@ struct MacLensCatalogue: View {
                 }
             }
             .animation(.snappy, value: model.favorites)
-            .searchable(text: $query, placement: .toolbar, prompt: "Search \(LensCatalog.all.count) lenses")
+            .searchable(text: $query, placement: searchPlacement, prompt: "Search \(LensCatalog.all.count) lenses")
             .navigationTitle("All lenses")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -51,7 +82,7 @@ struct MacLensCatalogue: View {
                 }
             }
         }
-        .frame(minWidth: 580, idealWidth: 620, minHeight: 600, idealHeight: 760)
+        .catalogueFrame(minWidth: 580, idealWidth: 620, minHeight: 600, idealHeight: 760)
     }
 
     private func row(_ lens: LensSpec) -> some View {
@@ -99,8 +130,7 @@ struct MacLensCatalogue: View {
     }
 }
 
-/// Every film, grouped like a film fridge, with the current photo through each, and the films
-/// made on this Mac.
+/// Every film, grouped like a film fridge, with the current photo through each, and your own films.
 struct MacFilmCatalogue: View {
     @ObservedObject var model: DepthLensModel
     @ObservedObject var editor: MacEditorState
@@ -126,7 +156,7 @@ struct MacFilmCatalogue: View {
         NavigationStack {
             List {
                 if query.isEmpty {
-                    Text("Each film starts from your photo without the camera's processing, then adds that film's colour, grain and glow. The pictures show your photo through each one. Right-click a film to add it to your favourites.")
+                    Text("Each film starts from your photo without the camera's processing, then adds that film's colour, grain and glow. The pictures show your photo through each one. \(menuGesture) a film to add it to your favourites.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 6)
@@ -159,7 +189,7 @@ struct MacFilmCatalogue: View {
                 }
             }
             .animation(.snappy, value: model.favorites)
-            .searchable(text: $query, placement: .toolbar, prompt: "Search \(FilmPresets.all.count) films")
+            .searchable(text: $query, placement: searchPlacement, prompt: "Search \(FilmPresets.all.count) films")
             .navigationTitle("All films")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -167,7 +197,7 @@ struct MacFilmCatalogue: View {
                 }
             }
         }
-        .frame(minWidth: 580, idealWidth: 620, minHeight: 600, idealHeight: 760)
+        .catalogueFrame(minWidth: 580, idealWidth: 620, minHeight: 600, idealHeight: 760)
     }
 
     /// A film, or nil for the photo as the camera made it.
@@ -220,7 +250,7 @@ struct MacFilmCatalogue: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// A film made on this Mac: its colour's preview, what it's based on and its effects.
+    /// A film of your own: its colour's preview, what it's based on and its effects.
     private func mineRow(_ film: MyFilm) -> some View {
         let choice = FilmChoice.mine(film)
         let selected = choice.id == currentID
@@ -339,6 +369,7 @@ struct MacFilmCredits: View {
     }
 }
 
+#if os(macOS)
 /// The credits on their own, from the Film menu.
 struct MacFilmCreditsSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -420,3 +451,4 @@ struct MacHelpView: View {
         .accessibilityElement(children: .combine)
     }
 }
+#endif

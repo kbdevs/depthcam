@@ -1,11 +1,16 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import CoreTransferable
 import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// What the window shows besides the photo and its settings: sheets, pickers, the open file's name
-/// and exports. The menu bar drives it too.
+/// and exports. The menu bar drives it too. iPhone Duo uses it for the same layout when it's open
+/// (see `DepthLensView`).
 @MainActor
 final class MacEditorState: ObservableObject {
     @Published var importerOpen = false
@@ -24,7 +29,9 @@ final class MacEditorState: ObservableObject {
     /// Counts saves, for the shutter blink.
     @Published private(set) var shutterPresses = 0
     @Published private var savePanelOpen = false
-    /// Films made on this Mac, newest first.
+    /// On iPhone, Export asks Files where to save, through the view's file exporter.
+    @Published var exporterOpen = false
+    /// Films made on this Mac or iPhone, newest first.
     @Published private(set) var myFilms: [MyFilm] = MyFilm.load()
     /// The My film last chosen, so changes to its sliders can be saved back to it.
     @Published private(set) var editingMyFilmID: String?
@@ -35,10 +42,10 @@ final class MacEditorState: ObservableObject {
     /// A sheet or panel is up, so shortcuts that could clash with typing in it stay off.
     var isPresenting: Bool {
         importerOpen || photosPickerOpen || lensCatalogueOpen || filmCatalogueOpen || profileOpen || helpOpen
-            || creditsOpen || savePanelOpen || namingFilm || renamingFilm != nil
+            || creditsOpen || savePanelOpen || exporterOpen || namingFilm || renamingFilm != nil
     }
 
-    private func closeSheets() {
+    func closeSheets() {
         lensCatalogueOpen = false
         filmCatalogueOpen = false
         profileOpen = false
@@ -113,13 +120,37 @@ final class MacEditorState: ObservableObject {
         model.saveToPhotos()
     }
 
+    #if os(macOS)
     /// Photos on the Mac has no link to one photo, so this opens the library, where the newest
     /// photo is the one just saved.
-    func showPhotos() {
+    func showPhotos(_ model: DepthLensModel) {
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Photos.app"),
                                            configuration: NSWorkspace.OpenConfiguration())
     }
+    #else
+    /// Opens the photo just saved in Photos, through Photos' own link to one photo; if Photos won't
+    /// take that, its library, where the newest photo is the one just saved.
+    func showPhotos(_ model: DepthLensModel) {
+        let library = URL(string: "photos-redirect://")!
+        guard let uuid = model.savedAssetID?.split(separator: "/").first,
+              let photo = URL(string: "photos-navigation://contentmode?id=photos&assetuuid=\(uuid)&oneUp=1") else {
+            UIApplication.shared.open(library)
+            return
+        }
+        UIApplication.shared.open(photo) { opened in
+            if !opened { UIApplication.shared.open(library) }
+        }
+    }
 
+    /// Asks Files where to save a full-size JPEG of the photo as it looks now. The view's file
+    /// exporter renders it once a place is chosen.
+    func export(_ model: DepthLensModel) {
+        guard model.canExport else { return }
+        exporterOpen = true
+    }
+    #endif
+
+    #if os(macOS)
     /// Asks where to save a full-size JPEG of the photo as it looks now, then renders and writes it.
     func export(_ model: DepthLensModel) {
         guard model.canExport, !savePanelOpen, !isExporting else { return }
@@ -150,6 +181,7 @@ final class MacEditorState: ObservableObject {
             }
         }
     }
+    #endif
 
     // MARK: Zoom
 
@@ -223,7 +255,7 @@ final class MacEditorState: ObservableObject {
     }
 }
 
-/// A film made on the Mac: a preset's colour with your own grain, glow and corners.
+/// A film of your own: a preset's colour with your own grain, glow and corners.
 struct MyFilm: Codable, Identifiable, Hashable {
     let id: String
     var name: String
@@ -276,7 +308,7 @@ enum LensChoice: Identifiable {
     }
 }
 
-/// A film in the Film grid: the photo as the camera made it, a preset, or one made on this Mac.
+/// A film in the Film grid: the photo as the camera made it, a preset, or one of your own.
 enum FilmChoice: Identifiable {
     case asShot
     case preset(FilmPreset)
@@ -354,8 +386,8 @@ extension DepthLensModel {
         LensLooks.look(for: lens, control: 0).map { Self.favoriteKey(look: $0) } ?? Self.favoriteKey(lens: lens)
     }
 
-    /// The photo as shot, the films made on this Mac, favourites, then the featured films, with a
-    /// film picked from the catalogue up front.
+    /// The photo as shot, your own films, favourites, then the featured films, with a film picked
+    /// from the catalogue up front.
     func filmChoices(myFilms: [MyFilm]) -> [FilmChoice] {
         let favoriteFilms = favorites.compactMap { key in FilmPresets.all.first { Self.favoriteKey(film: $0) == key } }
         var rest = FilmPresets.featured.filter { !isFavorite(Self.favoriteKey(film: $0)) }
